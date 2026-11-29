@@ -6,6 +6,9 @@ begin;
 alter table public.driver_trip_tickets
   add column if not exists trip_time time;
 
+alter table public.driver_trip_tickets
+  drop constraint if exists driver_trip_tickets_odometer_range;
+
 update public.driver_trip_tickets as ticket
 set trip_time = imported.trip_time
 from (values
@@ -1706,5 +1709,9 @@ from (values
   ('xlsx_dtt_1701', TIME '17:25:00')
 ) as imported(id, trip_time)
 where ticket.id = imported.id;
+
+alter table public.driver_trip_tickets
+  add constraint driver_trip_tickets_odometer_range
+  check (odo_finish is null or odo_start is null or odo_finish >= odo_start) not valid;
 
 commit;
