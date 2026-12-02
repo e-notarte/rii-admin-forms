@@ -76,6 +76,17 @@
     return filtered.length > 0 ? filtered : source;
   }
 
+  function getExpenseAccounts() {
+    const records = getRegistryRecords();
+    return records
+      .filter(r => r.type === 'Expense Account')
+      .map(r => ({
+        code: r.code || '',
+        name: r.name || r.code || '',
+        label: r.code && r.name && !r.name.includes(r.code) ? `${r.code} - ${r.name}` : (r.name || r.code)
+      }));
+  }
+
   function syncFormDropdowns() {
     const pairs = [
       { comp: document.getElementById('fbCompany'), dept: document.getElementById('fbDepartment') },
@@ -155,6 +166,7 @@
   window.DataRegistryHelper = {
     getCompanies,
     getDepartments,
+    getExpenseAccounts,
     syncFormDropdowns
   };
 
