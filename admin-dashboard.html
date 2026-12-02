@@ -4405,6 +4405,93 @@
       border-color: #115e59;
     }
 
+    /* Transmit Paid RFPs Selection Toolbar & Checkboxes */
+    .rfp-transmit-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 16px;
+      margin-bottom: 14px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #eff6ff 0%, #f0fdf4 100%);
+      border: 1px solid #93c5fd;
+    }
+
+    .rfp-transmit-bar.is-visible {
+      display: flex;
+    }
+
+    .rfp-select-checkbox {
+      width: 17px !important;
+      height: 17px !important;
+      cursor: pointer;
+      accent-color: #1e355f;
+      vertical-align: middle;
+    }
+
+    tr.rfp-row-selected {
+      background-color: rgba(219, 234, 254, 0.45) !important;
+    }
+
+    body.dark-mode .rfp-transmit-bar {
+      background: linear-gradient(90deg, rgba(30, 58, 138, 0.35) 0%, rgba(20, 83, 45, 0.35) 100%);
+      border-color: #3b82f6;
+      color: #f8fafc;
+    }
+
+    body.dark-mode tr.rfp-row-selected {
+      background-color: rgba(30, 58, 138, 0.28) !important;
+    }
+
+    .rfp-transmit-dialog {
+      width: min(860px, calc(100vw - 32px)) !important;
+    }
+
+    .rfp-collated-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      margin-top: 6px;
+    }
+
+    .rfp-collated-table th {
+      background: #1e355f;
+      color: #ffffff;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .rfp-collated-table td {
+      padding: 7px 10px;
+      border-bottom: 1px solid var(--border, #e2e8f0);
+      vertical-align: middle;
+    }
+
+    .rfp-collated-table input {
+      width: 100%;
+      padding: 5px 8px;
+      border: 1px solid var(--border, #cbd5e1);
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-family: inherit;
+      box-sizing: border-box;
+    }
+
+    body.dark-mode .rfp-collated-table td {
+      border-color: #334155;
+    }
+
+    body.dark-mode .rfp-collated-table input {
+      background: #1e293b;
+      border-color: #475569;
+      color: #f8fafc;
+    }
+
     .tdoc-table-wrapper {
       overflow: auto;
       max-inline-size: 100%;
@@ -7769,6 +7856,12 @@
             </p>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-primary" id="btnTransmitPaidRfps" onclick="handleTransmitPaidRfpsClick()"
+              style="background:#1e355f; font-size:0.84rem; padding:9px 16px; border:1px solid #f59e0b;">
+              <i class="fa-solid fa-paper-plane" style="color:#fbbf24;"></i>
+              <span>Transmit Paid RFPs</span>
+              <span id="rfpTransmitBtnCount" style="display:none; background:#f59e0b; color:#1e355f; font-size:0.74rem; font-weight:800; padding:1px 7px; border-radius:999px;">0</span>
+            </button>
             <button type="button" class="btn-primary" onclick="openNewTransmittalDocEntry('RFP')"
               style="background:#16a34a; font-size:0.84rem; padding:9px 16px;">
               <i class="fa-solid fa-plus"></i> Record New RFP
@@ -7868,11 +7961,46 @@
             </div>
           </div>
 
+          <!-- Collated Paid RFP Selection Bar -->
+          <div id="rfpTransmitSelectionBar" class="rfp-transmit-bar" role="region" aria-label="Paid RFP transmittal selection">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span style="display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:7px; background:#1e355f; color:#fbbf24;">
+                <i class="fa-solid fa-list-check"></i>
+              </span>
+              <div>
+                <div style="font-size:0.84rem; font-weight:800; color:var(--primary);" id="rfpSelectedSummaryTitle">
+                  0 RFPs selected for Transmittal
+                </div>
+                <div style="font-size:0.75rem; color:var(--text-muted);" id="rfpSelectedSummaryHint">
+                  Select multiple Paid RFPs below to collate and print using the official F-COM-001 Transmittal Form.
+                </div>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button type="button" onclick="selectAllFilteredPaidRfps()"
+                style="padding:7px 12px; border:1px solid #93c5fd; border-radius:6px; background:white; color:#1e355f; font-size:0.78rem; font-weight:700; cursor:pointer;">
+                <i class="fa-solid fa-check-double"></i> Select All Filtered
+              </button>
+              <button type="button" onclick="clearSelectedRfpsForTransmittal()"
+                style="padding:7px 12px; border:1px solid var(--border); border-radius:6px; background:white; color:#64748b; font-size:0.78rem; font-weight:600; cursor:pointer;">
+                <i class="fa-solid fa-xmark"></i> Clear
+              </button>
+              <button type="button" class="btn-primary" id="btnOpenCollatePrintRfp" onclick="openRfpTransmittalPrintModal()"
+                style="background:#16a34a; font-size:0.82rem; padding:8px 16px; font-weight:700;">
+                <i class="fa-solid fa-print"></i> Collate &amp; Print Transmittal
+              </button>
+            </div>
+          </div>
+
           <div tabindex="0" role="region" aria-labelledby="rfpDocTableCaption" class="tdoc-table-wrapper">
-            <table class="dispatch-table" style="min-width: 1320px; margin:0;">
+            <table class="dispatch-table" style="min-width: 1365px; margin:0;">
               <caption id="rfpDocTableCaption" class="sr-only">Request for Payment (RFP)</caption>
               <thead>
                 <tr>
+                  <th scope="col" style="width:44px; text-align:center;">
+                    <input type="checkbox" id="rfpSelectAllPageCheckbox" class="rfp-select-checkbox"
+                      aria-label="Select all RFPs on this page" onchange="toggleSelectAllRfpsOnPage(this.checked)">
+                  </th>
                   <th scope="col" style="width:105px;">Date</th>
                   <th scope="col" style="width:140px;">Document No.</th>
                   <th scope="col" style="width:165px;">Payee / Vendor</th>
@@ -7886,7 +8014,7 @@
               </thead>
               <tbody id="rfpDocTableBody">
                 <tr>
-                  <td colspan="9" style="text-align:center; padding:30px; color:#64748b;">
+                  <td colspan="10" style="text-align:center; padding:30px; color:#64748b;">
                     <i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i> Loading request for payment (rfp)...
                   </td>
                 </tr>
@@ -16324,7 +16452,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         const nextBtn = document.getElementById(`${cfg.prefix}BtnNext`);
         if (nextBtn) nextBtn.disabled = (cfg.currentPage >= maxPages);
 
-        const colSpan = panelKey === 'RFP' ? 9 : 8;
+        const colSpan = panelKey === 'RFP' ? 10 : 8;
         if (total === 0) {
           tbody.innerHTML = `
           <tr>
@@ -16334,6 +16462,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             </td>
           </tr>
         `;
+          if (panelKey === 'RFP' && typeof window.syncRfpTransmitSelectionUI === 'function') {
+            window.syncRfpTransmitSelectionUI();
+          }
           return;
         }
 
@@ -16346,9 +16477,16 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             const expHtml = expAccount
               ? `<span class="rfp-expense-pill" title="${escapeDispatchHtml(expAccount)}">${escapeDispatchHtml(expAccount)}</span>`
               : `<span style="font-size:0.76rem; color:#94a3b8; font-style:italic;">Unassigned</span>`;
+            const isSelected = window.selectedRfpTransmitIds && window.selectedRfpTransmitIds.has(String(r.id));
 
             return `
-            <tr>
+            <tr class="${isSelected ? 'rfp-row-selected' : ''}">
+              <td style="text-align:center;">
+                <input type="checkbox" class="rfp-select-checkbox rfp-row-checkbox" data-rfp-id="${escapeDispatchHtml(r.id)}"
+                  ${isSelected ? 'checked' : ''}
+                  aria-label="Select ${escapeDispatchHtml(r.document_number)} for transmittal"
+                  onchange="toggleRfpTransmitSelection('${escapeDispatchHtml(r.id)}', this.checked)">
+              </td>
               <td style="font-weight:600; font-size:0.82rem; white-space:nowrap;">
                 <i class="fa-regular fa-calendar-days" style="color:var(--accent); margin-right:4px;"></i>${escapeDispatchHtml(r.transmittal_date || '-')}
               </td>
@@ -16393,6 +16531,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             </tr>
           `;
           }).join('');
+          if (typeof window.syncRfpTransmitSelectionUI === 'function') {
+            window.syncRfpTransmitSelectionUI();
+          }
           return;
         }
 
@@ -16816,6 +16957,742 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             'success'
           );
         }
+      };
+
+      // ========================================================
+      // TRANSMIT PAID RFPs MULTI-SELECT & F-COM-001 PRINT ENGINE
+      // Uses the official TRANSMITTAL1.xlsx (F-COM-001 | Rev.00 | 02/26/2025) template
+      // ========================================================
+      window.selectedRfpTransmitIds = new Set();
+      let rfpTransmitModeActive = false;
+
+      function getNextRfpTransmittalNo() {
+        const year = new Date().getFullYear();
+        let seq = 1;
+        try {
+          const saved = parseInt(localStorage.getItem('rfp_transmittal_fcom001_seq') || '0', 10);
+          if (!isNaN(saved) && saved >= 0) seq = saved + 1;
+        } catch (_) {}
+        return `TRN-RFP-${year}-${String(seq).padStart(4, '0')}`;
+      }
+
+      function incrementRfpTransmittalSeq() {
+        try {
+          const saved = parseInt(localStorage.getItem('rfp_transmittal_fcom001_seq') || '0', 10);
+          const next = (!isNaN(saved) && saved >= 0) ? saved + 1 : 1;
+          localStorage.setItem('rfp_transmittal_fcom001_seq', String(next));
+        } catch (_) {}
+      }
+
+      function getSelectedRfpRecordsForTransmittal() {
+        const all = getTransmittalDocPanelRecords('RFP');
+        const map = new Map(all.map(r => [String(r.id), r]));
+        const selected = [];
+        for (const id of window.selectedRfpTransmitIds) {
+          if (map.has(String(id))) {
+            selected.push(map.get(String(id)));
+          }
+        }
+        return selected;
+      }
+
+      window.syncRfpTransmitSelectionUI = function () {
+        // Prune IDs that may have been deleted
+        const allRfpIds = new Set(getTransmittalDocPanelRecords('RFP').map(r => String(r.id)));
+        for (const id of Array.from(window.selectedRfpTransmitIds)) {
+          if (!allRfpIds.has(id)) window.selectedRfpTransmitIds.delete(id);
+        }
+
+        const selectedRecords = getSelectedRfpRecordsForTransmittal();
+        const count = selectedRecords.length;
+        const totalAmt = selectedRecords.reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
+
+        const btnCount = document.getElementById('rfpTransmitBtnCount');
+        if (btnCount) {
+          btnCount.textContent = count.toLocaleString();
+          btnCount.style.display = count > 0 ? 'inline-block' : 'none';
+        }
+
+        const bar = document.getElementById('rfpTransmitSelectionBar');
+        if (bar) {
+          bar.classList.toggle('is-visible', rfpTransmitModeActive || count > 0);
+        }
+
+        const titleEl = document.getElementById('rfpSelectedSummaryTitle');
+        if (titleEl) {
+          titleEl.textContent = count > 0
+            ? `${count.toLocaleString()} RFP${count === 1 ? '' : 's'} selected for Transmittal • Total: ${formatPHP(totalAmt)}`
+            : 'Select Paid RFPs for Transmittal';
+        }
+
+        const hintEl = document.getElementById('rfpSelectedSummaryHint');
+        if (hintEl) {
+          const paidCount = getTransmittalDocPanelRecords('RFP').filter(r => String(r.rfp_status || '').toLowerCase() === 'paid').length;
+          if (count > 0) {
+            hintEl.textContent = 'Click "Collate & Print Transmittal" to review and generate the official F-COM-001 Transmittal Form.';
+          } else if (paidCount === 0) {
+            hintEl.textContent = 'No RFPs are marked "Paid" yet — click Update on any RFP row to set Status to Paid, or switch Status filter to All Status to select RFPs.';
+          } else {
+            hintEl.textContent = `Showing ${paidCount.toLocaleString()} Paid RFP${paidCount === 1 ? '' : 's'}. Check the boxes below to collate them into one Transmittal Form (F-COM-001).`;
+          }
+        }
+
+        const printBtn = document.getElementById('btnOpenCollatePrintRfp');
+        if (printBtn) {
+          printBtn.disabled = count === 0;
+          printBtn.style.opacity = count === 0 ? '0.6' : '1';
+          printBtn.innerHTML = count > 0
+            ? `<i class="fa-solid fa-print"></i> Collate &amp; Print Transmittal (${count})`
+            : '<i class="fa-solid fa-print"></i> Collate &amp; Print Transmittal';
+        }
+
+        // Update header Select-All-On-Page checkbox
+        const pageCheckboxes = Array.from(document.querySelectorAll('#rfpDocTableBody .rfp-row-checkbox'));
+        const selectAllEl = document.getElementById('rfpSelectAllPageCheckbox');
+        if (selectAllEl) {
+          if (pageCheckboxes.length === 0) {
+            selectAllEl.checked = false;
+            selectAllEl.indeterminate = false;
+          } else {
+            const checkedOnPage = pageCheckboxes.filter(cb => cb.checked).length;
+            selectAllEl.checked = checkedOnPage === pageCheckboxes.length;
+            selectAllEl.indeterminate = checkedOnPage > 0 && checkedOnPage < pageCheckboxes.length;
+          }
+        }
+      };
+
+      window.handleTransmitPaidRfpsClick = function () {
+        const selected = getSelectedRfpRecordsForTransmittal();
+        if (selected.length > 0) {
+          window.openRfpTransmittalPrintModal();
+          return;
+        }
+
+        rfpTransmitModeActive = true;
+        const statusFilterEl = document.getElementById('rfpDocStatusFilter');
+        const paidCount = getTransmittalDocPanelRecords('RFP').filter(r => String(r.rfp_status || '').toLowerCase() === 'paid').length;
+        if (statusFilterEl && paidCount > 0) {
+          statusFilterEl.value = 'Paid';
+        }
+        window.filterTransmittalDocPanel('RFP', true);
+        window.syncRfpTransmitSelectionUI();
+
+        const bar = document.getElementById('rfpTransmitSelectionBar');
+        if (bar) bar.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      };
+
+      window.toggleRfpTransmitSelection = function (id, checked) {
+        const key = String(id);
+        if (checked) window.selectedRfpTransmitIds.add(key);
+        else window.selectedRfpTransmitIds.delete(key);
+
+        const rowCheckbox = document.querySelector(`#rfpDocTableBody .rfp-row-checkbox[data-rfp-id="${CSS.escape(key)}"]`);
+        if (rowCheckbox) {
+          const tr = rowCheckbox.closest('tr');
+          if (tr) tr.classList.toggle('rfp-row-selected', checked);
+        }
+        window.syncRfpTransmitSelectionUI();
+      };
+
+      window.toggleSelectAllRfpsOnPage = function (checked) {
+        const pageCheckboxes = document.querySelectorAll('#rfpDocTableBody .rfp-row-checkbox');
+        pageCheckboxes.forEach(cb => {
+          const id = cb.getAttribute('data-rfp-id');
+          cb.checked = checked;
+          if (id) {
+            if (checked) window.selectedRfpTransmitIds.add(String(id));
+            else window.selectedRfpTransmitIds.delete(String(id));
+          }
+          const tr = cb.closest('tr');
+          if (tr) tr.classList.toggle('rfp-row-selected', checked);
+        });
+        window.syncRfpTransmitSelectionUI();
+      };
+
+      window.selectAllFilteredPaidRfps = function () {
+        const cfg = TRANSMITTAL_DOC_PANELS.RFP;
+        if (!cfg || !Array.isArray(cfg.filteredCache) || cfg.filteredCache.length === 0) {
+          if (typeof showSystemAlert === 'function') {
+            showSystemAlert('No Matching RFPs', 'There are no RFP records in the current filter view to select.', 'info');
+          }
+          return;
+        }
+        cfg.filteredCache.forEach(r => window.selectedRfpTransmitIds.add(String(r.id)));
+        renderTransmittalDocPanelTable('RFP');
+      };
+
+      window.clearSelectedRfpsForTransmittal = function () {
+        window.selectedRfpTransmitIds.clear();
+        rfpTransmitModeActive = false;
+        renderTransmittalDocPanelTable('RFP');
+      };
+
+      window.removeRfpFromTransmittalModal = function (id) {
+        window.selectedRfpTransmitIds.delete(String(id));
+        renderTransmittalDocPanelTable('RFP');
+        renderRfpTransmittalModalItems();
+      };
+
+      function renderRfpTransmittalModalItems() {
+        const tbody = document.getElementById('rfpTrnModalItemsBody');
+        const countBadge = document.getElementById('rfpTrnModalCountBadge');
+        const totalEl = document.getElementById('rfpTrnModalTotalDisplay');
+        const printBtn = document.getElementById('btnPrintFcom001Transmittal');
+        if (!tbody) return;
+
+        const selected = getSelectedRfpRecordsForTransmittal();
+        const totalAmt = selected.reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
+
+        if (countBadge) countBadge.textContent = `${selected.length} RFP${selected.length === 1 ? '' : 's'} Collated`;
+        if (totalEl) totalEl.textContent = formatPHP(totalAmt);
+        if (printBtn) printBtn.disabled = selected.length === 0;
+
+        if (selected.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="5" style="text-align:center; padding:24px; color:#64748b;">
+                No RFPs selected. Close this window and select at least one RFP to transmit.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        const defaultAttention = (document.getElementById('rfpTrnAttention')?.value || '').trim();
+        tbody.innerHTML = selected.map((r, idx) => {
+          const rfpStatus = String(r.rfp_status || 'Processing').toLowerCase() === 'paid' ? 'Paid' : 'Processing';
+          const expSuffix = r.expense_account ? ` | Exp: ${r.expense_account}` : '';
+          const amtText = (parseFloat(r.amount) || 0) > 0 ? ` (${formatPHP(r.amount)})` : '';
+          const subjectSummary = `${r.document_number || 'RFP'} - ${r.payee || '-'} - ${r.description || ''}${expSuffix}${amtText}`;
+          const defaultPurpose = rfpStatus === 'Paid' ? 'Paid RFP / For Record' : 'For Review & Payment';
+
+          return `
+            <tr data-rfp-id="${escapeDispatchHtml(r.id)}">
+              <td style="text-align:center; font-weight:700; color:#64748b;">${idx + 1}</td>
+              <td>
+                <div style="font-weight:700; color:var(--primary); font-family:monospace; font-size:0.8rem;">
+                  ${escapeDispatchHtml(r.document_number)}
+                  <span class="rfp-status-badge ${rfpStatus === 'Paid' ? 'rfp-status-paid' : 'rfp-status-processing'}" style="font-size:0.66rem; padding:1px 6px; margin-left:4px;">${rfpStatus}</span>
+                </div>
+                <div style="font-size:0.76rem; color:var(--text-main, #334155); margin-top:2px; line-height:1.3;">
+                  ${escapeDispatchHtml(r.payee || '-')} &bull; ${escapeDispatchHtml(r.description || '-')}${r.expense_account ? ` &bull; <strong>${escapeDispatchHtml(r.expense_account)}</strong>` : ''}
+                </div>
+                <input type="hidden" class="rfp-trn-subject" value="${escapeDispatchHtml(subjectSummary)}">
+              </td>
+              <td style="width:170px;">
+                <input type="text" class="rfp-trn-purpose" value="${escapeDispatchHtml(defaultPurpose)}" placeholder="Purpose">
+              </td>
+              <td style="width:165px;">
+                <input type="text" class="rfp-trn-recipient" value="${escapeDispatchHtml(defaultAttention)}" placeholder="Recipient's Name">
+              </td>
+              <td style="text-align:center; width:44px;">
+                <button type="button" onclick="removeRfpFromTransmittalModal('${escapeDispatchHtml(r.id)}')" title="Remove from batch"
+                  style="background:none; border:none; color:#ef4444; cursor:pointer; font-size:0.9rem; padding:4px;">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      window.openRfpTransmittalPrintModal = function () {
+        const selected = getSelectedRfpRecordsForTransmittal();
+        if (selected.length === 0) {
+          if (typeof showSystemAlert === 'function') {
+            showSystemAlert('Select RFPs First', 'Please check at least one RFP row before collating and printing the transmittal.', 'warning');
+          } else {
+            alert('Please select at least one RFP first.');
+          }
+          return;
+        }
+
+        const trnNoEl = document.getElementById('rfpTrnNumber');
+        if (trnNoEl) trnNoEl.value = getNextRfpTransmittalNo();
+
+        const dateEl = document.getElementById('rfpTrnDate');
+        if (dateEl) dateEl.value = new Date().toISOString().slice(0, 10);
+
+        const compEl = document.getElementById('rfpTrnCompanyProject');
+        if (compEl && !compEl.value.trim()) {
+          const depts = Array.from(new Set(selected.map(r => String(r.department || '').trim()).filter(Boolean)));
+          compEl.value = depts.length === 1 ? `R-II Builders, Inc. / ${depts[0]}` : 'R-II Builders, Inc. — Head Office';
+        }
+
+        renderRfpTransmittalModalItems();
+
+        const dialog = document.getElementById('rfpTransmitModal');
+        if (dialog) {
+          if (typeof dialog.showModal === 'function') {
+            if (!dialog.open) dialog.showModal();
+          } else {
+            dialog.setAttribute('open', '');
+          }
+        }
+      };
+
+      window.closeRfpTransmittalPrintModal = function () {
+        const dialog = document.getElementById('rfpTransmitModal');
+        if (dialog && dialog.open) {
+          if (typeof dialog.close === 'function') dialog.close();
+          else dialog.removeAttribute('open');
+        }
+      };
+
+      window.printCollatedRfpFcom001 = function (e) {
+        if (e) e.preventDefault();
+        const selected = getSelectedRfpRecordsForTransmittal();
+        if (selected.length === 0) {
+          alert('No RFPs selected to print.');
+          return;
+        }
+
+        const attention = (document.getElementById('rfpTrnAttention')?.value || '').trim();
+        const companyProject = (document.getElementById('rfpTrnCompanyProject')?.value || '').trim();
+        const address = (document.getElementById('rfpTrnAddress')?.value || '').trim();
+        const trnNo = (document.getElementById('rfpTrnNumber')?.value || getNextRfpTransmittalNo()).trim();
+        const trnDateRaw = document.getElementById('rfpTrnDate')?.value || new Date().toISOString().slice(0, 10);
+        const notes = (document.getElementById('rfpTrnNotes')?.value || '').trim();
+
+        const chkReview = Boolean(document.getElementById('rfpTrnForReview')?.checked);
+        const chkInfo = Boolean(document.getElementById('rfpTrnForInfo')?.checked);
+        const chkRecord = Boolean(document.getElementById('rfpTrnForRecord')?.checked);
+
+        const transByName = (document.getElementById('rfpTrnByName')?.value || 'MARLYN A. BERGANTIN').trim();
+        const transByPos = (document.getElementById('rfpTrnByPos')?.value || 'Admin Assistant').trim();
+        const transByDept = (document.getElementById('rfpTrnByDept')?.value || 'Head Office - HRAD').trim();
+
+        const appByName = (document.getElementById('rfpTrnApprovedByName')?.value || 'CLARISA P. LASAM').trim();
+        const appByPos = (document.getElementById('rfpTrnApprovedByPos')?.value || 'Admin Supervisor').trim();
+        const appByDept = (document.getElementById('rfpTrnApprovedByDept')?.value || 'Head Office - HRAD').trim();
+
+        const formattedDate = typeof formatTransmittalSheetDate === 'function'
+          ? formatTransmittalSheetDate(trnDateRaw)
+          : trnDateRaw;
+
+        // Collect per-row collated values from modal
+        const modalRows = Array.from(document.querySelectorAll('#rfpTrnModalItemsBody tr[data-rfp-id]'));
+        const collatedItems = selected.map((r, idx) => {
+          const tr = modalRows[idx];
+          const purpose = (tr?.querySelector('.rfp-trn-purpose')?.value || 'Paid RFP / For Record').trim();
+          const recipientName = (tr?.querySelector('.rfp-trn-recipient')?.value || attention || '').trim();
+          const amtNum = parseFloat(r.amount) || 0;
+          return {
+            index: idx + 1,
+            docNo: r.document_number || 'RFP',
+            payee: r.payee || '-',
+            dept: r.department || '-',
+            desc: r.description || '-',
+            expenseAccount: r.expense_account || '',
+            amount: amtNum,
+            purpose,
+            recipientName
+          };
+        });
+
+        const totalVal = collatedItems.reduce((sum, item) => sum + item.amount, 0);
+        const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+        const headerImgSrc = `${baseUrl}transmittal_header_banner.png`;
+        const footerImgSrc = `${baseUrl}transmittal_footer_banner.png`;
+
+        const rowsHtml = collatedItems.map(item => `
+          <tr>
+            <td class="col-item">${item.index}</td>
+            <td class="col-subject">
+              <div class="subj-doc">${escapeDispatchHtml(item.docNo)} <span class="subj-dept">[${escapeDispatchHtml(item.dept)}]</span></div>
+              <div class="subj-payee"><strong>Payee:</strong> ${escapeDispatchHtml(item.payee)}${item.amount > 0 ? ` &nbsp;|&nbsp; <strong>Amount:</strong> ${formatPHP(item.amount)}` : ''}</div>
+              <div class="subj-desc">${escapeDispatchHtml(item.desc)}${item.expenseAccount ? ` <em>(${escapeDispatchHtml(item.expenseAccount)})</em>` : ''}</div>
+            </td>
+            <td class="col-purpose">${escapeDispatchHtml(item.purpose)}</td>
+            <td class="col-recipient">${escapeDispatchHtml(item.recipientName)}</td>
+            <td class="col-sig"></td>
+          </tr>
+        `).join('');
+
+        const printWin = window.open('', '_blank', 'width=1050,height=820');
+        if (!printWin) {
+          alert('Pop-up blocked. Please allow pop-ups for this site to print the Transmittal Form.');
+          return;
+        }
+
+        printWin.document.open();
+        printWin.document.write(`<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Transmittal Form - ${escapeDispatchHtml(trnNo)}</title>
+  <style>
+    @page {
+      size: letter portrait;
+      margin: 0.35in 0.45in;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px;
+      font-family: Arial, Helvetica, sans-serif;
+      color: #000000;
+      background: #f1f5f9;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .print-toolbar {
+      max-width: 820px;
+      margin: 0 auto 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1e355f;
+      color: #ffffff;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .print-toolbar button {
+      background: #16a34a;
+      color: #ffffff;
+      border: none;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .sheet {
+      max-width: 820px;
+      margin: 0 auto;
+      background: #ffffff;
+      padding: 20px 26px 22px;
+      box-shadow: 0 8px 28px rgba(15, 23, 42, 0.14);
+      position: relative;
+    }
+    .letterhead-img {
+      width: 100%;
+      display: block;
+      height: auto;
+      margin-bottom: 4px;
+    }
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin: 4px 0 12px;
+      border-bottom: 2px solid #1e355f;
+      padding-bottom: 6px;
+    }
+    .form-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 1px;
+      color: #1e355f;
+    }
+    .form-code {
+      font-size: 10px;
+      font-weight: 700;
+      color: #334155;
+    }
+    .meta-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11px;
+      margin-bottom: 10px;
+    }
+    .meta-table td {
+      padding: 4px 4px;
+      vertical-align: bottom;
+    }
+    .meta-lbl {
+      font-weight: 700;
+      white-space: nowrap;
+      width: 16%;
+    }
+    .meta-colon {
+      width: 2%;
+      text-align: center;
+      font-weight: 700;
+    }
+    .meta-val {
+      border-bottom: 1px solid #000000;
+      width: 34%;
+      font-weight: 700;
+      padding-left: 6px !important;
+    }
+    .meta-lbl-r {
+      font-weight: 700;
+      white-space: nowrap;
+      width: 17%;
+      padding-left: 16px !important;
+    }
+    .meta-val-r {
+      border-bottom: 1px solid #000000;
+      width: 29%;
+      font-weight: 700;
+      padding-left: 6px !important;
+    }
+    .transmitted-for {
+      margin: 10px 0 10px;
+      font-size: 11px;
+    }
+    .transmitted-for-title {
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .chk-row {
+      display: flex;
+      gap: 48px;
+      padding-left: 14px;
+      flex-wrap: wrap;
+    }
+    .chk-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 11px;
+    }
+    .chk-box {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 13px;
+      height: 13px;
+      border: 1.5px solid #000000;
+      font-size: 10px;
+      font-weight: 800;
+      line-height: 1;
+    }
+    .intro-line {
+      font-size: 10.5px;
+      font-weight: 700;
+      margin: 10px 0 6px;
+    }
+    .items-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10.5px;
+      margin-bottom: 8px;
+    }
+    .items-table th, .items-table td {
+      border: 1px solid #000000;
+      padding: 6px 6px;
+      vertical-align: top;
+    }
+    .items-table th {
+      background: #1e355f;
+      color: #ffffff;
+      font-size: 9.5px;
+      font-weight: 700;
+      text-align: center;
+      vertical-align: middle;
+      letter-spacing: 0.2px;
+    }
+    .col-item { width: 6%; text-align: center; font-weight: 700; }
+    .col-subject { width: 42%; }
+    .col-purpose { width: 14%; text-align: center; }
+    .col-recipient { width: 17%; text-align: center; }
+    .col-sig { width: 21%; min-height: 36px; }
+    .subj-doc { font-weight: 700; font-size: 10.5px; color: #000; }
+    .subj-dept { font-weight: 600; font-size: 9.5px; color: #334155; }
+    .subj-payee { font-size: 9.5px; margin-top: 2px; }
+    .subj-desc { font-size: 9.5px; color: #1e293b; margin-top: 2px; line-height: 1.3; }
+    .nothing-follows td {
+      text-align: center;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 10px;
+      letter-spacing: 1px;
+      padding: 5px;
+      background: #f8fafc;
+    }
+    .summary-strip {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 4px 2px 8px;
+      color: #1e355f;
+    }
+    .notes-box {
+      font-size: 10.5px;
+      margin: 4px 0 10px;
+    }
+    .notes-line {
+      border-bottom: 1px solid #000000;
+      min-height: 18px;
+      padding: 2px 4px;
+      margin-top: 2px;
+    }
+    .ack-notice {
+      font-size: 9px;
+      font-weight: 700;
+      text-align: right;
+      margin: 6px 0 14px;
+      line-height: 1.35;
+      margin-left: auto;
+      max-width: 340px;
+    }
+    .sig-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1.1fr;
+      gap: 18px;
+      margin-top: 8px;
+      font-size: 10.5px;
+    }
+    .sig-label {
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+    .sig-name {
+      font-weight: 800;
+      border-bottom: 1px solid #000000;
+      padding-bottom: 2px;
+      text-transform: uppercase;
+    }
+    .sig-sub {
+      font-size: 9.5px;
+      color: #1e293b;
+      margin-top: 2px;
+      line-height: 1.35;
+    }
+    .footer-img {
+      width: 100%;
+      display: block;
+      height: auto;
+      margin-top: 18px;
+    }
+    @media print {
+      body { background: #ffffff; padding: 0; }
+      .print-toolbar { display: none !important; }
+      .sheet { box-shadow: none; padding: 0; max-width: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="print-toolbar">
+    <span><strong>Official Transmittal Form (F-COM-001)</strong> &bull; ${escapeDispatchHtml(trnNo)} &bull; ${collatedItems.length} RFP(s)</span>
+    <button type="button" onclick="window.print()">Print / Save PDF</button>
+  </div>
+
+  <div class="sheet">
+    <img src="${headerImgSrc}" alt="R-II Builders, Inc." class="letterhead-img">
+
+    <div class="title-row">
+      <div class="form-title">TRANSMITTAL FORM</div>
+      <div class="form-code">F-COM-001 | Rev.00 | 02/26/2025</div>
+    </div>
+
+    <table class="meta-table">
+      <tr>
+        <td class="meta-lbl">ATTENTION</td>
+        <td class="meta-colon">:</td>
+        <td class="meta-val">${escapeDispatchHtml(attention)}</td>
+        <td class="meta-lbl-r">TRANSMITTAL NO.</td>
+        <td class="meta-colon">:</td>
+        <td class="meta-val-r">${escapeDispatchHtml(trnNo)}</td>
+      </tr>
+      <tr>
+        <td class="meta-lbl">COMPANY / PROJECT</td>
+        <td class="meta-colon">:</td>
+        <td class="meta-val">${escapeDispatchHtml(companyProject)}</td>
+        <td class="meta-lbl-r">DATE</td>
+        <td class="meta-colon">:</td>
+        <td class="meta-val-r">${escapeDispatchHtml(formattedDate)}</td>
+      </tr>
+      <tr>
+        <td class="meta-lbl">ADDRESS</td>
+        <td class="meta-colon">:</td>
+        <td class="meta-val">${escapeDispatchHtml(address)}</td>
+        <td class="meta-lbl-r"></td>
+        <td class="meta-colon"></td>
+        <td></td>
+      </tr>
+    </table>
+
+    <div class="transmitted-for">
+      <div class="transmitted-for-title">TRANSMITTED FOR</div>
+      <div class="chk-row">
+        <span class="chk-item"><span class="chk-box">${chkReview ? '&#10003;' : ''}</span> Review and Approval</span>
+        <span class="chk-item"><span class="chk-box">${chkInfo ? '&#10003;' : ''}</span> Information</span>
+        <span class="chk-item"><span class="chk-box">${chkRecord ? '&#10003;' : ''}</span> Record</span>
+      </div>
+    </div>
+
+    <div class="intro-line">WE ARE TRANSMITTING HEREWITH THE DRAWINGS/ DOCUMENTS/ SAMPLES LISTED BELOW:</div>
+
+    <table class="items-table">
+      <thead>
+        <tr>
+          <th style="width:6%;">ITEM</th>
+          <th style="width:42%;">SUBJECT / DESCRIPTION / CONTROL NO.</th>
+          <th style="width:14%;">PURPOSE</th>
+          <th style="width:17%;">RECIPIENT'S NAME</th>
+          <th style="width:21%;">SIGNATURE, RECEIVED DATE &amp; TIME</th>
+        </tr>
+      </thead>
+      <tbody>
+        ${rowsHtml}
+        <tr class="nothing-follows">
+          <td colspan="5">x x x nothing follows x x x</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="summary-strip">
+      <span>Total Collated Documents: ${collatedItems.length} Paid RFP(s)</span>
+      <span>Total Transmitted Amount: ${formatPHP(totalVal)}</span>
+    </div>
+
+    <div class="notes-box">
+      <strong>NOTES:</strong>
+      <div class="notes-line">${escapeDispatchHtml(notes)}</div>
+      <div class="notes-line"></div>
+    </div>
+
+    <div class="ack-notice">
+      PLEASE ACKNOWLEDGE RECEIPT BY SIGNING THE DUPLICATE OF THIS TRANSMITTAL AND RETURN TO US FOR OUR RECORD.
+    </div>
+
+    <div class="sig-grid">
+      <div>
+        <div class="sig-label">TRANSMITTED BY:</div>
+        <div class="sig-name">${escapeDispatchHtml(transByName)}</div>
+        <div class="sig-sub">
+          Employee Name<br>
+          ${escapeDispatchHtml(transByPos)}<br>
+          ${escapeDispatchHtml(transByDept)}
+        </div>
+      </div>
+      <div>
+        <div class="sig-label">APPROVED BY:</div>
+        <div class="sig-name">${escapeDispatchHtml(appByName)}</div>
+        <div class="sig-sub">
+          Employee Name<br>
+          ${escapeDispatchHtml(appByPos)}<br>
+          ${escapeDispatchHtml(appByDept)}
+        </div>
+      </div>
+      <div>
+        <div class="sig-label">RECEIVED BY:</div>
+        <div class="sig-name">&nbsp;</div>
+        <div class="sig-sub" style="text-align:center;">
+          Name / Signature / Date
+        </div>
+      </div>
+    </div>
+
+    <img src="${footerImgSrc}" alt="" class="footer-img">
+  </div>
+
+  <script>
+    window.addEventListener('load', function () {
+      setTimeout(function () { window.print(); }, 350);
+    });
+  <\/script>
+</body>
+</html>`);
+        printWin.document.close();
+
+        incrementRfpTransmittalSeq();
+        window.closeRfpTransmittalPrintModal();
       };
 
       // Light-dismiss pointer fallback for browsers without native dialog closedby="any"
@@ -22987,6 +23864,138 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             <button type="submit" class="btn-primary"
               style="padding:9px 24px; font-size:0.85rem; background:#0369a1; font-weight:700;">
               <i class="fa-solid fa-floppy-disk"></i> Save RFP Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- 8.9. Collate & Print Paid RFPs Transmittal Modal (F-COM-001 / Transmittal1.xlsx Template) -->
+    <dialog id="rfpTransmitModal" class="rfp-update-dialog rfp-transmit-dialog" closedby="any" aria-labelledby="rfpTransmitModalTitle">
+      <div class="rfp-dialog-inner">
+        <form id="rfpTransmitForm" onsubmit="printCollatedRfpFcom001(event)">
+          <!-- Modal Header -->
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid var(--primary); padding-bottom:14px; margin-bottom:16px;">
+            <div>
+              <h1 id="rfpTransmitModalTitle" style="margin:0; font-size:1.22rem; color:var(--primary); font-weight:800; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-paper-plane" style="color:#f59e0b;"></i> Transmit Paid RFPs (F-COM-001)
+              </h1>
+              <p style="margin:4px 0 0; font-size:0.8rem; color:var(--text-muted);">
+                Collate selected RFPs and print using the official <strong>TRANSMITTAL FORM (F-COM-001 | Rev.00 | 02/26/2025)</strong> template.
+              </p>
+            </div>
+            <button type="button" onclick="closeRfpTransmittalPrintModal()" aria-label="Close transmittal modal"
+              style="background:none; border:none; font-size:1.3rem; color:var(--text-muted); cursor:pointer; padding:4px 8px;">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <!-- Top Batch Summary Strip -->
+          <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:10px 14px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span id="rfpTrnModalCountBadge" style="background:#1e355f; color:#ffffff; font-size:0.78rem; font-weight:700; padding:3px 10px; border-radius:999px;">
+              0 RFPs Collated
+            </span>
+            <div style="font-size:0.86rem; font-weight:800; color:#15803d;">
+              Total Transmitted Amount: <span id="rfpTrnModalTotalDisplay">₱ 0.00</span>
+            </div>
+          </div>
+
+          <!-- Transmittal1.xlsx Header Metadata -->
+          <div class="rfp-dialog-grid">
+            <div class="rfp-dialog-field">
+              <label for="rfpTrnNumber"><i class="fa-solid fa-hashtag" style="color:var(--accent);"></i> Transmittal No. *</label>
+              <input type="text" id="rfpTrnNumber" required style="font-family:monospace; font-weight:700;">
+            </div>
+
+            <div class="rfp-dialog-field">
+              <label for="rfpTrnDate"><i class="fa-regular fa-calendar-days" style="color:var(--accent);"></i> Date *</label>
+              <input type="date" id="rfpTrnDate" required>
+            </div>
+
+            <div class="rfp-dialog-field">
+              <label for="rfpTrnAttention"><i class="fa-solid fa-user-tie" style="color:var(--accent);"></i> Attention *</label>
+              <input type="text" id="rfpTrnAttention" required placeholder="e.g. Accounting / Treasury Department" value="Accounting / Finance Department" autofocus>
+            </div>
+
+            <div class="rfp-dialog-field">
+              <label for="rfpTrnCompanyProject"><i class="fa-solid fa-building" style="color:var(--accent);"></i> Company / Project *</label>
+              <input type="text" id="rfpTrnCompanyProject" required placeholder="e.g. R-II Builders, Inc. — Head Office" value="R-II Builders, Inc. — Head Office">
+            </div>
+
+            <div class="rfp-dialog-field rfp-dialog-span2" style="grid-column: span 2;">
+              <label for="rfpTrnAddress"><i class="fa-solid fa-location-dot" style="color:var(--accent);"></i> Address</label>
+              <input type="text" id="rfpTrnAddress" placeholder="e.g. Head Office — HRAD, Quezon City" value="Head Office — HRAD">
+            </div>
+
+            <!-- Transmitted For Checkboxes (Row 16 of Transmittal1.xlsx) -->
+            <div class="rfp-dialog-field rfp-dialog-span2" style="grid-column: span 2;">
+              <label>Transmitted For</label>
+              <div style="display:flex; gap:22px; flex-wrap:wrap; padding-top:4px;">
+                <label style="display:inline-flex; align-items:center; gap:6px; text-transform:none; font-size:0.84rem; font-weight:600; cursor:pointer; margin:0;">
+                  <input type="checkbox" id="rfpTrnForReview" class="rfp-select-checkbox"> Review and Approval
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:6px; text-transform:none; font-size:0.84rem; font-weight:600; cursor:pointer; margin:0;">
+                  <input type="checkbox" id="rfpTrnForInfo" class="rfp-select-checkbox"> Information
+                </label>
+                <label style="display:inline-flex; align-items:center; gap:6px; text-transform:none; font-size:0.84rem; font-weight:600; cursor:pointer; margin:0;">
+                  <input type="checkbox" id="rfpTrnForRecord" class="rfp-select-checkbox" checked> Record
+                </label>
+              </div>
+            </div>
+
+            <!-- Signatories (Defaults from Transmittal1.xlsx Rows 28-33) -->
+            <div class="rfp-dialog-field">
+              <label for="rfpTrnByName">Transmitted By (Name)</label>
+              <input type="text" id="rfpTrnByName" value="MARLYN A. BERGANTIN">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px;">
+                <input type="text" id="rfpTrnByPos" value="Admin Assistant" placeholder="Position" style="font-size:0.78rem; padding:6px 8px;">
+                <input type="text" id="rfpTrnByDept" value="Head Office - HRAD" placeholder="Dept" style="font-size:0.78rem; padding:6px 8px;">
+              </div>
+            </div>
+
+            <div class="rfp-dialog-field">
+              <label for="rfpTrnApprovedByName">Approved By (Name)</label>
+              <input type="text" id="rfpTrnApprovedByName" value="CLARISA P. LASAM">
+              <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-top:6px;">
+                <input type="text" id="rfpTrnApprovedByPos" value="Admin Supervisor" placeholder="Position" style="font-size:0.78rem; padding:6px 8px;">
+                <input type="text" id="rfpTrnApprovedByDept" value="Head Office - HRAD" placeholder="Dept" style="font-size:0.78rem; padding:6px 8px;">
+              </div>
+            </div>
+
+            <div class="rfp-dialog-field rfp-dialog-span2" style="grid-column: span 2;">
+              <label for="rfpTrnNotes">Notes (Optional)</label>
+              <input type="text" id="rfpTrnNotes" placeholder="Optional remarks or instructions for recipient...">
+            </div>
+          </div>
+
+          <!-- Collated Selected RFPs Preview Table -->
+          <div style="margin-bottom:18px;">
+            <div style="font-size:0.8rem; font-weight:800; color:var(--primary); text-transform:uppercase; letter-spacing:0.4px; margin-bottom:6px;">
+              <i class="fa-solid fa-layer-group" style="color:var(--accent);"></i> Collated RFPs Included in This Transmittal
+            </div>
+            <div style="max-height:240px; overflow:auto; border:1px solid var(--border); border-radius:8px;">
+              <table class="rfp-collated-table">
+                <thead>
+                  <tr>
+                    <th style="width:38px; text-align:center;">#</th>
+                    <th>Subject / Description / Control No.</th>
+                    <th style="width:170px;">Purpose</th>
+                    <th style="width:165px;">Recipient's Name</th>
+                    <th style="width:44px; text-align:center;"></th>
+                  </tr>
+                </thead>
+                <tbody id="rfpTrnModalItemsBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div style="display:flex; justify-content:flex-end; gap:10px; border-top:1px dashed #cbd5e1; padding-top:16px;">
+            <button type="button" class="btn-secondary" onclick="closeRfpTransmittalPrintModal()"
+              style="padding:9px 18px; font-size:0.85rem;">Cancel</button>
+            <button type="submit" class="btn-primary" id="btnPrintFcom001Transmittal"
+              style="padding:9px 24px; font-size:0.85rem; background:#16a34a; font-weight:700;">
+              <i class="fa-solid fa-print"></i> Print Transmittal (F-COM-001)
             </button>
           </div>
         </form>
