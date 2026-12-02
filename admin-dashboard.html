@@ -4153,6 +4153,279 @@
       color: #cbd5e1 !important;
     }
 
+    /* ============================================================
+       CONSOLIDATED RFP, PRF & LIQUIDATION PANEL STYLES
+       ============================================================ */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .cdoc-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 1100px) {
+      .cdoc-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .cdoc-kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .cdoc-kpi-card {
+      background: var(--bg-surface, #ffffff);
+      border: 1px solid var(--border, #e2e8f0);
+      border-left: 4px solid var(--cdoc-accent, #1e355f);
+      border-radius: 10px;
+      padding: 16px 18px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+      font-family: inherit;
+      width: 100%;
+    }
+
+    .cdoc-kpi-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .cdoc-kpi-card:focus-visible {
+      outline: 2px solid var(--cdoc-accent, #1e355f);
+      outline-offset: 2px;
+    }
+
+    .cdoc-kpi-card.is-active {
+      box-shadow: 0 0 0 2px var(--cdoc-accent, #1e355f), 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    .cdoc-kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .cdoc-kpi-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: var(--text-muted, #64748b);
+    }
+
+    .cdoc-kpi-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      background: var(--cdoc-icon-bg, #f1f5f9);
+      color: var(--cdoc-accent, #1e355f);
+      flex-shrink: 0;
+    }
+
+    .cdoc-kpi-count {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary, #1e355f);
+      line-height: 1.15;
+    }
+
+    .cdoc-kpi-amount {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: #15803d;
+    }
+
+    .cdoc-tablist {
+      display: flex;
+      align-items: stretch;
+      gap: 6px;
+      overflow-x: auto;
+      scroll-snap-type: inline proximity;
+      border-bottom: 1px solid var(--border, #e2e8f0);
+      margin-bottom: 18px;
+      scrollbar-width: thin;
+    }
+
+    .cdoc-tab {
+      position: relative;
+      flex: none;
+      scroll-snap-align: start;
+      background: transparent;
+      border: none;
+      padding: 11px 16px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text-muted, #64748b);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      transition: color 0.15s ease, background-color 0.15s ease;
+      border-radius: 6px 6px 0 0;
+    }
+
+    .cdoc-tab:hover {
+      color: var(--primary, #1e355f);
+      background: rgba(30, 53, 95, 0.04);
+    }
+
+    .cdoc-tab:focus-visible {
+      outline: 2px solid var(--primary, #1e355f);
+      outline-offset: -2px;
+    }
+
+    .cdoc-tab[aria-selected="true"] {
+      color: var(--primary, #1e355f);
+    }
+
+    .cdoc-tab[aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--accent, #f59e0b);
+    }
+
+    .cdoc-tab-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+    }
+
+    .cdoc-tab[aria-selected="true"] .cdoc-tab-badge {
+      background: #fef3c7;
+      color: #92400e;
+    }
+
+    .cdoc-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .cdoc-filters-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .cdoc-filter-control {
+      padding: 8px 12px;
+      border: 1px solid var(--border, #e2e8f0);
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--primary, #1e355f);
+      background: var(--bg-surface, #ffffff);
+      font-family: inherit;
+    }
+
+    .cdoc-table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(620px, 72vh);
+      border: 1px solid var(--border, #e2e8f0);
+      border-radius: 8px;
+    }
+
+    .cdoc-table-wrapper:focus-visible {
+      outline: 2px solid var(--primary, #1e355f);
+      outline-offset: 2px;
+    }
+
+    .cdoc-table-wrapper table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+    }
+
+    .cdoc-subtotal-pill {
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--primary, #1e355f);
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      padding: 7px 14px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    body.dark-mode .cdoc-kpi-card {
+      background: var(--bg-surface, #1e293b);
+      border-color: var(--border, #334155);
+      border-left-color: var(--cdoc-accent, #f59e0b);
+    }
+
+    body.dark-mode .cdoc-kpi-count,
+    body.dark-mode .cdoc-tab[aria-selected="true"],
+    body.dark-mode .cdoc-tab:hover {
+      color: #f8fafc;
+    }
+
+    body.dark-mode .cdoc-kpi-amount {
+      color: #4ade80;
+    }
+
+    body.dark-mode .cdoc-tab-badge {
+      background: #334155;
+      color: #cbd5e1;
+    }
+
+    body.dark-mode .cdoc-tab[aria-selected="true"] .cdoc-tab-badge {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+    }
+
+    body.dark-mode .cdoc-filter-control {
+      background: #0f172a;
+      border-color: #334155;
+      color: #f8fafc;
+    }
+
+    body.dark-mode .cdoc-table-wrapper {
+      border-color: #334155;
+    }
+
+    body.dark-mode .cdoc-subtotal-pill {
+      background: rgba(22, 163, 74, 0.14);
+      border-color: #166534;
+      color: #e2e8f0;
+    }
+
     body.dark-mode #updateTransmittalModal input,
     body.dark-mode #updateTransmittalModal select,
     body.dark-mode #updateTransmittalModal textarea {
@@ -4549,6 +4822,12 @@
           <i class="fa-solid fa-file-signature"></i>
         </span>
         <span class="nav-title">Document Transmittal</span>
+      </a>
+      <a href="#" class="nav-link" data-consolidated-docs onclick="return switchView('view-consolidated-docs', this)">
+        <span class="nav-icon-wrapper">
+          <i class="fa-solid fa-layer-group"></i>
+        </span>
+        <span class="nav-title">RFP, PRF &amp; Liquidation</span>
       </a>
     </nav>
 
@@ -7425,6 +7704,206 @@
         </div>
       </div>
 
+      <!-- CONSOLIDATED RFP, PRF & LIQUIDATION VIEW -->
+      <div id="view-consolidated-docs" class="view-section">
+        <div class="page-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h1 style="margin:0;"><i class="fa-solid fa-layer-group"></i> RFP, PRF &amp; Liquidation Registry</h1>
+            <p id="cdocHeaderSubtitle" style="margin:4px 0 0; font-size:0.83rem; color:var(--text-muted);">
+              Consolidated master register for Request for Payment (RFP), Purchase Requisition Form (PRF), and Liquidation documents.
+            </p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-primary" onclick="openNewConsolidatedDocEntry()"
+              style="background:#16a34a; font-size:0.84rem; padding:9px 16px;">
+              <i class="fa-solid fa-plus"></i> Record New Document
+            </button>
+            <button type="button" class="btn-primary" onclick="exportConsolidatedDocsCSV()"
+              style="background:#0284c7; font-size:0.84rem; padding:9px 16px;">
+              <i class="fa-solid fa-file-csv"></i> Export CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- SUMMARY KPI CARDS -->
+        <div class="cdoc-kpi-grid" aria-label="Consolidated document summary">
+          <button type="button" class="cdoc-kpi-card is-active" id="cdocKpiAll"
+            style="--cdoc-accent:#1e355f; --cdoc-icon-bg:#e2e8f0;"
+            onclick="selectConsolidatedDocTab('ALL')">
+            <div class="cdoc-kpi-top">
+              <span class="cdoc-kpi-label">All Consolidated</span>
+              <span class="cdoc-kpi-icon"><i class="fa-solid fa-layer-group"></i></span>
+            </div>
+            <div class="cdoc-kpi-count" id="cdocStatAllCount">0</div>
+            <div class="cdoc-kpi-amount" id="cdocStatAllAmount">₱ 0.00</div>
+          </button>
+
+          <button type="button" class="cdoc-kpi-card" id="cdocKpiRfp"
+            style="--cdoc-accent:#0369a1; --cdoc-icon-bg:#e0f2fe;"
+            onclick="selectConsolidatedDocTab('RFP')">
+            <div class="cdoc-kpi-top">
+              <span class="cdoc-kpi-label">Request for Payment</span>
+              <span class="cdoc-kpi-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span>
+            </div>
+            <div class="cdoc-kpi-count" id="cdocStatRfpCount">0</div>
+            <div class="cdoc-kpi-amount" id="cdocStatRfpAmount">₱ 0.00</div>
+          </button>
+
+          <button type="button" class="cdoc-kpi-card" id="cdocKpiPrf"
+            style="--cdoc-accent:#15803d; --cdoc-icon-bg:#dcfce7;"
+            onclick="selectConsolidatedDocTab('PRF')">
+            <div class="cdoc-kpi-top">
+              <span class="cdoc-kpi-label">Purchase Requisition</span>
+              <span class="cdoc-kpi-icon"><i class="fa-solid fa-cart-shopping"></i></span>
+            </div>
+            <div class="cdoc-kpi-count" id="cdocStatPrfCount">0</div>
+            <div class="cdoc-kpi-amount" id="cdocStatPrfAmount">₱ 0.00</div>
+          </button>
+
+          <button type="button" class="cdoc-kpi-card" id="cdocKpiLiq"
+            style="--cdoc-accent:#7c3aed; --cdoc-icon-bg:#ede9fe;"
+            onclick="selectConsolidatedDocTab('LIQUIDATION')">
+            <div class="cdoc-kpi-top">
+              <span class="cdoc-kpi-label">Liquidation</span>
+              <span class="cdoc-kpi-icon"><i class="fa-solid fa-receipt"></i></span>
+            </div>
+            <div class="cdoc-kpi-count" id="cdocStatLiqCount">0</div>
+            <div class="cdoc-kpi-amount" id="cdocStatLiqAmount">₱ 0.00</div>
+          </button>
+        </div>
+
+        <!-- CONSOLIDATED REGISTRY TABLE CARD -->
+        <div class="data-card" style="padding: 24px;">
+          <!-- Accessible Document Type Tabs -->
+          <div class="cdoc-tablist" role="tablist" aria-label="Filter consolidated documents by type"
+            onkeydown="handleConsolidatedTabKeydown(event)">
+            <button type="button" role="tab" class="cdoc-tab" id="cdocTabAll" data-cdoc-tab="ALL"
+              aria-selected="true" tabindex="0" onclick="selectConsolidatedDocTab('ALL')">
+              <i class="fa-solid fa-layer-group"></i>
+              <span>All Consolidated</span>
+              <span class="cdoc-tab-badge" id="cdocTabBadgeAll">0</span>
+            </button>
+            <button type="button" role="tab" class="cdoc-tab" id="cdocTabRfp" data-cdoc-tab="RFP"
+              aria-selected="false" tabindex="-1" onclick="selectConsolidatedDocTab('RFP')">
+              <i class="fa-solid fa-file-invoice-dollar"></i>
+              <span>Request for Payment (RFP)</span>
+              <span class="cdoc-tab-badge" id="cdocTabBadgeRfp">0</span>
+            </button>
+            <button type="button" role="tab" class="cdoc-tab" id="cdocTabPrf" data-cdoc-tab="PRF"
+              aria-selected="false" tabindex="-1" onclick="selectConsolidatedDocTab('PRF')">
+              <i class="fa-solid fa-cart-shopping"></i>
+              <span>Purchase Requisition (PRF)</span>
+              <span class="cdoc-tab-badge" id="cdocTabBadgePrf">0</span>
+            </button>
+            <button type="button" role="tab" class="cdoc-tab" id="cdocTabLiq" data-cdoc-tab="LIQUIDATION"
+              aria-selected="false" tabindex="-1" onclick="selectConsolidatedDocTab('LIQUIDATION')">
+              <i class="fa-solid fa-receipt"></i>
+              <span>Liquidation</span>
+              <span class="cdoc-tab-badge" id="cdocTabBadgeLiq">0</span>
+            </button>
+          </div>
+
+          <!-- Filter & Search Controls -->
+          <div class="cdoc-toolbar">
+            <div class="cdoc-filters-group">
+              <div class="search-box" style="margin:0; width:100%; max-width:320px;">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="cdocSearchInput" placeholder="Search doc #, payee, particulars, dept..."
+                  oninput="filterConsolidatedFinancialDocs()">
+              </div>
+
+              <select id="cdocDeptFilter" class="cdoc-filter-control" aria-label="Filter by department or project"
+                onchange="filterConsolidatedFinancialDocs()">
+                <option value="ALL">All Projects / Depts</option>
+              </select>
+
+              <select id="cdocMonthFilter" class="cdoc-filter-control" aria-label="Filter by month"
+                onchange="filterConsolidatedFinancialDocs()">
+                <option value="ALL">All Months</option>
+                <option value="01">January</option>
+                <option value="02">February</option>
+                <option value="03">March</option>
+                <option value="04">April</option>
+                <option value="05">May</option>
+                <option value="06">June</option>
+                <option value="07">July</option>
+                <option value="08">August</option>
+                <option value="09">September</option>
+                <option value="10">October</option>
+                <option value="11">November</option>
+                <option value="12">December</option>
+              </select>
+
+              <input type="date" id="cdocDateFilter" class="cdoc-filter-control" aria-label="Filter by exact date"
+                onchange="filterConsolidatedFinancialDocs()">
+
+              <button type="button" onclick="clearConsolidatedDocFilters()"
+                style="padding:8px 12px; border:1px solid var(--border); border-radius:6px; background:transparent; color:var(--text-muted); font-size:0.8rem; font-weight:600; cursor:pointer;">
+                <i class="fa-solid fa-rotate-left"></i> Clear
+              </button>
+            </div>
+
+            <div class="cdoc-subtotal-pill">
+              Filtered Total: <span id="cdocFilteredSubtotal" style="color:#15803d;">₱ 0.00</span>
+            </div>
+          </div>
+
+          <!-- Responsive Accessible Data Table -->
+          <div id="cdocTabPanel" role="tabpanel" aria-labelledby="cdocTabAll">
+            <div tabindex="0" role="region" aria-labelledby="cdocTableCaption" class="cdoc-table-wrapper">
+              <table class="dispatch-table" style="min-width: 1120px; margin:0;">
+                <caption id="cdocTableCaption" class="sr-only">
+                  Consolidated Request for Payment, Purchase Requisition Form, and Liquidation documents
+                </caption>
+                <thead>
+                  <tr>
+                    <th scope="col" style="width:105px;">Date</th>
+                    <th scope="col" style="width:145px;">Document No.</th>
+                    <th scope="col" style="width:175px;">Type of Document</th>
+                    <th scope="col" style="width:185px;">Payee / Vendor</th>
+                    <th scope="col" style="width:125px;">Project | Dept</th>
+                    <th scope="col" style="min-width:260px;">Description &amp; Particulars</th>
+                    <th scope="col" style="text-align:right; width:130px;">Amount</th>
+                    <th scope="col" style="text-align:center; width:165px;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="consolidatedDocsTableBody">
+                  <tr>
+                    <td colspan="8" style="text-align:center; padding:30px; color:#64748b;">
+                      <i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i> Loading consolidated RFP, PRF &amp; Liquidation records...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Pagination Bar -->
+          <div class="pagination-bar" id="cdocPaginationBar"
+            style="display:flex; justify-content:space-between; align-items:center; padding:12px 4px 4px; border-top:1px solid var(--border); margin-top:14px; flex-wrap:wrap; gap:10px;">
+            <div style="font-size:0.83rem; color:var(--text-muted);" id="cdocPaginationInfo">Showing 0 of 0 records</div>
+            <div class="page-controls" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <select id="cdocPageSizeSelect" class="cdoc-filter-control" aria-label="Rows per page"
+                onchange="changeConsolidatedPageSize(this.value)" style="padding:5px 8px; font-size:0.8rem;">
+                <option value="25" selected>25 / page</option>
+                <option value="50">50 / page</option>
+                <option value="100">100 / page</option>
+              </select>
+              <button type="button" class="page-btn" id="cdocBtnPrev" onclick="changeConsolidatedDocPage(-1)"
+                style="padding:5px 12px; border:1px solid var(--border); border-radius:5px; background:white; cursor:pointer; font-size:0.82rem;">
+                <i class="fa-solid fa-chevron-left"></i> Previous
+              </button>
+              <span id="cdocCurrentPageNum"
+                style="font-weight:700; font-size:0.82rem; padding:0 8px; color:var(--primary);">Page 1</span>
+              <button type="button" class="page-btn" id="cdocBtnNext" onclick="changeConsolidatedDocPage(1)"
+                style="padding:5px 12px; border:1px solid var(--border); border-radius:5px; background:white; cursor:pointer; font-size:0.82rem;">
+                Next <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- ACCOUNT APPROVALS VIEW -->
       <div id="view-account-approvals" class="view-section">
         <div class="page-header">
@@ -8029,6 +8508,11 @@
         name: 'Document Transmittal',
         pin: null,
         editors: []
+      },
+      'view-consolidated-docs': {
+        name: 'RFP, PRF & Liquidation Registry',
+        pin: null,
+        editors: []
       }
     };
 
@@ -8196,6 +8680,8 @@
         loadLesseesModule();
       } else if (viewId === 'view-transmittal' && typeof loadDocumentTransmittals === 'function') {
         loadDocumentTransmittals();
+      } else if (viewId === 'view-consolidated-docs' && typeof loadConsolidatedFinancialDocs === 'function') {
+        loadConsolidatedFinancialDocs();
       } else if (viewId === 'view-company-vehicles' && typeof loadCompanyVehicles === 'function') {
         loadCompanyVehicles();
       } else if (viewId === 'view-trip-tickets' && typeof loadTripTicketRegistry === 'function') {
@@ -14480,6 +14966,10 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         if (subTitle) {
           subTitle.textContent = `Complete fiscal records of all ${records.length.toLocaleString()} transmitted documents submitted for executive signature.`;
         }
+
+        if (typeof window.refreshConsolidatedFinancialDocs === 'function') {
+          window.refreshConsolidatedFinancialDocs();
+        }
       }
 
       window.filterDocumentTransmittals = function () {
@@ -15225,6 +15715,391 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         if (typeof showSystemAlert === 'function') {
           showSystemAlert('Record Deleted', `Document "${docNo || id}" has been deleted from the registry.`, 'success');
         }
+      };
+
+      // ========================================================
+      // CONSOLIDATED RFP, PRF & LIQUIDATION REGISTRY ENGINE
+      // Consolidates Request for Payment, Purchase Requisition Form,
+      // and Liquidation records from Document Transmittal in real time.
+      // ========================================================
+      let cdocActiveTab = 'ALL';
+      let cdocCurrentPage = 1;
+      let cdocPageSize = 25;
+      let cdocFilteredCache = [];
+
+      function classifyConsolidatedDocType(record) {
+        const type = String(record?.document_type || '').toLowerCase();
+        if (type.includes('request for payment') || type === 'rfp') return 'RFP';
+        if (type.includes('purchase requisition') || type === 'prf') return 'PRF';
+        if (type.includes('liquidation')) return 'LIQUIDATION';
+        return null;
+      }
+
+      function getConsolidatedDocRecords() {
+        const all = Array.isArray(window.allDocumentTransmittals) ? window.allDocumentTransmittals : [];
+        return all.filter(r => classifyConsolidatedDocType(r) !== null);
+      }
+
+      function populateConsolidatedDeptFilter(records) {
+        const select = document.getElementById('cdocDeptFilter');
+        if (!select) return;
+        const currentVal = select.value || 'ALL';
+        const deptSet = new Set();
+        records.forEach(r => {
+          const dept = String(r.department || '').trim();
+          if (dept) deptSet.add(dept);
+        });
+        const sortedDepts = Array.from(deptSet).sort((a, b) => a.localeCompare(b));
+        let html = '<option value="ALL">All Projects / Depts</option>';
+        sortedDepts.forEach(d => {
+          html += `<option value="${escapeDispatchHtml(d)}">${escapeDispatchHtml(d)}</option>`;
+        });
+        select.innerHTML = html;
+        if (currentVal !== 'ALL' && deptSet.has(currentVal)) {
+          select.value = currentVal;
+        } else {
+          select.value = 'ALL';
+        }
+      }
+
+      function updateConsolidatedDocStats(records) {
+        let allCount = 0, allAmount = 0;
+        let rfpCount = 0, rfpAmount = 0;
+        let prfCount = 0, prfAmount = 0;
+        let liqCount = 0, liqAmount = 0;
+
+        records.forEach(r => {
+          const cat = classifyConsolidatedDocType(r);
+          const amt = parseFloat(r.amount) || 0;
+          allCount++;
+          allAmount += amt;
+          if (cat === 'RFP') {
+            rfpCount++;
+            rfpAmount += amt;
+          } else if (cat === 'PRF') {
+            prfCount++;
+            prfAmount += amt;
+          } else if (cat === 'LIQUIDATION') {
+            liqCount++;
+            liqAmount += amt;
+          }
+        });
+
+        const setText = (id, text) => {
+          const el = document.getElementById(id);
+          if (el) el.textContent = text;
+        };
+
+        setText('cdocStatAllCount', allCount.toLocaleString());
+        setText('cdocStatAllAmount', formatPHP(allAmount));
+        setText('cdocStatRfpCount', rfpCount.toLocaleString());
+        setText('cdocStatRfpAmount', formatPHP(rfpAmount));
+        setText('cdocStatPrfCount', prfCount.toLocaleString());
+        setText('cdocStatPrfAmount', formatPHP(prfAmount));
+        setText('cdocStatLiqCount', liqCount.toLocaleString());
+        setText('cdocStatLiqAmount', formatPHP(liqAmount));
+
+        setText('cdocTabBadgeAll', allCount.toLocaleString());
+        setText('cdocTabBadgeRfp', rfpCount.toLocaleString());
+        setText('cdocTabBadgePrf', prfCount.toLocaleString());
+        setText('cdocTabBadgeLiq', liqCount.toLocaleString());
+      }
+
+      window.loadConsolidatedFinancialDocs = async function () {
+        if (!Array.isArray(window.allDocumentTransmittals) || window.allDocumentTransmittals.length === 0) {
+          if (typeof window.loadDocumentTransmittals === 'function') {
+            await window.loadDocumentTransmittals();
+          }
+        }
+        window.refreshConsolidatedFinancialDocs();
+      };
+
+      window.refreshConsolidatedFinancialDocs = function () {
+        const consolidated = getConsolidatedDocRecords();
+        updateConsolidatedDocStats(consolidated);
+        populateConsolidatedDeptFilter(consolidated);
+        window.filterConsolidatedFinancialDocs(false);
+      };
+
+      window.selectConsolidatedDocTab = function (tabKey, shouldFocus = false) {
+        const validKeys = ['ALL', 'RFP', 'PRF', 'LIQUIDATION'];
+        cdocActiveTab = validKeys.includes(tabKey) ? tabKey : 'ALL';
+
+        const tabMap = {
+          ALL: { tabId: 'cdocTabAll', kpiId: 'cdocKpiAll' },
+          RFP: { tabId: 'cdocTabRfp', kpiId: 'cdocKpiRfp' },
+          PRF: { tabId: 'cdocTabPrf', kpiId: 'cdocKpiPrf' },
+          LIQUIDATION: { tabId: 'cdocTabLiq', kpiId: 'cdocKpiLiq' }
+        };
+
+        Object.entries(tabMap).forEach(([key, ids]) => {
+          const isSelected = key === cdocActiveTab;
+          const tabEl = document.getElementById(ids.tabId);
+          if (tabEl) {
+            tabEl.setAttribute('aria-selected', String(isSelected));
+            tabEl.tabIndex = isSelected ? 0 : -1;
+            if (isSelected) {
+              if (shouldFocus) tabEl.focus();
+              tabEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+            }
+          }
+          const kpiEl = document.getElementById(ids.kpiId);
+          if (kpiEl) {
+            kpiEl.classList.toggle('is-active', isSelected);
+          }
+        });
+
+        const panelEl = document.getElementById('cdocTabPanel');
+        if (panelEl && tabMap[cdocActiveTab]) {
+          panelEl.setAttribute('aria-labelledby', tabMap[cdocActiveTab].tabId);
+        }
+
+        cdocCurrentPage = 1;
+        window.filterConsolidatedFinancialDocs(true);
+      };
+
+      window.handleConsolidatedTabKeydown = function (event) {
+        const keys = ['ALL', 'RFP', 'PRF', 'LIQUIDATION'];
+        const currentIndex = keys.indexOf(cdocActiveTab);
+        if (currentIndex === -1) return;
+
+        let nextIndex = null;
+        if (event.key === 'ArrowRight') {
+          nextIndex = (currentIndex + 1) % keys.length;
+        } else if (event.key === 'ArrowLeft') {
+          nextIndex = (currentIndex - 1 + keys.length) % keys.length;
+        } else if (event.key === 'Home') {
+          nextIndex = 0;
+        } else if (event.key === 'End') {
+          nextIndex = keys.length - 1;
+        }
+
+        if (nextIndex !== null) {
+          event.preventDefault();
+          window.selectConsolidatedDocTab(keys[nextIndex], true);
+        }
+      };
+
+      window.filterConsolidatedFinancialDocs = function (resetPage = true) {
+        const searchTerm = (document.getElementById('cdocSearchInput')?.value || '').trim().toLowerCase();
+        const deptFilter = document.getElementById('cdocDeptFilter')?.value || 'ALL';
+        const monthFilter = document.getElementById('cdocMonthFilter')?.value || 'ALL';
+        const dateFilter = document.getElementById('cdocDateFilter')?.value || '';
+
+        const records = getConsolidatedDocRecords();
+        cdocFilteredCache = records.filter(r => {
+          const cat = classifyConsolidatedDocType(r);
+          if (cdocActiveTab !== 'ALL' && cat !== cdocActiveTab) return false;
+          if (deptFilter !== 'ALL' && String(r.department || '').trim().toUpperCase() !== deptFilter.toUpperCase()) return false;
+          if (dateFilter && r.transmittal_date !== dateFilter) return false;
+          if (monthFilter !== 'ALL') {
+            const recMonth = String(r.transmittal_date || '').slice(5, 7);
+            if (recMonth !== monthFilter) return false;
+          }
+          if (searchTerm) {
+            const haystack = `${r.document_number || ''} ${r.payee || ''} ${r.department || ''} ${r.description || ''} ${r.document_type || ''}`.toLowerCase();
+            if (!haystack.includes(searchTerm)) return false;
+          }
+          return true;
+        });
+
+        if (resetPage) cdocCurrentPage = 1;
+        renderConsolidatedFinancialDocsTable();
+      };
+
+      window.clearConsolidatedDocFilters = function () {
+        const searchEl = document.getElementById('cdocSearchInput');
+        if (searchEl) searchEl.value = '';
+        const deptEl = document.getElementById('cdocDeptFilter');
+        if (deptEl) deptEl.value = 'ALL';
+        const monthEl = document.getElementById('cdocMonthFilter');
+        if (monthEl) monthEl.value = 'ALL';
+        const dateEl = document.getElementById('cdocDateFilter');
+        if (dateEl) dateEl.value = '';
+        window.selectConsolidatedDocTab('ALL');
+      };
+
+      window.changeConsolidatedDocPage = function (delta) {
+        const maxPages = Math.max(1, Math.ceil(cdocFilteredCache.length / cdocPageSize));
+        cdocCurrentPage = Math.max(1, Math.min(maxPages, cdocCurrentPage + delta));
+        renderConsolidatedFinancialDocsTable();
+      };
+
+      window.changeConsolidatedPageSize = function (size) {
+        const parsed = parseInt(size, 10);
+        cdocPageSize = (!isNaN(parsed) && parsed > 0) ? parsed : 25;
+        cdocCurrentPage = 1;
+        renderConsolidatedFinancialDocsTable();
+      };
+
+      function renderConsolidatedFinancialDocsTable() {
+        const tbody = document.getElementById('consolidatedDocsTableBody');
+        if (!tbody) return;
+
+        const total = cdocFilteredCache.length;
+        const maxPages = Math.max(1, Math.ceil(total / cdocPageSize));
+        if (cdocCurrentPage > maxPages) cdocCurrentPage = maxPages;
+
+        const filteredSubtotal = cdocFilteredCache.reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
+        const subtotalEl = document.getElementById('cdocFilteredSubtotal');
+        if (subtotalEl) subtotalEl.textContent = formatPHP(filteredSubtotal);
+
+        const start = (cdocCurrentPage - 1) * cdocPageSize;
+        const end = Math.min(start + cdocPageSize, total);
+        const pageItems = cdocFilteredCache.slice(start, end);
+
+        const infoEl = document.getElementById('cdocPaginationInfo');
+        if (infoEl) {
+          infoEl.textContent = total === 0
+            ? 'Showing 0 of 0 consolidated records'
+            : `Showing ${(start + 1).toLocaleString()} to ${end.toLocaleString()} of ${total.toLocaleString()} consolidated records`;
+        }
+
+        const pageNumEl = document.getElementById('cdocCurrentPageNum');
+        if (pageNumEl) pageNumEl.textContent = `Page ${cdocCurrentPage} of ${maxPages}`;
+
+        const prevBtn = document.getElementById('cdocBtnPrev');
+        if (prevBtn) prevBtn.disabled = (cdocCurrentPage <= 1);
+        const nextBtn = document.getElementById('cdocBtnNext');
+        if (nextBtn) nextBtn.disabled = (cdocCurrentPage >= maxPages);
+
+        if (total === 0) {
+          tbody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align:center; padding:35px 20px; color:#64748b;">
+              <i class="fa-solid fa-folder-open" style="font-size:2rem; color:#cbd5e1; display:block; margin-bottom:10px;"></i>
+              No Request for Payment, Purchase Requisition, or Liquidation records match your selected filter criteria.
+            </td>
+          </tr>
+        `;
+          return;
+        }
+
+        tbody.innerHTML = pageItems.map(r => {
+          const cat = classifyConsolidatedDocType(r);
+          let typeBadgeColor = '#475569';
+          let typeBgColor = '#f1f5f9';
+          if (cat === 'RFP') {
+            typeBadgeColor = '#0369a1';
+            typeBgColor = '#e0f2fe';
+          } else if (cat === 'PRF') {
+            typeBadgeColor = '#15803d';
+            typeBgColor = '#dcfce7';
+          } else if (cat === 'LIQUIDATION') {
+            typeBadgeColor = '#7c3aed';
+            typeBgColor = '#ede9fe';
+          }
+
+          return `
+          <tr>
+            <td style="font-weight:600; font-size:0.82rem; white-space:nowrap;">
+              <i class="fa-regular fa-calendar-days" style="color:var(--accent); margin-right:4px;"></i>${escapeDispatchHtml(r.transmittal_date || '-')}
+            </td>
+            <td>
+              <span style="display:inline-block; font-family:monospace; font-weight:700; color:var(--primary); font-size:0.83rem;">
+                ${escapeDispatchHtml(r.document_number)}
+              </span>
+            </td>
+            <td>
+              <span class="rr-badge" style="background:${typeBgColor}; color:${typeBadgeColor}; font-size:0.75rem; padding:2px 8px; border-radius:4px; font-weight:700;">
+                ${escapeDispatchHtml(r.document_type || 'Document')}
+              </span>
+            </td>
+            <td style="font-size:0.82rem; font-weight:600; color:#334155;">
+              ${escapeDispatchHtml(r.payee || '-')}
+            </td>
+            <td>
+              <span style="font-weight:700; color:var(--primary); font-size:0.8rem; background:#f1f5f9; padding:2px 6px; border-radius:4px;">
+                ${escapeDispatchHtml(r.department || '-')}
+              </span>
+            </td>
+            <td style="font-size:0.82rem; max-width:320px; line-height:1.35;">
+              ${escapeDispatchHtml(r.description || '-')}
+            </td>
+            <td style="text-align:right; font-weight:700; font-size:0.88rem; color:${r.amount > 0 ? '#15803d' : '#94a3b8'}; white-space:nowrap;">
+              ${r.amount > 0 ? formatPHP(r.amount) : '-'}
+            </td>
+            <td style="text-align:center; white-space:nowrap;">
+              <div class="trn-actions-group">
+                <button type="button" class="trn-btn-slip" onclick="viewOfficialTransmittalSlip('${escapeDispatchHtml(r.id)}')" title="Print Official Transmittal Slip">
+                  <i class="fa-solid fa-print"></i> Slip
+                </button>
+                <button type="button" class="trn-btn-update" onclick="openUpdateTransmittalModal('${escapeDispatchHtml(r.id)}')" title="Update Record">
+                  <i class="fa-solid fa-pen-to-square"></i> Update
+                </button>
+                <button type="button" class="trn-btn-delete" onclick="deleteDocumentTransmittal('${escapeDispatchHtml(r.id)}')" title="Delete Record">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+        }).join('');
+      }
+
+      window.openNewConsolidatedDocEntry = function () {
+        if (typeof window.switchView === 'function') {
+          window.switchView('view-transmittal');
+        }
+        const typeMap = {
+          RFP: 'Request for Payment',
+          PRF: 'Purchase Requisition Form',
+          LIQUIDATION: 'Liquidation'
+        };
+        const targetType = typeMap[cdocActiveTab];
+        if (targetType) {
+          const firstSelect = document.querySelector('#transmittalItemsTbody .trn-item-type');
+          if (firstSelect) {
+            firstSelect.value = targetType;
+            if (typeof window.onTransmittalTypeChanged === 'function') {
+              window.onTransmittalTypeChanged(firstSelect);
+            }
+          }
+        }
+        const formCard = document.getElementById('trnFormCard');
+        if (formCard) {
+          formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      };
+
+      window.exportConsolidatedDocsCSV = function () {
+        const records = Array.isArray(cdocFilteredCache) ? cdocFilteredCache : [];
+        if (records.length === 0) {
+          if (typeof window.showSystemAlert === 'function') {
+            window.showSystemAlert('Nothing to Export', 'There are no RFP, PRF, or Liquidation records to export.', 'info');
+          } else {
+            alert('There are no RFP, PRF, or Liquidation records to export.');
+          }
+          return;
+        }
+
+        const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        let csv = '\uFEFFDate,Document No.,Type of Document,Payee / Vendor,Project / Dept,Description & Particulars,Amount,Recipient,Sender,Status\n';
+        records.forEach(r => {
+          csv += [
+            csvEscape(r.transmittal_date || ''),
+            csvEscape(r.document_number || ''),
+            csvEscape(r.document_type || ''),
+            csvEscape(r.payee || ''),
+            csvEscape(r.department || ''),
+            csvEscape(r.description || ''),
+            csvEscape(parseFloat(r.amount) || 0),
+            csvEscape(r.recipient || ''),
+            csvEscape(r.sender || ''),
+            csvEscape(r.status || '')
+          ].join(',') + '\n';
+        });
+
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        const tabLabel = cdocActiveTab === 'ALL' ? 'Consolidated_RFP_PRF_Liquidation' : `Consolidated_${cdocActiveTab}`;
+        a.download = `${tabLabel}_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
       };
 
       window.deleteReceivingReport = function (id) {
