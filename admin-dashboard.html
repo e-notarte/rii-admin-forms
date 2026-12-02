@@ -4252,6 +4252,8 @@
     }
 
     .tdoc-filter-control {
+      width: auto !important;
+      min-width: 140px;
       padding: 8px 12px;
       border: 1px solid var(--border, #e2e8f0);
       border-radius: 6px;
@@ -4260,6 +4262,147 @@
       color: var(--primary, #1e355f);
       background: var(--bg-surface, #ffffff);
       font-family: inherit;
+    }
+
+    .rfp-status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .rfp-status-paid {
+      background: #dcfce7;
+      color: #15803d;
+      border: 1px solid #86efac;
+    }
+
+    .rfp-status-processing {
+      background: #fef3c7;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+    }
+
+    .rfp-expense-pill {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      background: #f0fdfa;
+      color: #0f766e;
+      border: 1px solid #99f6e4;
+      max-width: 190px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      vertical-align: middle;
+    }
+
+    /* Native <dialog> Pop-Up Modal for Updating RFP */
+    dialog.rfp-update-dialog {
+      border: none;
+      border-radius: 14px;
+      padding: 0;
+      width: min(680px, calc(100vw - 32px));
+      max-height: calc(100vh - 40px);
+      background: var(--bg-surface, #ffffff);
+      color: var(--text-main, #0f172a);
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.32);
+      overflow: auto;
+      margin: auto;
+    }
+
+    dialog.rfp-update-dialog:modal {
+      overscroll-behavior: contain;
+    }
+
+    dialog.rfp-update-dialog::backdrop {
+      background: rgba(15, 23, 42, 0.58);
+      backdrop-filter: blur(2px);
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .rfp-dialog-inner {
+      padding: 26px 30px;
+    }
+
+    .rfp-dialog-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      background: #f8fafc;
+      padding: 18px;
+      border-radius: 10px;
+      border: 1px solid var(--border, #e2e8f0);
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 600px) {
+      .rfp-dialog-grid {
+        grid-template-columns: 1fr;
+      }
+      .rfp-dialog-span2 {
+        grid-column: span 1 !important;
+      }
+    }
+
+    .rfp-dialog-field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+
+    .rfp-dialog-field input,
+    .rfp-dialog-field select,
+    .rfp-dialog-field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 6px;
+      border: 1px solid var(--border, #cbd5e1);
+      font-size: 0.85rem;
+      font-family: inherit;
+      background: #ffffff;
+      color: var(--primary, #1e355f);
+      box-sizing: border-box;
+    }
+
+    body.dark-mode dialog.rfp-update-dialog {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+    }
+
+    body.dark-mode .rfp-dialog-grid {
+      background: #0f172a;
+      border-color: #334155;
+    }
+
+    body.dark-mode .rfp-dialog-field label {
+      color: #cbd5e1;
+    }
+
+    body.dark-mode .rfp-dialog-field input,
+    body.dark-mode .rfp-dialog-field select,
+    body.dark-mode .rfp-dialog-field textarea {
+      background: #1e293b;
+      border-color: #475569;
+      color: #f8fafc;
+    }
+
+    body.dark-mode .rfp-expense-pill {
+      background: rgba(15, 118, 110, 0.25);
+      color: #5eead4;
+      border-color: #115e59;
     }
 
     .tdoc-table-wrapper {
@@ -6974,6 +7117,10 @@
                 style="font-size:0.82rem; padding:8px 16px; background:#4f46e5; border-radius:6px; font-weight:700;">
                 <i class="fa-solid fa-building"></i> Add Department
               </button>
+              <button type="button" class="btn-primary" onclick="openDirectoryRegisterForm('Expense Account')"
+                style="font-size:0.82rem; padding:8px 16px; background:#0f766e; border-radius:6px; font-weight:700;">
+                <i class="fa-solid fa-tags"></i> Add Expense Account
+              </button>
               <button type="button" class="btn-primary" onclick="openDirectoryRegisterForm()"
                 style="font-size:0.82rem; padding:8px 16px; background:#16a34a; border-radius:6px; font-weight:700;">
                 <i class="fa-solid fa-plus"></i> Add Entry
@@ -7057,6 +7204,10 @@
             <button type="button" class="registry-filter-tab" data-type="Supplier" onclick="setRegistryFilter('Supplier', this)"
               style="padding:6px 14px; border-radius:6px; border:1px solid #cbd5e1; background:white; color:#6b21a8; font-size:0.8rem; font-weight:700; cursor:pointer;">
               <i class="fa-solid fa-truck" style="margin-right:4px;"></i> Supplier <span id="regCountSupplier" style="background:#f3e8ff; color:#6b21a8; padding:1px 6px; border-radius:10px; font-size:0.75rem; margin-left:4px;">0</span>
+            </button>
+            <button type="button" class="registry-filter-tab" data-type="Expense Account" onclick="setRegistryFilter('Expense Account', this)"
+              style="padding:6px 14px; border-radius:6px; border:1px solid #cbd5e1; background:white; color:#0f766e; font-size:0.8rem; font-weight:700; cursor:pointer;">
+              <i class="fa-solid fa-tags" style="margin-right:4px;"></i> Expense Account <span id="regCountExpenseAccount" style="background:#ccfbf1; color:#0f766e; padding:1px 6px; border-radius:10px; font-size:0.75rem; margin-left:4px;">0</span>
             </button>
           </div>
 
@@ -7637,7 +7788,7 @@
               <span class="tdoc-kpi-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span>
             </div>
             <div class="tdoc-kpi-value" id="rfpDocStatCount">0</div>
-            <div class="tdoc-kpi-sub">Synced from Document Transmittal</div>
+            <div class="tdoc-kpi-sub" id="rfpDocStatStatusBreakdown">0 Paid &bull; 0 Processing</div>
           </div>
 
           <div class="tdoc-kpi-card" style="--tdoc-accent:#15803d; --tdoc-icon-bg:#dcfce7;">
@@ -7674,6 +7825,18 @@
                 <option value="ALL">All Projects / Depts</option>
               </select>
 
+              <select id="rfpDocStatusFilter" class="tdoc-filter-control" aria-label="Filter by RFP status"
+                onchange="filterTransmittalDocPanel('RFP')">
+                <option value="ALL">All Status</option>
+                <option value="Processing">Processing</option>
+                <option value="Paid">Paid</option>
+              </select>
+
+              <select id="rfpDocExpenseFilter" class="tdoc-filter-control" aria-label="Filter by expense account"
+                onchange="filterTransmittalDocPanel('RFP')">
+                <option value="ALL">All Expense Accounts</option>
+              </select>
+
               <select id="rfpDocMonthFilter" class="tdoc-filter-control" aria-label="Filter by month"
                 onchange="filterTransmittalDocPanel('RFP')">
                 <option value="ALL">All Months</option>
@@ -7706,23 +7869,24 @@
           </div>
 
           <div tabindex="0" role="region" aria-labelledby="rfpDocTableCaption" class="tdoc-table-wrapper">
-            <table class="dispatch-table" style="min-width: 1120px; margin:0;">
+            <table class="dispatch-table" style="min-width: 1320px; margin:0;">
               <caption id="rfpDocTableCaption" class="sr-only">Request for Payment (RFP)</caption>
               <thead>
                 <tr>
                   <th scope="col" style="width:105px;">Date</th>
-                  <th scope="col" style="width:145px;">Document No.</th>
-                  <th scope="col" style="width:175px;">Type of Document</th>
-                  <th scope="col" style="width:185px;">Payee / Vendor</th>
-                  <th scope="col" style="width:125px;">Project | Dept</th>
-                  <th scope="col" style="min-width:260px;">Description &amp; Particulars</th>
-                  <th scope="col" style="text-align:right; width:130px;">Amount</th>
+                  <th scope="col" style="width:140px;">Document No.</th>
+                  <th scope="col" style="width:165px;">Payee / Vendor</th>
+                  <th scope="col" style="width:115px;">Project | Dept</th>
+                  <th scope="col" style="min-width:230px;">Description &amp; Particulars</th>
+                  <th scope="col" style="width:180px;">Expense Account</th>
+                  <th scope="col" style="text-align:right; width:125px;">Amount</th>
+                  <th scope="col" style="text-align:center; width:120px;">Status</th>
                   <th scope="col" style="text-align:center; width:165px;">Actions</th>
                 </tr>
               </thead>
               <tbody id="rfpDocTableBody">
                 <tr>
-                  <td colspan="8" style="text-align:center; padding:30px; color:#64748b;">
+                  <td colspan="9" style="text-align:center; padding:30px; color:#64748b;">
                     <i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i> Loading request for payment (rfp)...
                   </td>
                 </tr>
@@ -15061,8 +15225,26 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             const { data, error } = await Promise.race([fetchPromise, timeoutPromise]).catch(() => ({ data: null, error: 'timed_out' }));
 
             if (!error && Array.isArray(data) && data.length > 0) {
+              const localById = new Map();
+              localCache.forEach(lc => { if (lc && lc.id) localById.set(String(lc.id), lc); });
               data.forEach(it => {
-                if (it && it.id) map.set(it.id, it);
+                if (it && it.id) {
+                  const localRec = localById.get(String(it.id));
+                  if (localRec) {
+                    const localUpdated = new Date(localRec.updated_at || 0).getTime();
+                    const remoteUpdated = new Date(it.updated_at || 0).getTime();
+                    const merged = localUpdated > remoteUpdated
+                      ? { ...it, ...localRec }
+                      : {
+                          ...it,
+                          expense_account: it.expense_account || localRec.expense_account || '',
+                          rfp_status: it.rfp_status || localRec.rfp_status || ''
+                        };
+                    map.set(it.id, merged);
+                  } else {
+                    map.set(it.id, it);
+                  }
+                }
               });
               if (Array.isArray(deletedIds)) {
                 deletedIds.forEach(id => map.delete(id));
@@ -15990,6 +16172,19 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         if (deptCountEl) {
           deptCountEl.textContent = `${deptCounts.size.toLocaleString()} project${deptCounts.size === 1 ? '' : 's'} / dept${deptCounts.size === 1 ? '' : 's'}`;
         }
+
+        if (panelKey === 'RFP') {
+          let paidCount = 0;
+          let processingCount = 0;
+          records.forEach(r => {
+            if (String(r.rfp_status || 'Processing').toLowerCase() === 'paid') paidCount++;
+            else processingCount++;
+          });
+          const statusSubEl = document.getElementById('rfpDocStatStatusBreakdown');
+          if (statusSubEl) {
+            statusSubEl.textContent = `${paidCount.toLocaleString()} Paid • ${processingCount.toLocaleString()} Processing`;
+          }
+        }
       }
 
       window.loadTransmittalDocPanel = async function (panelKey) {
@@ -16005,6 +16200,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         const records = getTransmittalDocPanelRecords(panelKey);
         updateTransmittalDocPanelStats(panelKey, records);
         populateTransmittalDocPanelDepts(panelKey, records);
+        if (panelKey === 'RFP' && typeof window.populateRfpExpenseAccountDropdowns === 'function') {
+          window.populateRfpExpenseAccountDropdowns();
+        }
         window.filterTransmittalDocPanel(panelKey, false);
       };
 
@@ -16022,6 +16220,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         const deptFilter = document.getElementById(`${cfg.prefix}DeptFilter`)?.value || 'ALL';
         const monthFilter = document.getElementById(`${cfg.prefix}MonthFilter`)?.value || 'ALL';
         const dateFilter = document.getElementById(`${cfg.prefix}DateFilter`)?.value || '';
+        const statusFilter = panelKey === 'RFP' ? (document.getElementById('rfpDocStatusFilter')?.value || 'ALL') : 'ALL';
+        const expenseFilter = panelKey === 'RFP' ? (document.getElementById('rfpDocExpenseFilter')?.value || 'ALL') : 'ALL';
 
         const records = getTransmittalDocPanelRecords(panelKey);
         cfg.filteredCache = records.filter(r => {
@@ -16031,8 +16231,20 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             const recMonth = String(r.transmittal_date || '').slice(5, 7);
             if (recMonth !== monthFilter) return false;
           }
+          if (panelKey === 'RFP') {
+            const recStatus = String(r.rfp_status || 'Processing');
+            if (statusFilter !== 'ALL' && recStatus.toLowerCase() !== statusFilter.toLowerCase()) return false;
+            if (expenseFilter !== 'ALL') {
+              const recExp = String(r.expense_account || '').trim();
+              if (expenseFilter === '__UNASSIGNED__') {
+                if (recExp) return false;
+              } else if (recExp.toLowerCase() !== expenseFilter.toLowerCase()) {
+                return false;
+              }
+            }
+          }
           if (searchTerm) {
-            const haystack = `${r.document_number || ''} ${r.payee || ''} ${r.department || ''} ${r.description || ''} ${r.document_type || ''}`.toLowerCase();
+            const haystack = `${r.document_number || ''} ${r.payee || ''} ${r.department || ''} ${r.description || ''} ${r.document_type || ''} ${r.expense_account || ''} ${r.rfp_status || ''}`.toLowerCase();
             if (!haystack.includes(searchTerm)) return false;
           }
           return true;
@@ -16053,6 +16265,12 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         if (monthEl) monthEl.value = 'ALL';
         const dateEl = document.getElementById(`${cfg.prefix}DateFilter`);
         if (dateEl) dateEl.value = '';
+        if (panelKey === 'RFP') {
+          const stEl = document.getElementById('rfpDocStatusFilter');
+          if (stEl) stEl.value = 'ALL';
+          const expEl = document.getElementById('rfpDocExpenseFilter');
+          if (expEl) expEl.value = 'ALL';
+        }
         window.filterTransmittalDocPanel(panelKey, true);
       };
 
@@ -16106,15 +16324,75 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         const nextBtn = document.getElementById(`${cfg.prefix}BtnNext`);
         if (nextBtn) nextBtn.disabled = (cfg.currentPage >= maxPages);
 
+        const colSpan = panelKey === 'RFP' ? 9 : 8;
         if (total === 0) {
           tbody.innerHTML = `
           <tr>
-            <td colspan="8" style="text-align:center; padding:35px 20px; color:#64748b;">
+            <td colspan="${colSpan}" style="text-align:center; padding:35px 20px; color:#64748b;">
               <i class="fa-solid fa-folder-open" style="font-size:2rem; color:#cbd5e1; display:block; margin-bottom:10px;"></i>
               No ${escapeDispatchHtml(cfg.label)} records match your selected filter criteria.
             </td>
           </tr>
         `;
+          return;
+        }
+
+        if (panelKey === 'RFP') {
+          tbody.innerHTML = pageItems.map(r => {
+            const rfpStatus = String(r.rfp_status || 'Processing').toLowerCase() === 'paid' ? 'Paid' : 'Processing';
+            const statusClass = rfpStatus === 'Paid' ? 'rfp-status-paid' : 'rfp-status-processing';
+            const statusIcon = rfpStatus === 'Paid' ? 'fa-circle-check' : 'fa-clock';
+            const expAccount = String(r.expense_account || '').trim();
+            const expHtml = expAccount
+              ? `<span class="rfp-expense-pill" title="${escapeDispatchHtml(expAccount)}">${escapeDispatchHtml(expAccount)}</span>`
+              : `<span style="font-size:0.76rem; color:#94a3b8; font-style:italic;">Unassigned</span>`;
+
+            return `
+            <tr>
+              <td style="font-weight:600; font-size:0.82rem; white-space:nowrap;">
+                <i class="fa-regular fa-calendar-days" style="color:var(--accent); margin-right:4px;"></i>${escapeDispatchHtml(r.transmittal_date || '-')}
+              </td>
+              <td>
+                <span style="display:inline-block; font-family:monospace; font-weight:700; color:var(--primary); font-size:0.83rem;">
+                  ${escapeDispatchHtml(r.document_number)}
+                </span>
+              </td>
+              <td style="font-size:0.82rem; font-weight:600; color:var(--text-main, #334155);">
+                ${escapeDispatchHtml(r.payee || '-')}
+              </td>
+              <td>
+                <span style="font-weight:700; color:var(--primary); font-size:0.8rem; background:#f1f5f9; padding:2px 6px; border-radius:4px;">
+                  ${escapeDispatchHtml(r.department || '-')}
+                </span>
+              </td>
+              <td style="font-size:0.82rem; max-width:290px; line-height:1.35;">
+                ${escapeDispatchHtml(r.description || '-')}
+              </td>
+              <td>${expHtml}</td>
+              <td style="text-align:right; font-weight:700; font-size:0.88rem; color:${r.amount > 0 ? '#15803d' : '#94a3b8'}; white-space:nowrap;">
+                ${r.amount > 0 ? formatPHP(r.amount) : '-'}
+              </td>
+              <td style="text-align:center; white-space:nowrap;">
+                <span class="rfp-status-badge ${statusClass}">
+                  <i class="fa-solid ${statusIcon}"></i> ${rfpStatus}
+                </span>
+              </td>
+              <td style="text-align:center; white-space:nowrap;">
+                <div class="trn-actions-group">
+                  <button type="button" class="trn-btn-slip" onclick="viewOfficialTransmittalSlip('${escapeDispatchHtml(r.id)}')" title="Print Official Transmittal Slip">
+                    <i class="fa-solid fa-print"></i> Slip
+                  </button>
+                  <button type="button" class="trn-btn-update" onclick="openUpdateRfpModal('${escapeDispatchHtml(r.id)}')" title="Update RFP Details, Expense Account &amp; Status">
+                    <i class="fa-solid fa-pen-to-square"></i> Update
+                  </button>
+                  <button type="button" class="trn-btn-delete" onclick="deleteDocumentTransmittal('${escapeDispatchHtml(r.id)}')" title="Delete Record">
+                    <i class="fa-solid fa-trash-can"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+          }).join('');
           return;
         }
 
@@ -16198,20 +16476,37 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         }
 
         const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-        let csv = '\uFEFFDate,Document No.,Type of Document,Payee / Vendor,Project / Dept,Description & Particulars,Amount,Recipient,Sender,Status\n';
+        let csv = panelKey === 'RFP'
+          ? '\uFEFFDate,Document No.,Type of Document,Payee / Vendor,Project / Dept,Description & Particulars,Expense Account,Amount,RFP Status,Recipient,Sender\n'
+          : '\uFEFFDate,Document No.,Type of Document,Payee / Vendor,Project / Dept,Description & Particulars,Amount,Recipient,Sender,Status\n';
         records.forEach(r => {
-          csv += [
-            csvEscape(r.transmittal_date || ''),
-            csvEscape(r.document_number || ''),
-            csvEscape(r.document_type || ''),
-            csvEscape(r.payee || ''),
-            csvEscape(r.department || ''),
-            csvEscape(r.description || ''),
-            csvEscape(parseFloat(r.amount) || 0),
-            csvEscape(r.recipient || ''),
-            csvEscape(r.sender || ''),
-            csvEscape(r.status || '')
-          ].join(',') + '\n';
+          const cols = panelKey === 'RFP'
+            ? [
+                csvEscape(r.transmittal_date || ''),
+                csvEscape(r.document_number || ''),
+                csvEscape(r.document_type || ''),
+                csvEscape(r.payee || ''),
+                csvEscape(r.department || ''),
+                csvEscape(r.description || ''),
+                csvEscape(r.expense_account || ''),
+                csvEscape(parseFloat(r.amount) || 0),
+                csvEscape(r.rfp_status || 'Processing'),
+                csvEscape(r.recipient || ''),
+                csvEscape(r.sender || '')
+              ]
+            : [
+                csvEscape(r.transmittal_date || ''),
+                csvEscape(r.document_number || ''),
+                csvEscape(r.document_type || ''),
+                csvEscape(r.payee || ''),
+                csvEscape(r.department || ''),
+                csvEscape(r.description || ''),
+                csvEscape(parseFloat(r.amount) || 0),
+                csvEscape(r.recipient || ''),
+                csvEscape(r.sender || ''),
+                csvEscape(r.status || '')
+              ];
+          csv += cols.join(',') + '\n';
         });
 
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -16224,6 +16519,319 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         document.body.removeChild(a);
         URL.revokeObjectURL(url);
       };
+
+      // ========================================================
+      // DEDICATED RFP UPDATE POP-UP MODAL ENGINE
+      // Pulls Expense Accounts dynamically from Data Registry and
+      // manages Paid / Processing RFP status.
+      // ========================================================
+      function getRegisteredExpenseAccountsFromStorage() {
+        try {
+          if (typeof directoryRegisterRecords !== 'undefined' && Array.isArray(directoryRegisterRecords) && directoryRegisterRecords.length > 0) {
+            return directoryRegisterRecords
+              .filter(r => r.type === 'Expense Account')
+              .map(r => ({
+                code: r.code || '',
+                name: r.name || r.code || '',
+                label: r.code && r.name && !r.name.includes(r.code) ? `${r.code} - ${r.name}` : (r.name || r.code)
+              }));
+          }
+          if (window.DataRegistryHelper && typeof window.DataRegistryHelper.getExpenseAccounts === 'function') {
+            return window.DataRegistryHelper.getExpenseAccounts();
+          }
+          const raw = JSON.parse(localStorage.getItem('directory_register_records') || '[]');
+          if (Array.isArray(raw)) {
+            return raw
+              .filter(r => r.type === 'Expense Account')
+              .map(r => ({
+                code: r.code || '',
+                name: r.name || r.code || '',
+                label: r.code && r.name && !r.name.includes(r.code) ? `${r.code} - ${r.name}` : (r.name || r.code)
+              }));
+          }
+        } catch (err) {
+          console.warn('Error loading Expense Accounts from Data Registry:', err);
+        }
+        return [];
+      }
+
+      window.populateRfpExpenseAccountDropdowns = function (selectedValue) {
+        const accounts = getRegisteredExpenseAccountsFromStorage();
+
+        // 1. Update RFP Modal Expense Account dropdown
+        const modalSelect = document.getElementById('rfpEditExpenseAccount');
+        if (modalSelect) {
+          const targetVal = selectedValue !== undefined ? String(selectedValue || '').trim() : (modalSelect.value || '');
+          let html = accounts.length > 0
+            ? '<option value="">-- Select Expense Account --</option>'
+            : '<option value="">-- No Expense Accounts yet (Add in Data Registry) --</option>';
+
+          let matched = false;
+          accounts.forEach(acc => {
+            const val = acc.label;
+            const isSel = targetVal && (val.toLowerCase() === targetVal.toLowerCase() || acc.name.toLowerCase() === targetVal.toLowerCase() || acc.code.toLowerCase() === targetVal.toLowerCase());
+            if (isSel) matched = true;
+            html += `<option value="${escapeDispatchHtml(val)}" ${isSel ? 'selected' : ''}>${escapeDispatchHtml(val)}</option>`;
+          });
+
+          if (targetVal && !matched) {
+            html += `<option value="${escapeDispatchHtml(targetVal)}" selected>${escapeDispatchHtml(targetVal)}</option>`;
+          }
+          modalSelect.innerHTML = html;
+        }
+
+        // 2. Update RFP Panel toolbar Expense Account filter
+        const filterSelect = document.getElementById('rfpDocExpenseFilter');
+        if (filterSelect) {
+          const curFilter = filterSelect.value || 'ALL';
+          let fHtml = '<option value="ALL">All Expense Accounts</option><option value="__UNASSIGNED__">Unassigned</option>';
+          const seen = new Set();
+          accounts.forEach(acc => {
+            if (!seen.has(acc.label.toLowerCase())) {
+              seen.add(acc.label.toLowerCase());
+              fHtml += `<option value="${escapeDispatchHtml(acc.label)}">${escapeDispatchHtml(acc.label)}</option>`;
+            }
+          });
+          // Also include any expense accounts already saved on RFP records
+          const rfpRecs = getTransmittalDocPanelRecords('RFP');
+          rfpRecs.forEach(r => {
+            const exp = String(r.expense_account || '').trim();
+            if (exp && !seen.has(exp.toLowerCase())) {
+              seen.add(exp.toLowerCase());
+              fHtml += `<option value="${escapeDispatchHtml(exp)}">${escapeDispatchHtml(exp)}</option>`;
+            }
+          });
+          filterSelect.innerHTML = fHtml;
+          filterSelect.value = curFilter;
+          if (!filterSelect.value) filterSelect.value = 'ALL';
+        }
+      };
+
+      window.syncRfpModalStatusBadge = function () {
+        const statusVal = document.getElementById('rfpEditStatus')?.value || 'Processing';
+        const badgeEl = document.getElementById('rfpEditStatusPreview');
+        if (!badgeEl) return;
+        const isPaid = statusVal === 'Paid';
+        badgeEl.className = `rfp-status-badge ${isPaid ? 'rfp-status-paid' : 'rfp-status-processing'}`;
+        badgeEl.innerHTML = `<i class="fa-solid ${isPaid ? 'fa-circle-check' : 'fa-clock'}"></i> ${statusVal}`;
+      };
+
+      window.goToDataRegistryExpenseAccounts = function () {
+        window.closeUpdateRfpModal();
+        if (typeof window.switchView === 'function') {
+          window.switchView('view-lessees');
+        }
+        setTimeout(() => {
+          if (typeof window.openDirectoryRegisterForm === 'function') {
+            window.openDirectoryRegisterForm('Expense Account');
+          }
+        }, 120);
+      };
+
+      window.openUpdateRfpModal = function (id) {
+        const records = window.allDocumentTransmittals || [];
+        const rec = records.find(r => String(r.id) === String(id));
+        if (!rec) {
+          if (typeof showSystemAlert === 'function') {
+            showSystemAlert('Not Found', 'The requested RFP record could not be found.', 'warning');
+          } else {
+            alert('RFP record not found.');
+          }
+          return;
+        }
+
+        const setVal = (elId, val) => {
+          const el = document.getElementById(elId);
+          if (el) el.value = val;
+        };
+
+        setVal('rfpEditId', rec.id);
+        setVal('rfpEditDate', rec.transmittal_date || '');
+        setVal('rfpEditDocNo', rec.document_number || '');
+        setVal('rfpEditPayee', (rec.payee && rec.payee !== '-') ? rec.payee : '');
+        setVal('rfpEditAmount', rec.amount != null ? Number(rec.amount) : 0);
+        setVal('rfpEditDesc', rec.description || '');
+        setVal('rfpEditRecipient', rec.recipient || 'Office of the President');
+        setVal('rfpEditSender', rec.sender || 'HRAD');
+
+        const docNoBadge = document.getElementById('rfpEditDocNoBadge');
+        if (docNoBadge) docNoBadge.textContent = rec.document_number || rec.id;
+
+        // Populate Department dropdown & select record's department
+        const deptSelect = document.getElementById('rfpEditDept');
+        if (deptSelect) {
+          const recDept = String(rec.department || 'ADMIN').trim();
+          let found = false;
+          for (let i = 0; i < deptSelect.options.length; i++) {
+            if (deptSelect.options[i].value.toUpperCase() === recDept.toUpperCase()) {
+              deptSelect.selectedIndex = i;
+              found = true;
+              break;
+            }
+          }
+          if (!found && recDept) {
+            const opt = document.createElement('option');
+            opt.value = recDept;
+            opt.textContent = recDept;
+            opt.selected = true;
+            deptSelect.appendChild(opt);
+          }
+        }
+
+        // Populate Expense Account dropdown dynamically from Data Registry
+        window.populateRfpExpenseAccountDropdowns(rec.expense_account || '');
+
+        // Set RFP Status (Processing or Paid)
+        const normalizedStatus = String(rec.rfp_status || 'Processing').toLowerCase() === 'paid' ? 'Paid' : 'Processing';
+        setVal('rfpEditStatus', normalizedStatus);
+        window.syncRfpModalStatusBadge();
+
+        const dialog = document.getElementById('updateRfpModal');
+        if (dialog) {
+          if (typeof dialog.showModal === 'function') {
+            if (!dialog.open) dialog.showModal();
+          } else {
+            dialog.setAttribute('open', '');
+          }
+        }
+      };
+
+      window.closeUpdateRfpModal = function () {
+        const dialog = document.getElementById('updateRfpModal');
+        if (dialog && dialog.open) {
+          if (typeof dialog.close === 'function') dialog.close();
+          else dialog.removeAttribute('open');
+        }
+      };
+
+      window.saveUpdatedRfpModal = async function (e) {
+        if (e) e.preventDefault();
+        const id = document.getElementById('rfpEditId')?.value;
+        if (!id) return;
+
+        const dateVal = document.getElementById('rfpEditDate')?.value || '';
+        const docNoVal = (document.getElementById('rfpEditDocNo')?.value || '').trim();
+        const payeeVal = (document.getElementById('rfpEditPayee')?.value || '').trim() || '-';
+        const deptVal = (document.getElementById('rfpEditDept')?.value || 'ADMIN').trim();
+        const amtVal = parseFloat(document.getElementById('rfpEditAmount')?.value) || 0;
+        const expenseAcctVal = (document.getElementById('rfpEditExpenseAccount')?.value || '').trim();
+        const rfpStatusVal = document.getElementById('rfpEditStatus')?.value === 'Paid' ? 'Paid' : 'Processing';
+        const descVal = (document.getElementById('rfpEditDesc')?.value || '').trim();
+        const recipientVal = (document.getElementById('rfpEditRecipient')?.value || '').trim() || 'Office of the President';
+        const senderVal = (document.getElementById('rfpEditSender')?.value || '').trim() || 'HRAD';
+
+        if (!docNoVal || !descVal) {
+          if (typeof showSystemAlert === 'function') {
+            showSystemAlert('Required Fields', 'RFP Document Number and Description are required.', 'warning');
+          } else {
+            alert('RFP Document Number and Description are required.');
+          }
+          return;
+        }
+
+        const records = window.allDocumentTransmittals || [];
+        const recIndex = records.findIndex(r => String(r.id) === String(id));
+        if (recIndex === -1) {
+          if (typeof showSystemAlert === 'function') {
+            showSystemAlert('Not Found', 'RFP record could not be located in memory.', 'error');
+          }
+          return;
+        }
+
+        const nowIso = new Date().toISOString();
+        const updatedRecord = {
+          ...records[recIndex],
+          transmittal_date: dateVal,
+          document_number: docNoVal,
+          document_type: records[recIndex].document_type || 'Request for Payment',
+          payee: payeeVal,
+          department: deptVal,
+          description: descVal,
+          amount: amtVal,
+          expense_account: expenseAcctVal,
+          rfp_status: rfpStatusVal,
+          recipient: recipientVal,
+          sender: senderVal,
+          updated_at: nowIso
+        };
+
+        records[recIndex] = updatedRecord;
+
+        // Persist in localStorage cache so expense_account & rfp_status survive reloads
+        try {
+          let localCache = JSON.parse(localStorage.getItem('document_transmittals_cache') || '[]');
+          const cIdx = localCache.findIndex(r => String(r.id) === String(id));
+          if (cIdx >= 0) {
+            localCache[cIdx] = updatedRecord;
+          } else {
+            localCache.unshift(updatedRecord);
+          }
+          localStorage.setItem('document_transmittals_cache', JSON.stringify(localCache));
+        } catch (err) {
+          console.warn('RFP local cache update notice:', err);
+        }
+
+        // Persist to Supabase if connected (gracefully falls back to core columns if expense_account/rfp_status columns are not yet in Supabase)
+        try {
+          if (typeof supabase !== 'undefined' && supabase) {
+            const corePayload = {
+              transmittal_date: dateVal,
+              document_number: docNoVal,
+              document_type: updatedRecord.document_type,
+              payee: payeeVal,
+              department: deptVal,
+              description: descVal,
+              amount: amtVal,
+              recipient: recipientVal,
+              sender: senderVal,
+              updated_at: nowIso
+            };
+            const fullPayload = {
+              ...corePayload,
+              expense_account: expenseAcctVal,
+              rfp_status: rfpStatusVal
+            };
+            supabase.from('document_transmittals').update(fullPayload).eq('id', id).then(({ error }) => {
+              if (error) {
+                console.warn('Supabase full RFP update fallback notice:', error.message || error);
+                supabase.from('document_transmittals').update(corePayload).eq('id', id).then(({ error: coreErr }) => {
+                  if (coreErr) console.warn('Supabase core RFP update notice:', coreErr);
+                });
+              }
+            });
+          }
+        } catch (err) {
+          console.warn('Supabase RFP update notice:', err);
+        }
+
+        window.closeUpdateRfpModal();
+        window.populateRfpExpenseAccountDropdowns();
+        updateTransmittalStats();
+        filterDocumentTransmittals();
+
+        if (typeof showSystemAlert === 'function') {
+          showSystemAlert(
+            'RFP Updated',
+            `${docNoVal} updated (${rfpStatusVal}${expenseAcctVal ? ` • ${expenseAcctVal}` : ''}).`,
+            'success'
+          );
+        }
+      };
+
+      // Light-dismiss pointer fallback for browsers without native dialog closedby="any"
+      document.addEventListener('DOMContentLoaded', () => {
+        if (!('closedBy' in HTMLDialogElement.prototype)) {
+          const outside = (e, dlg) => {
+            const r = dlg.getBoundingClientRect();
+            return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+          };
+          document.querySelectorAll('dialog[closedby="any"]').forEach(dlg => {
+            let pressedOutside = false;
+            dlg.addEventListener('pointerdown', (e) => { pressedOutside = outside(e, dlg); });
+            dlg.addEventListener('pointerup', (e) => { if (pressedOutside && outside(e, dlg)) dlg.close(); });
+          });
+        }
+      });
 
       window.deleteReceivingReport = function (id) {
         if (typeof showAdminConfirmModal === 'function') {
@@ -18507,6 +19115,11 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             fbDept.innerHTML = deptHtml;
           }
 
+          // 2b. Sync RFP Expense Account dropdowns whenever Data Registry updates
+          if (typeof window.populateRfpExpenseAccountDropdowns === 'function') {
+            window.populateRfpExpenseAccountDropdowns();
+          }
+
           // 3. Sync directoryCompany dropdown inside the Add Entry modal if present
           const dirCompSelect = document.getElementById('directoryCompany');
           if (dirCompSelect && companies.length) {
@@ -18590,6 +19203,11 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           if (lblName) lblName.textContent = 'Department Name *';
           if (codeInput) codeInput.placeholder = 'e.g. ADMIN, HR, PURCHASING';
           if (nameInput) nameInput.placeholder = 'e.g. Administration, Human Resources';
+        } else if (type === 'Expense Account') {
+          if (lblCode) lblCode.textContent = 'Expense Account Code *';
+          if (lblName) lblName.textContent = 'Expense Account Name *';
+          if (codeInput) codeInput.placeholder = 'e.g. 5010, EXP-001';
+          if (nameInput) nameInput.placeholder = 'e.g. Utilities, Repairs & Maintenance, Office Supplies';
         } else {
           if (lblCode) lblCode.textContent = 'Code / Reference *';
           if (lblName) lblName.textContent = 'Name / Description *';
@@ -18611,6 +19229,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           else if (tab.dataset.type === 'Lessee') tab.style.color = '#0369a1';
           else if (tab.dataset.type === 'Project') tab.style.color = '#166534';
           else if (tab.dataset.type === 'Supplier') tab.style.color = '#6b21a8';
+          else if (tab.dataset.type === 'Expense Account') tab.style.color = '#0f766e';
           else tab.style.color = 'var(--primary)';
         });
 
@@ -18640,6 +19259,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             else if (tab.dataset.type === 'Lessee') tab.style.color = '#0369a1';
             else if (tab.dataset.type === 'Project') tab.style.color = '#166534';
             else if (tab.dataset.type === 'Supplier') tab.style.color = '#6b21a8';
+            else if (tab.dataset.type === 'Expense Account') tab.style.color = '#0f766e';
             else tab.style.color = 'var(--primary)';
           }
         });
@@ -18740,6 +19360,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         const countLessee = directoryRegisterRecords.filter(r => r.type === 'Lessee').length;
         const countProject = directoryRegisterRecords.filter(r => r.type === 'Project').length;
         const countSupplier = directoryRegisterRecords.filter(r => r.type === 'Supplier').length;
+        const countExpenseAccount = directoryRegisterRecords.filter(r => r.type === 'Expense Account').length;
 
         const elAll = document.getElementById('regCountAll');
         const elComp = document.getElementById('regCountCompany');
@@ -18747,6 +19368,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         const elLes = document.getElementById('regCountLessee');
         const elPrj = document.getElementById('regCountProject');
         const elSup = document.getElementById('regCountSupplier');
+        const elExp = document.getElementById('regCountExpenseAccount');
 
         if (elAll) elAll.textContent = countAll;
         if (elComp) elComp.textContent = countCompany;
@@ -18754,6 +19376,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         if (elLes) elLes.textContent = countLessee;
         if (elPrj) elPrj.textContent = countProject;
         if (elSup) elSup.textContent = countSupplier;
+        if (elExp) elExp.textContent = countExpenseAccount;
 
         const search = (document.getElementById('directorySearchInput')?.value || '').toLowerCase().trim();
         const typeFilter = currentRegistryActiveFilter;
@@ -18777,6 +19400,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               return `<span class="rr-badge" style="background:#dcfce7; color:#166534; font-weight:700;"><i class="fa-solid fa-diagram-project" style="margin-right:4px;"></i>Project</span>`;
             case 'Supplier':
               return `<span class="rr-badge" style="background:#f3e8ff; color:#6b21a8; font-weight:700;"><i class="fa-solid fa-truck" style="margin-right:4px;"></i>Supplier</span>`;
+            case 'Expense Account':
+              return `<span class="rr-badge" style="background:#ccfbf1; color:#0f766e; font-weight:700;"><i class="fa-solid fa-tags" style="margin-right:4px;"></i>Expense Account</span>`;
             default:
               return `<span class="rr-badge" style="background:#f1f5f9; color:#475569; font-weight:700;">${escapeBmHtml(type)}</span>`;
           }
@@ -22222,6 +22847,149 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         </form>
       </div>
     </div>
+
+    <!-- 8.8. Dedicated Request for Payment (RFP) Update Pop-Up Modal -->
+    <dialog id="updateRfpModal" class="rfp-update-dialog" closedby="any" aria-labelledby="rfpUpdateModalTitle">
+      <div class="rfp-dialog-inner">
+        <form id="updateRfpForm" onsubmit="saveUpdatedRfpModal(event)">
+          <!-- Modal Header -->
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid var(--primary); padding-bottom:14px; margin-bottom:16px;">
+            <div>
+              <h1 id="rfpUpdateModalTitle" style="margin:0; font-size:1.22rem; color:var(--primary); font-weight:800; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-file-invoice-dollar" style="color:#0369a1;"></i> Update Request for Payment (RFP)
+              </h1>
+              <p style="margin:4px 0 0; font-size:0.8rem; color:var(--text-muted);">
+                Update RFP details, assign an Expense Account from Data Registry, and track payment status.
+              </p>
+            </div>
+            <button type="button" onclick="closeUpdateRfpModal()" aria-label="Close update RFP modal"
+              style="background:none; border:none; font-size:1.3rem; color:var(--text-muted); cursor:pointer; padding:4px 8px;">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <input type="hidden" id="rfpEditId">
+
+          <!-- Top Summary Strip -->
+          <div style="background:#f0f9ff; border:1px solid #bae6fd; border-radius:8px; padding:10px 14px; margin-bottom:16px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span style="font-size:0.75rem; font-weight:700; color:#0369a1; text-transform:uppercase;">RFP No.:</span>
+              <span id="rfpEditDocNoBadge" style="font-family:monospace; font-weight:800; color:var(--primary); font-size:0.95rem;">-</span>
+            </div>
+            <span id="rfpEditStatusPreview" class="rfp-status-badge rfp-status-processing">
+              <i class="fa-solid fa-clock"></i> Processing
+            </span>
+          </div>
+
+          <!-- RFP Form Fields Grid -->
+          <div class="rfp-dialog-grid">
+            <div class="rfp-dialog-field">
+              <label for="rfpEditDate">
+                <i class="fa-regular fa-calendar-days" style="color:var(--accent);"></i> Transmittal Date *
+              </label>
+              <input type="date" id="rfpEditDate" required autofocus>
+            </div>
+
+            <div class="rfp-dialog-field">
+              <label for="rfpEditDocNo">
+                <i class="fa-solid fa-hashtag" style="color:var(--accent);"></i> RFP Document Number *
+              </label>
+              <input type="text" id="rfpEditDocNo" required placeholder="e.g. RFP - 31285" style="font-family:monospace; font-weight:700;">
+            </div>
+
+            <div class="rfp-dialog-field">
+              <label for="rfpEditPayee">
+                <i class="fa-solid fa-user-tag" style="color:var(--accent);"></i> Payee / Vendor
+              </label>
+              <input type="text" id="rfpEditPayee" placeholder="e.g. MERALCO / Jardine Schindler">
+            </div>
+
+            <div class="rfp-dialog-field">
+              <label for="rfpEditDept">
+                <i class="fa-solid fa-building" style="color:var(--accent);"></i> Project | Dept *
+              </label>
+              <select id="rfpEditDept" required style="font-weight:600;">
+                <option value="ADMIN">ADMIN</option>
+                <option value="180MLD">180MLD</option>
+                <option value="QCESNP2">QCESNP2</option>
+                <option value="CATMON">CATMON</option>
+                <option value="BSP ILO ILO">BSP ILO ILO</option>
+                <option value="ENGINEERING">ENGINEERING</option>
+                <option value="HR">HR</option>
+                <option value="BDG">BDG</option>
+                <option value="PURCHASING">PURCHASING</option>
+                <option value="CRMD">CRMD</option>
+                <option value="NKTI">NKTI</option>
+                <option value="C&C">C&amp;C</option>
+              </select>
+            </div>
+
+            <!-- Expense Account (Pulled from Data Registry) -->
+            <div class="rfp-dialog-field">
+              <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; gap:6px;">
+                <label for="rfpEditExpenseAccount" style="margin-bottom:0;">
+                  <i class="fa-solid fa-tags" style="color:#0f766e;"></i> Expense Account
+                </label>
+                <button type="button" onclick="goToDataRegistryExpenseAccounts()"
+                  style="background:none; border:none; padding:0; font-size:0.72rem; font-weight:700; color:#0284c7; cursor:pointer; text-decoration:underline;">
+                  + Data Registry
+                </button>
+              </div>
+              <select id="rfpEditExpenseAccount" style="font-weight:600;">
+                <option value="">-- Select Expense Account --</option>
+              </select>
+            </div>
+
+            <!-- RFP Payment Status (Paid or Processing) -->
+            <div class="rfp-dialog-field">
+              <label for="rfpEditStatus">
+                <i class="fa-solid fa-circle-check" style="color:#16a34a;"></i> RFP Status *
+              </label>
+              <select id="rfpEditStatus" required onchange="syncRfpModalStatusBadge()" style="font-weight:700;">
+                <option value="Processing">Processing</option>
+                <option value="Paid">Paid</option>
+              </select>
+            </div>
+
+            <div class="rfp-dialog-field rfp-dialog-span2" style="grid-column: span 2;">
+              <label for="rfpEditAmount">
+                <i class="fa-solid fa-peso-sign" style="color:#16a34a;"></i> Amount (₱)
+              </label>
+              <input type="number" id="rfpEditAmount" step="0.01" min="0" placeholder="0.00"
+                style="font-weight:700; text-align:right; color:#15803d;">
+            </div>
+
+            <div class="rfp-dialog-field rfp-dialog-span2" style="grid-column: span 2;">
+              <label for="rfpEditDesc">
+                <i class="fa-solid fa-align-left" style="color:var(--accent);"></i> Description &amp; Particulars *
+              </label>
+              <textarea id="rfpEditDesc" required rows="3" placeholder="Details and particulars of the RFP..."
+                style="resize:vertical; line-height:1.4;"></textarea>
+            </div>
+
+            <div class="rfp-dialog-field">
+              <label for="rfpEditRecipient">Recipient (TO)</label>
+              <input type="text" id="rfpEditRecipient">
+            </div>
+
+            <div class="rfp-dialog-field">
+              <label for="rfpEditSender">Sender (FROM)</label>
+              <input type="text" id="rfpEditSender">
+            </div>
+          </div>
+
+          <!-- Modal Action Buttons -->
+          <div style="display:flex; justify-content:flex-end; gap:10px; border-top:1px dashed #cbd5e1; padding-top:16px;">
+            <button type="button" class="btn-secondary" onclick="closeUpdateRfpModal()"
+              style="padding:9px 18px; font-size:0.85rem;">Cancel</button>
+            <button type="submit" class="btn-primary"
+              style="padding:9px 24px; font-size:0.85rem; background:#0369a1; font-weight:700;">
+              <i class="fa-solid fa-floppy-disk"></i> Save RFP Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </dialog>
 
     <!-- Edit Budget Account Modal -->
     <div class="veh-passport-modal-backdrop" id="editBudgetAccountModal">
