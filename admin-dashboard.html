@@ -4154,7 +4154,7 @@
     }
 
     /* ============================================================
-       CONSOLIDATED RFP, PRF & LIQUIDATION PANEL STYLES
+       SEPARATE RFP, PRF & LIQUIDATION PANELS STYLES
        ============================================================ */
     .sr-only {
       position: absolute;
@@ -4168,65 +4168,39 @@
       border: 0;
     }
 
-    .cdoc-kpi-grid {
+    .tdoc-kpi-grid {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
       margin-bottom: 20px;
     }
 
-    @media (max-width: 1100px) {
-      .cdoc-kpi-grid {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-      }
-    }
-
-    @media (max-width: 600px) {
-      .cdoc-kpi-grid {
+    @media (max-width: 900px) {
+      .tdoc-kpi-grid {
         grid-template-columns: 1fr;
       }
     }
 
-    .cdoc-kpi-card {
+    .tdoc-kpi-card {
       background: var(--bg-surface, #ffffff);
       border: 1px solid var(--border, #e2e8f0);
-      border-left: 4px solid var(--cdoc-accent, #1e355f);
+      border-left: 4px solid var(--tdoc-accent, #1e355f);
       border-radius: 10px;
       padding: 16px 18px;
-      text-align: left;
-      cursor: pointer;
       display: flex;
       flex-direction: column;
       gap: 6px;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
-      transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
-      font-family: inherit;
-      width: 100%;
     }
 
-    .cdoc-kpi-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
-    }
-
-    .cdoc-kpi-card:focus-visible {
-      outline: 2px solid var(--cdoc-accent, #1e355f);
-      outline-offset: 2px;
-    }
-
-    .cdoc-kpi-card.is-active {
-      box-shadow: 0 0 0 2px var(--cdoc-accent, #1e355f), 0 6px 18px rgba(15, 23, 42, 0.08);
-    }
-
-    .cdoc-kpi-top {
+    .tdoc-kpi-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      width: 100%;
     }
 
-    .cdoc-kpi-label {
+    .tdoc-kpi-label {
       font-size: 0.75rem;
       font-weight: 700;
       text-transform: uppercase;
@@ -4234,99 +4208,33 @@
       color: var(--text-muted, #64748b);
     }
 
-    .cdoc-kpi-icon {
-      width: 32px;
-      height: 32px;
+    .tdoc-kpi-icon {
+      width: 34px;
+      height: 34px;
       border-radius: 8px;
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      font-size: 0.9rem;
-      background: var(--cdoc-icon-bg, #f1f5f9);
-      color: var(--cdoc-accent, #1e355f);
+      font-size: 0.95rem;
+      background: var(--tdoc-icon-bg, #f1f5f9);
+      color: var(--tdoc-accent, #1e355f);
       flex-shrink: 0;
     }
 
-    .cdoc-kpi-count {
+    .tdoc-kpi-value {
       font-size: 1.45rem;
       font-weight: 800;
       color: var(--primary, #1e355f);
-      line-height: 1.15;
+      line-height: 1.2;
     }
 
-    .cdoc-kpi-amount {
-      font-size: 0.82rem;
-      font-weight: 700;
-      color: #15803d;
-    }
-
-    .cdoc-tablist {
-      display: flex;
-      align-items: stretch;
-      gap: 6px;
-      overflow-x: auto;
-      scroll-snap-type: inline proximity;
-      border-bottom: 1px solid var(--border, #e2e8f0);
-      margin-bottom: 18px;
-      scrollbar-width: thin;
-    }
-
-    .cdoc-tab {
-      position: relative;
-      flex: none;
-      scroll-snap-align: start;
-      background: transparent;
-      border: none;
-      padding: 11px 16px;
-      font-family: inherit;
-      font-size: 0.84rem;
-      font-weight: 600;
+    .tdoc-kpi-sub {
+      font-size: 0.78rem;
       color: var(--text-muted, #64748b);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      white-space: nowrap;
-      transition: color 0.15s ease, background-color 0.15s ease;
-      border-radius: 6px 6px 0 0;
+      font-weight: 500;
     }
 
-    .cdoc-tab:hover {
-      color: var(--primary, #1e355f);
-      background: rgba(30, 53, 95, 0.04);
-    }
-
-    .cdoc-tab:focus-visible {
-      outline: 2px solid var(--primary, #1e355f);
-      outline-offset: -2px;
-    }
-
-    .cdoc-tab[aria-selected="true"] {
-      color: var(--primary, #1e355f);
-    }
-
-    .cdoc-tab[aria-selected="true"]::after {
-      content: "";
-      position: absolute;
-      inset: auto 0 0;
-      border-block-end: 3px solid var(--accent, #f59e0b);
-    }
-
-    .cdoc-tab-badge {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 1px 7px;
-      border-radius: 999px;
-      background: #f1f5f9;
-      color: #475569;
-    }
-
-    .cdoc-tab[aria-selected="true"] .cdoc-tab-badge {
-      background: #fef3c7;
-      color: #92400e;
-    }
-
-    .cdoc-toolbar {
+    .tdoc-toolbar {
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -4335,7 +4243,7 @@
       margin-bottom: 16px;
     }
 
-    .cdoc-filters-group {
+    .tdoc-filters-group {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
@@ -4343,7 +4251,7 @@
       flex: 1;
     }
 
-    .cdoc-filter-control {
+    .tdoc-filter-control {
       padding: 8px 12px;
       border: 1px solid var(--border, #e2e8f0);
       border-radius: 6px;
@@ -4354,7 +4262,7 @@
       font-family: inherit;
     }
 
-    .cdoc-table-wrapper {
+    .tdoc-table-wrapper {
       overflow: auto;
       max-inline-size: 100%;
       max-block-size: min(620px, 72vh);
@@ -4362,18 +4270,18 @@
       border-radius: 8px;
     }
 
-    .cdoc-table-wrapper:focus-visible {
+    .tdoc-table-wrapper:focus-visible {
       outline: 2px solid var(--primary, #1e355f);
       outline-offset: 2px;
     }
 
-    .cdoc-table-wrapper table thead {
+    .tdoc-table-wrapper table thead {
       position: sticky;
       inset-block-start: 0;
       z-index: 2;
     }
 
-    .cdoc-subtotal-pill {
+    .tdoc-subtotal-pill {
       font-size: 0.84rem;
       font-weight: 700;
       color: var(--primary, #1e355f);
@@ -4384,43 +4292,27 @@
       white-space: nowrap;
     }
 
-    body.dark-mode .cdoc-kpi-card {
+    body.dark-mode .tdoc-kpi-card {
       background: var(--bg-surface, #1e293b);
       border-color: var(--border, #334155);
-      border-left-color: var(--cdoc-accent, #f59e0b);
+      border-left-color: var(--tdoc-accent, #f59e0b);
     }
 
-    body.dark-mode .cdoc-kpi-count,
-    body.dark-mode .cdoc-tab[aria-selected="true"],
-    body.dark-mode .cdoc-tab:hover {
+    body.dark-mode .tdoc-kpi-value {
       color: #f8fafc;
     }
 
-    body.dark-mode .cdoc-kpi-amount {
-      color: #4ade80;
-    }
-
-    body.dark-mode .cdoc-tab-badge {
-      background: #334155;
-      color: #cbd5e1;
-    }
-
-    body.dark-mode .cdoc-tab[aria-selected="true"] .cdoc-tab-badge {
-      background: rgba(245, 158, 11, 0.2);
-      color: #fbbf24;
-    }
-
-    body.dark-mode .cdoc-filter-control {
+    body.dark-mode .tdoc-filter-control {
       background: #0f172a;
       border-color: #334155;
       color: #f8fafc;
     }
 
-    body.dark-mode .cdoc-table-wrapper {
+    body.dark-mode .tdoc-table-wrapper {
       border-color: #334155;
     }
 
-    body.dark-mode .cdoc-subtotal-pill {
+    body.dark-mode .tdoc-subtotal-pill {
       background: rgba(22, 163, 74, 0.14);
       border-color: #166534;
       color: #e2e8f0;
@@ -4823,11 +4715,23 @@
         </span>
         <span class="nav-title">Document Transmittal</span>
       </a>
-      <a href="#" class="nav-link" data-consolidated-docs onclick="return switchView('view-consolidated-docs', this)">
+      <a href="#" class="nav-link" data-rfp-docs onclick="return switchView('view-rfp-docs', this)">
         <span class="nav-icon-wrapper">
-          <i class="fa-solid fa-layer-group"></i>
+          <i class="fa-solid fa-file-invoice-dollar"></i>
         </span>
-        <span class="nav-title">RFP, PRF &amp; Liquidation</span>
+        <span class="nav-title">Request for Payment</span>
+      </a>
+      <a href="#" class="nav-link" data-prf-docs onclick="return switchView('view-prf-docs', this)">
+        <span class="nav-icon-wrapper">
+          <i class="fa-solid fa-cart-shopping"></i>
+        </span>
+        <span class="nav-title">Purchase Requisition Form</span>
+      </a>
+      <a href="#" class="nav-link" data-liquidation-docs onclick="return switchView('view-liquidation-docs', this)">
+        <span class="nav-icon-wrapper">
+          <i class="fa-solid fa-receipt"></i>
+        </span>
+        <span class="nav-title">Liquidation</span>
       </a>
     </nav>
 
@@ -7704,21 +7608,21 @@
         </div>
       </div>
 
-      <!-- CONSOLIDATED RFP, PRF & LIQUIDATION VIEW -->
-      <div id="view-consolidated-docs" class="view-section">
+      <!-- REQUEST FOR PAYMENT (RFP) VIEW -->
+      <div id="view-rfp-docs" class="view-section">
         <div class="page-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
           <div>
-            <h1 style="margin:0;"><i class="fa-solid fa-layer-group"></i> RFP, PRF &amp; Liquidation Registry</h1>
-            <p id="cdocHeaderSubtitle" style="margin:4px 0 0; font-size:0.83rem; color:var(--text-muted);">
-              Consolidated master register for Request for Payment (RFP), Purchase Requisition Form (PRF), and Liquidation documents.
+            <h1 style="margin:0;"><i class="fa-solid fa-file-invoice-dollar" style="color:#0369a1;"></i> Request for Payment (RFP)</h1>
+            <p style="margin:4px 0 0; font-size:0.83rem; color:var(--text-muted);">
+              Dedicated registry of all Request for Payment documents consolidated from Document Transmittal.
             </p>
           </div>
           <div style="display:flex; gap:10px; flex-wrap:wrap;">
-            <button type="button" class="btn-primary" onclick="openNewConsolidatedDocEntry()"
+            <button type="button" class="btn-primary" onclick="openNewTransmittalDocEntry('RFP')"
               style="background:#16a34a; font-size:0.84rem; padding:9px 16px;">
-              <i class="fa-solid fa-plus"></i> Record New Document
+              <i class="fa-solid fa-plus"></i> Record New RFP
             </button>
-            <button type="button" class="btn-primary" onclick="exportConsolidatedDocsCSV()"
+            <button type="button" class="btn-primary" onclick="exportTransmittalDocPanelCSV('RFP')"
               style="background:#0284c7; font-size:0.84rem; padding:9px 16px;">
               <i class="fa-solid fa-file-csv"></i> Export CSV
             </button>
@@ -7726,99 +7630,52 @@
         </div>
 
         <!-- SUMMARY KPI CARDS -->
-        <div class="cdoc-kpi-grid" aria-label="Consolidated document summary">
-          <button type="button" class="cdoc-kpi-card is-active" id="cdocKpiAll"
-            style="--cdoc-accent:#1e355f; --cdoc-icon-bg:#e2e8f0;"
-            onclick="selectConsolidatedDocTab('ALL')">
-            <div class="cdoc-kpi-top">
-              <span class="cdoc-kpi-label">All Consolidated</span>
-              <span class="cdoc-kpi-icon"><i class="fa-solid fa-layer-group"></i></span>
+        <div class="tdoc-kpi-grid" aria-label="Request for Payment (RFP) summary">
+          <div class="tdoc-kpi-card" style="--tdoc-accent:#0369a1; --tdoc-icon-bg:#e0f2fe;">
+            <div class="tdoc-kpi-top">
+              <span class="tdoc-kpi-label">Total RFP Records</span>
+              <span class="tdoc-kpi-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span>
             </div>
-            <div class="cdoc-kpi-count" id="cdocStatAllCount">0</div>
-            <div class="cdoc-kpi-amount" id="cdocStatAllAmount">₱ 0.00</div>
-          </button>
-
-          <button type="button" class="cdoc-kpi-card" id="cdocKpiRfp"
-            style="--cdoc-accent:#0369a1; --cdoc-icon-bg:#e0f2fe;"
-            onclick="selectConsolidatedDocTab('RFP')">
-            <div class="cdoc-kpi-top">
-              <span class="cdoc-kpi-label">Request for Payment</span>
-              <span class="cdoc-kpi-icon"><i class="fa-solid fa-file-invoice-dollar"></i></span>
-            </div>
-            <div class="cdoc-kpi-count" id="cdocStatRfpCount">0</div>
-            <div class="cdoc-kpi-amount" id="cdocStatRfpAmount">₱ 0.00</div>
-          </button>
-
-          <button type="button" class="cdoc-kpi-card" id="cdocKpiPrf"
-            style="--cdoc-accent:#15803d; --cdoc-icon-bg:#dcfce7;"
-            onclick="selectConsolidatedDocTab('PRF')">
-            <div class="cdoc-kpi-top">
-              <span class="cdoc-kpi-label">Purchase Requisition</span>
-              <span class="cdoc-kpi-icon"><i class="fa-solid fa-cart-shopping"></i></span>
-            </div>
-            <div class="cdoc-kpi-count" id="cdocStatPrfCount">0</div>
-            <div class="cdoc-kpi-amount" id="cdocStatPrfAmount">₱ 0.00</div>
-          </button>
-
-          <button type="button" class="cdoc-kpi-card" id="cdocKpiLiq"
-            style="--cdoc-accent:#7c3aed; --cdoc-icon-bg:#ede9fe;"
-            onclick="selectConsolidatedDocTab('LIQUIDATION')">
-            <div class="cdoc-kpi-top">
-              <span class="cdoc-kpi-label">Liquidation</span>
-              <span class="cdoc-kpi-icon"><i class="fa-solid fa-receipt"></i></span>
-            </div>
-            <div class="cdoc-kpi-count" id="cdocStatLiqCount">0</div>
-            <div class="cdoc-kpi-amount" id="cdocStatLiqAmount">₱ 0.00</div>
-          </button>
-        </div>
-
-        <!-- CONSOLIDATED REGISTRY TABLE CARD -->
-        <div class="data-card" style="padding: 24px;">
-          <!-- Accessible Document Type Tabs -->
-          <div class="cdoc-tablist" role="tablist" aria-label="Filter consolidated documents by type"
-            onkeydown="handleConsolidatedTabKeydown(event)">
-            <button type="button" role="tab" class="cdoc-tab" id="cdocTabAll" data-cdoc-tab="ALL"
-              aria-selected="true" tabindex="0" onclick="selectConsolidatedDocTab('ALL')">
-              <i class="fa-solid fa-layer-group"></i>
-              <span>All Consolidated</span>
-              <span class="cdoc-tab-badge" id="cdocTabBadgeAll">0</span>
-            </button>
-            <button type="button" role="tab" class="cdoc-tab" id="cdocTabRfp" data-cdoc-tab="RFP"
-              aria-selected="false" tabindex="-1" onclick="selectConsolidatedDocTab('RFP')">
-              <i class="fa-solid fa-file-invoice-dollar"></i>
-              <span>Request for Payment (RFP)</span>
-              <span class="cdoc-tab-badge" id="cdocTabBadgeRfp">0</span>
-            </button>
-            <button type="button" role="tab" class="cdoc-tab" id="cdocTabPrf" data-cdoc-tab="PRF"
-              aria-selected="false" tabindex="-1" onclick="selectConsolidatedDocTab('PRF')">
-              <i class="fa-solid fa-cart-shopping"></i>
-              <span>Purchase Requisition (PRF)</span>
-              <span class="cdoc-tab-badge" id="cdocTabBadgePrf">0</span>
-            </button>
-            <button type="button" role="tab" class="cdoc-tab" id="cdocTabLiq" data-cdoc-tab="LIQUIDATION"
-              aria-selected="false" tabindex="-1" onclick="selectConsolidatedDocTab('LIQUIDATION')">
-              <i class="fa-solid fa-receipt"></i>
-              <span>Liquidation</span>
-              <span class="cdoc-tab-badge" id="cdocTabBadgeLiq">0</span>
-            </button>
+            <div class="tdoc-kpi-value" id="rfpDocStatCount">0</div>
+            <div class="tdoc-kpi-sub">Synced from Document Transmittal</div>
           </div>
 
-          <!-- Filter & Search Controls -->
-          <div class="cdoc-toolbar">
-            <div class="cdoc-filters-group">
+          <div class="tdoc-kpi-card" style="--tdoc-accent:#15803d; --tdoc-icon-bg:#dcfce7;">
+            <div class="tdoc-kpi-top">
+              <span class="tdoc-kpi-label">Total Valuation</span>
+              <span class="tdoc-kpi-icon"><i class="fa-solid fa-peso-sign"></i></span>
+            </div>
+            <div class="tdoc-kpi-value" id="rfpDocStatAmount" style="color:#15803d;">₱ 0.00</div>
+            <div class="tdoc-kpi-sub">Cumulative RFP amount</div>
+          </div>
+
+          <div class="tdoc-kpi-card" style="--tdoc-accent:#f59e0b; --tdoc-icon-bg:#fef3c7;">
+            <div class="tdoc-kpi-top">
+              <span class="tdoc-kpi-label">Top Project / Dept</span>
+              <span class="tdoc-kpi-icon"><i class="fa-solid fa-building"></i></span>
+            </div>
+            <div class="tdoc-kpi-value" id="rfpDocStatTopDept" style="font-size:1.15rem;">-</div>
+            <div class="tdoc-kpi-sub" id="rfpDocStatDeptCount">0 projects / departments</div>
+          </div>
+        </div>
+
+        <!-- REGISTRY TABLE CARD -->
+        <div class="data-card" style="padding: 24px;">
+          <div class="tdoc-toolbar">
+            <div class="tdoc-filters-group">
               <div class="search-box" style="margin:0; width:100%; max-width:320px;">
                 <i class="fa-solid fa-magnifying-glass"></i>
-                <input type="text" id="cdocSearchInput" placeholder="Search doc #, payee, particulars, dept..."
-                  oninput="filterConsolidatedFinancialDocs()">
+                <input type="text" id="rfpDocSearchInput" placeholder="Search doc #, payee, particulars, dept..."
+                  oninput="filterTransmittalDocPanel('RFP')">
               </div>
 
-              <select id="cdocDeptFilter" class="cdoc-filter-control" aria-label="Filter by department or project"
-                onchange="filterConsolidatedFinancialDocs()">
+              <select id="rfpDocDeptFilter" class="tdoc-filter-control" aria-label="Filter by project or department"
+                onchange="filterTransmittalDocPanel('RFP')">
                 <option value="ALL">All Projects / Depts</option>
               </select>
 
-              <select id="cdocMonthFilter" class="cdoc-filter-control" aria-label="Filter by month"
-                onchange="filterConsolidatedFinancialDocs()">
+              <select id="rfpDocMonthFilter" class="tdoc-filter-control" aria-label="Filter by month"
+                onchange="filterTransmittalDocPanel('RFP')">
                 <option value="ALL">All Months</option>
                 <option value="01">January</option>
                 <option value="02">February</option>
@@ -7834,68 +7691,359 @@
                 <option value="12">December</option>
               </select>
 
-              <input type="date" id="cdocDateFilter" class="cdoc-filter-control" aria-label="Filter by exact date"
-                onchange="filterConsolidatedFinancialDocs()">
+              <input type="date" id="rfpDocDateFilter" class="tdoc-filter-control" aria-label="Filter by exact date"
+                onchange="filterTransmittalDocPanel('RFP')">
 
-              <button type="button" onclick="clearConsolidatedDocFilters()"
+              <button type="button" onclick="clearTransmittalDocPanelFilters('RFP')"
                 style="padding:8px 12px; border:1px solid var(--border); border-radius:6px; background:transparent; color:var(--text-muted); font-size:0.8rem; font-weight:600; cursor:pointer;">
                 <i class="fa-solid fa-rotate-left"></i> Clear
               </button>
             </div>
 
-            <div class="cdoc-subtotal-pill">
-              Filtered Total: <span id="cdocFilteredSubtotal" style="color:#15803d;">₱ 0.00</span>
+            <div class="tdoc-subtotal-pill">
+              Filtered Total: <span id="rfpDocFilteredSubtotal" style="color:#15803d;">₱ 0.00</span>
             </div>
           </div>
 
-          <!-- Responsive Accessible Data Table -->
-          <div id="cdocTabPanel" role="tabpanel" aria-labelledby="cdocTabAll">
-            <div tabindex="0" role="region" aria-labelledby="cdocTableCaption" class="cdoc-table-wrapper">
-              <table class="dispatch-table" style="min-width: 1120px; margin:0;">
-                <caption id="cdocTableCaption" class="sr-only">
-                  Consolidated Request for Payment, Purchase Requisition Form, and Liquidation documents
-                </caption>
-                <thead>
-                  <tr>
-                    <th scope="col" style="width:105px;">Date</th>
-                    <th scope="col" style="width:145px;">Document No.</th>
-                    <th scope="col" style="width:175px;">Type of Document</th>
-                    <th scope="col" style="width:185px;">Payee / Vendor</th>
-                    <th scope="col" style="width:125px;">Project | Dept</th>
-                    <th scope="col" style="min-width:260px;">Description &amp; Particulars</th>
-                    <th scope="col" style="text-align:right; width:130px;">Amount</th>
-                    <th scope="col" style="text-align:center; width:165px;">Actions</th>
-                  </tr>
-                </thead>
-                <tbody id="consolidatedDocsTableBody">
-                  <tr>
-                    <td colspan="8" style="text-align:center; padding:30px; color:#64748b;">
-                      <i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i> Loading consolidated RFP, PRF &amp; Liquidation records...
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+          <div tabindex="0" role="region" aria-labelledby="rfpDocTableCaption" class="tdoc-table-wrapper">
+            <table class="dispatch-table" style="min-width: 1120px; margin:0;">
+              <caption id="rfpDocTableCaption" class="sr-only">Request for Payment (RFP)</caption>
+              <thead>
+                <tr>
+                  <th scope="col" style="width:105px;">Date</th>
+                  <th scope="col" style="width:145px;">Document No.</th>
+                  <th scope="col" style="width:175px;">Type of Document</th>
+                  <th scope="col" style="width:185px;">Payee / Vendor</th>
+                  <th scope="col" style="width:125px;">Project | Dept</th>
+                  <th scope="col" style="min-width:260px;">Description &amp; Particulars</th>
+                  <th scope="col" style="text-align:right; width:130px;">Amount</th>
+                  <th scope="col" style="text-align:center; width:165px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="rfpDocTableBody">
+                <tr>
+                  <td colspan="8" style="text-align:center; padding:30px; color:#64748b;">
+                    <i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i> Loading request for payment (rfp)...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
           </div>
 
           <!-- Pagination Bar -->
-          <div class="pagination-bar" id="cdocPaginationBar"
+          <div class="pagination-bar"
             style="display:flex; justify-content:space-between; align-items:center; padding:12px 4px 4px; border-top:1px solid var(--border); margin-top:14px; flex-wrap:wrap; gap:10px;">
-            <div style="font-size:0.83rem; color:var(--text-muted);" id="cdocPaginationInfo">Showing 0 of 0 records</div>
+            <div style="font-size:0.83rem; color:var(--text-muted);" id="rfpDocPaginationInfo">Showing 0 of 0 records</div>
             <div class="page-controls" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-              <select id="cdocPageSizeSelect" class="cdoc-filter-control" aria-label="Rows per page"
-                onchange="changeConsolidatedPageSize(this.value)" style="padding:5px 8px; font-size:0.8rem;">
+              <select id="rfpDocPageSizeSelect" class="tdoc-filter-control" aria-label="Rows per page"
+                onchange="changeTransmittalDocPanelPageSize('RFP', this.value)" style="padding:5px 8px; font-size:0.8rem;">
                 <option value="25" selected>25 / page</option>
                 <option value="50">50 / page</option>
                 <option value="100">100 / page</option>
               </select>
-              <button type="button" class="page-btn" id="cdocBtnPrev" onclick="changeConsolidatedDocPage(-1)"
+              <button type="button" class="page-btn" id="rfpDocBtnPrev" onclick="changeTransmittalDocPanelPage('RFP', -1)"
                 style="padding:5px 12px; border:1px solid var(--border); border-radius:5px; background:white; cursor:pointer; font-size:0.82rem;">
                 <i class="fa-solid fa-chevron-left"></i> Previous
               </button>
-              <span id="cdocCurrentPageNum"
+              <span id="rfpDocCurrentPageNum"
                 style="font-weight:700; font-size:0.82rem; padding:0 8px; color:var(--primary);">Page 1</span>
-              <button type="button" class="page-btn" id="cdocBtnNext" onclick="changeConsolidatedDocPage(1)"
+              <button type="button" class="page-btn" id="rfpDocBtnNext" onclick="changeTransmittalDocPanelPage('RFP', 1)"
+                style="padding:5px 12px; border:1px solid var(--border); border-radius:5px; background:white; cursor:pointer; font-size:0.82rem;">
+                Next <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PURCHASE REQUISITION FORM (PRF) VIEW -->
+      <div id="view-prf-docs" class="view-section">
+        <div class="page-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h1 style="margin:0;"><i class="fa-solid fa-cart-shopping" style="color:#15803d;"></i> Purchase Requisition Form (PRF)</h1>
+            <p style="margin:4px 0 0; font-size:0.83rem; color:var(--text-muted);">
+              Dedicated registry of all Purchase Requisition Form documents consolidated from Document Transmittal.
+            </p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-primary" onclick="openNewTransmittalDocEntry('PRF')"
+              style="background:#16a34a; font-size:0.84rem; padding:9px 16px;">
+              <i class="fa-solid fa-plus"></i> Record New PRF
+            </button>
+            <button type="button" class="btn-primary" onclick="exportTransmittalDocPanelCSV('PRF')"
+              style="background:#0284c7; font-size:0.84rem; padding:9px 16px;">
+              <i class="fa-solid fa-file-csv"></i> Export CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- SUMMARY KPI CARDS -->
+        <div class="tdoc-kpi-grid" aria-label="Purchase Requisition Form (PRF) summary">
+          <div class="tdoc-kpi-card" style="--tdoc-accent:#15803d; --tdoc-icon-bg:#dcfce7;">
+            <div class="tdoc-kpi-top">
+              <span class="tdoc-kpi-label">Total PRF Records</span>
+              <span class="tdoc-kpi-icon"><i class="fa-solid fa-cart-shopping"></i></span>
+            </div>
+            <div class="tdoc-kpi-value" id="prfDocStatCount">0</div>
+            <div class="tdoc-kpi-sub">Synced from Document Transmittal</div>
+          </div>
+
+          <div class="tdoc-kpi-card" style="--tdoc-accent:#15803d; --tdoc-icon-bg:#dcfce7;">
+            <div class="tdoc-kpi-top">
+              <span class="tdoc-kpi-label">Total Valuation</span>
+              <span class="tdoc-kpi-icon"><i class="fa-solid fa-peso-sign"></i></span>
+            </div>
+            <div class="tdoc-kpi-value" id="prfDocStatAmount" style="color:#15803d;">₱ 0.00</div>
+            <div class="tdoc-kpi-sub">Cumulative PRF amount</div>
+          </div>
+
+          <div class="tdoc-kpi-card" style="--tdoc-accent:#f59e0b; --tdoc-icon-bg:#fef3c7;">
+            <div class="tdoc-kpi-top">
+              <span class="tdoc-kpi-label">Top Project / Dept</span>
+              <span class="tdoc-kpi-icon"><i class="fa-solid fa-building"></i></span>
+            </div>
+            <div class="tdoc-kpi-value" id="prfDocStatTopDept" style="font-size:1.15rem;">-</div>
+            <div class="tdoc-kpi-sub" id="prfDocStatDeptCount">0 projects / departments</div>
+          </div>
+        </div>
+
+        <!-- REGISTRY TABLE CARD -->
+        <div class="data-card" style="padding: 24px;">
+          <div class="tdoc-toolbar">
+            <div class="tdoc-filters-group">
+              <div class="search-box" style="margin:0; width:100%; max-width:320px;">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="prfDocSearchInput" placeholder="Search doc #, payee, particulars, dept..."
+                  oninput="filterTransmittalDocPanel('PRF')">
+              </div>
+
+              <select id="prfDocDeptFilter" class="tdoc-filter-control" aria-label="Filter by project or department"
+                onchange="filterTransmittalDocPanel('PRF')">
+                <option value="ALL">All Projects / Depts</option>
+              </select>
+
+              <select id="prfDocMonthFilter" class="tdoc-filter-control" aria-label="Filter by month"
+                onchange="filterTransmittalDocPanel('PRF')">
+                <option value="ALL">All Months</option>
+                <option value="01">January</option>
+                <option value="02">February</option>
+                <option value="03">March</option>
+                <option value="04">April</option>
+                <option value="05">May</option>
+                <option value="06">June</option>
+                <option value="07">July</option>
+                <option value="08">August</option>
+                <option value="09">September</option>
+                <option value="10">October</option>
+                <option value="11">November</option>
+                <option value="12">December</option>
+              </select>
+
+              <input type="date" id="prfDocDateFilter" class="tdoc-filter-control" aria-label="Filter by exact date"
+                onchange="filterTransmittalDocPanel('PRF')">
+
+              <button type="button" onclick="clearTransmittalDocPanelFilters('PRF')"
+                style="padding:8px 12px; border:1px solid var(--border); border-radius:6px; background:transparent; color:var(--text-muted); font-size:0.8rem; font-weight:600; cursor:pointer;">
+                <i class="fa-solid fa-rotate-left"></i> Clear
+              </button>
+            </div>
+
+            <div class="tdoc-subtotal-pill">
+              Filtered Total: <span id="prfDocFilteredSubtotal" style="color:#15803d;">₱ 0.00</span>
+            </div>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="prfDocTableCaption" class="tdoc-table-wrapper">
+            <table class="dispatch-table" style="min-width: 1120px; margin:0;">
+              <caption id="prfDocTableCaption" class="sr-only">Purchase Requisition Form (PRF)</caption>
+              <thead>
+                <tr>
+                  <th scope="col" style="width:105px;">Date</th>
+                  <th scope="col" style="width:145px;">Document No.</th>
+                  <th scope="col" style="width:175px;">Type of Document</th>
+                  <th scope="col" style="width:185px;">Payee / Vendor</th>
+                  <th scope="col" style="width:125px;">Project | Dept</th>
+                  <th scope="col" style="min-width:260px;">Description &amp; Particulars</th>
+                  <th scope="col" style="text-align:right; width:130px;">Amount</th>
+                  <th scope="col" style="text-align:center; width:165px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="prfDocTableBody">
+                <tr>
+                  <td colspan="8" style="text-align:center; padding:30px; color:#64748b;">
+                    <i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i> Loading purchase requisition form (prf)...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination Bar -->
+          <div class="pagination-bar"
+            style="display:flex; justify-content:space-between; align-items:center; padding:12px 4px 4px; border-top:1px solid var(--border); margin-top:14px; flex-wrap:wrap; gap:10px;">
+            <div style="font-size:0.83rem; color:var(--text-muted);" id="prfDocPaginationInfo">Showing 0 of 0 records</div>
+            <div class="page-controls" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <select id="prfDocPageSizeSelect" class="tdoc-filter-control" aria-label="Rows per page"
+                onchange="changeTransmittalDocPanelPageSize('PRF', this.value)" style="padding:5px 8px; font-size:0.8rem;">
+                <option value="25" selected>25 / page</option>
+                <option value="50">50 / page</option>
+                <option value="100">100 / page</option>
+              </select>
+              <button type="button" class="page-btn" id="prfDocBtnPrev" onclick="changeTransmittalDocPanelPage('PRF', -1)"
+                style="padding:5px 12px; border:1px solid var(--border); border-radius:5px; background:white; cursor:pointer; font-size:0.82rem;">
+                <i class="fa-solid fa-chevron-left"></i> Previous
+              </button>
+              <span id="prfDocCurrentPageNum"
+                style="font-weight:700; font-size:0.82rem; padding:0 8px; color:var(--primary);">Page 1</span>
+              <button type="button" class="page-btn" id="prfDocBtnNext" onclick="changeTransmittalDocPanelPage('PRF', 1)"
+                style="padding:5px 12px; border:1px solid var(--border); border-radius:5px; background:white; cursor:pointer; font-size:0.82rem;">
+                Next <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LIQUIDATION VIEW -->
+      <div id="view-liquidation-docs" class="view-section">
+        <div class="page-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h1 style="margin:0;"><i class="fa-solid fa-receipt" style="color:#7c3aed;"></i> Liquidation Registry</h1>
+            <p style="margin:4px 0 0; font-size:0.83rem; color:var(--text-muted);">
+              Dedicated registry of all Liquidation documents consolidated from Document Transmittal.
+            </p>
+          </div>
+          <div style="display:flex; gap:10px; flex-wrap:wrap;">
+            <button type="button" class="btn-primary" onclick="openNewTransmittalDocEntry('LIQUIDATION')"
+              style="background:#16a34a; font-size:0.84rem; padding:9px 16px;">
+              <i class="fa-solid fa-plus"></i> Record New Liquidation
+            </button>
+            <button type="button" class="btn-primary" onclick="exportTransmittalDocPanelCSV('LIQUIDATION')"
+              style="background:#0284c7; font-size:0.84rem; padding:9px 16px;">
+              <i class="fa-solid fa-file-csv"></i> Export CSV
+            </button>
+          </div>
+        </div>
+
+        <!-- SUMMARY KPI CARDS -->
+        <div class="tdoc-kpi-grid" aria-label="Liquidation Registry summary">
+          <div class="tdoc-kpi-card" style="--tdoc-accent:#7c3aed; --tdoc-icon-bg:#ede9fe;">
+            <div class="tdoc-kpi-top">
+              <span class="tdoc-kpi-label">Total Liquidation Records</span>
+              <span class="tdoc-kpi-icon"><i class="fa-solid fa-receipt"></i></span>
+            </div>
+            <div class="tdoc-kpi-value" id="liqDocStatCount">0</div>
+            <div class="tdoc-kpi-sub">Synced from Document Transmittal</div>
+          </div>
+
+          <div class="tdoc-kpi-card" style="--tdoc-accent:#15803d; --tdoc-icon-bg:#dcfce7;">
+            <div class="tdoc-kpi-top">
+              <span class="tdoc-kpi-label">Total Valuation</span>
+              <span class="tdoc-kpi-icon"><i class="fa-solid fa-peso-sign"></i></span>
+            </div>
+            <div class="tdoc-kpi-value" id="liqDocStatAmount" style="color:#15803d;">₱ 0.00</div>
+            <div class="tdoc-kpi-sub">Cumulative Liquidation amount</div>
+          </div>
+
+          <div class="tdoc-kpi-card" style="--tdoc-accent:#f59e0b; --tdoc-icon-bg:#fef3c7;">
+            <div class="tdoc-kpi-top">
+              <span class="tdoc-kpi-label">Top Project / Dept</span>
+              <span class="tdoc-kpi-icon"><i class="fa-solid fa-building"></i></span>
+            </div>
+            <div class="tdoc-kpi-value" id="liqDocStatTopDept" style="font-size:1.15rem;">-</div>
+            <div class="tdoc-kpi-sub" id="liqDocStatDeptCount">0 projects / departments</div>
+          </div>
+        </div>
+
+        <!-- REGISTRY TABLE CARD -->
+        <div class="data-card" style="padding: 24px;">
+          <div class="tdoc-toolbar">
+            <div class="tdoc-filters-group">
+              <div class="search-box" style="margin:0; width:100%; max-width:320px;">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="text" id="liqDocSearchInput" placeholder="Search doc #, payee, particulars, dept..."
+                  oninput="filterTransmittalDocPanel('LIQUIDATION')">
+              </div>
+
+              <select id="liqDocDeptFilter" class="tdoc-filter-control" aria-label="Filter by project or department"
+                onchange="filterTransmittalDocPanel('LIQUIDATION')">
+                <option value="ALL">All Projects / Depts</option>
+              </select>
+
+              <select id="liqDocMonthFilter" class="tdoc-filter-control" aria-label="Filter by month"
+                onchange="filterTransmittalDocPanel('LIQUIDATION')">
+                <option value="ALL">All Months</option>
+                <option value="01">January</option>
+                <option value="02">February</option>
+                <option value="03">March</option>
+                <option value="04">April</option>
+                <option value="05">May</option>
+                <option value="06">June</option>
+                <option value="07">July</option>
+                <option value="08">August</option>
+                <option value="09">September</option>
+                <option value="10">October</option>
+                <option value="11">November</option>
+                <option value="12">December</option>
+              </select>
+
+              <input type="date" id="liqDocDateFilter" class="tdoc-filter-control" aria-label="Filter by exact date"
+                onchange="filterTransmittalDocPanel('LIQUIDATION')">
+
+              <button type="button" onclick="clearTransmittalDocPanelFilters('LIQUIDATION')"
+                style="padding:8px 12px; border:1px solid var(--border); border-radius:6px; background:transparent; color:var(--text-muted); font-size:0.8rem; font-weight:600; cursor:pointer;">
+                <i class="fa-solid fa-rotate-left"></i> Clear
+              </button>
+            </div>
+
+            <div class="tdoc-subtotal-pill">
+              Filtered Total: <span id="liqDocFilteredSubtotal" style="color:#15803d;">₱ 0.00</span>
+            </div>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="liqDocTableCaption" class="tdoc-table-wrapper">
+            <table class="dispatch-table" style="min-width: 1120px; margin:0;">
+              <caption id="liqDocTableCaption" class="sr-only">Liquidation Registry</caption>
+              <thead>
+                <tr>
+                  <th scope="col" style="width:105px;">Date</th>
+                  <th scope="col" style="width:145px;">Document No.</th>
+                  <th scope="col" style="width:175px;">Type of Document</th>
+                  <th scope="col" style="width:185px;">Payee / Vendor</th>
+                  <th scope="col" style="width:125px;">Project | Dept</th>
+                  <th scope="col" style="min-width:260px;">Description &amp; Particulars</th>
+                  <th scope="col" style="text-align:right; width:130px;">Amount</th>
+                  <th scope="col" style="text-align:center; width:165px;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="liqDocTableBody">
+                <tr>
+                  <td colspan="8" style="text-align:center; padding:30px; color:#64748b;">
+                    <i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i> Loading liquidation registry...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination Bar -->
+          <div class="pagination-bar"
+            style="display:flex; justify-content:space-between; align-items:center; padding:12px 4px 4px; border-top:1px solid var(--border); margin-top:14px; flex-wrap:wrap; gap:10px;">
+            <div style="font-size:0.83rem; color:var(--text-muted);" id="liqDocPaginationInfo">Showing 0 of 0 records</div>
+            <div class="page-controls" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+              <select id="liqDocPageSizeSelect" class="tdoc-filter-control" aria-label="Rows per page"
+                onchange="changeTransmittalDocPanelPageSize('LIQUIDATION', this.value)" style="padding:5px 8px; font-size:0.8rem;">
+                <option value="25" selected>25 / page</option>
+                <option value="50">50 / page</option>
+                <option value="100">100 / page</option>
+              </select>
+              <button type="button" class="page-btn" id="liqDocBtnPrev" onclick="changeTransmittalDocPanelPage('LIQUIDATION', -1)"
+                style="padding:5px 12px; border:1px solid var(--border); border-radius:5px; background:white; cursor:pointer; font-size:0.82rem;">
+                <i class="fa-solid fa-chevron-left"></i> Previous
+              </button>
+              <span id="liqDocCurrentPageNum"
+                style="font-weight:700; font-size:0.82rem; padding:0 8px; color:var(--primary);">Page 1</span>
+              <button type="button" class="page-btn" id="liqDocBtnNext" onclick="changeTransmittalDocPanelPage('LIQUIDATION', 1)"
                 style="padding:5px 12px; border:1px solid var(--border); border-radius:5px; background:white; cursor:pointer; font-size:0.82rem;">
                 Next <i class="fa-solid fa-chevron-right"></i>
               </button>
@@ -8509,8 +8657,18 @@
         pin: null,
         editors: []
       },
-      'view-consolidated-docs': {
-        name: 'RFP, PRF & Liquidation Registry',
+      'view-rfp-docs': {
+        name: 'Request for Payment',
+        pin: null,
+        editors: []
+      },
+      'view-prf-docs': {
+        name: 'Purchase Requisition Form',
+        pin: null,
+        editors: []
+      },
+      'view-liquidation-docs': {
+        name: 'Liquidation',
         pin: null,
         editors: []
       }
@@ -8680,8 +8838,12 @@
         loadLesseesModule();
       } else if (viewId === 'view-transmittal' && typeof loadDocumentTransmittals === 'function') {
         loadDocumentTransmittals();
-      } else if (viewId === 'view-consolidated-docs' && typeof loadConsolidatedFinancialDocs === 'function') {
-        loadConsolidatedFinancialDocs();
+      } else if (viewId === 'view-rfp-docs' && typeof loadTransmittalDocPanel === 'function') {
+        loadTransmittalDocPanel('RFP');
+      } else if (viewId === 'view-prf-docs' && typeof loadTransmittalDocPanel === 'function') {
+        loadTransmittalDocPanel('PRF');
+      } else if (viewId === 'view-liquidation-docs' && typeof loadTransmittalDocPanel === 'function') {
+        loadTransmittalDocPanel('LIQUIDATION');
       } else if (viewId === 'view-company-vehicles' && typeof loadCompanyVehicles === 'function') {
         loadCompanyVehicles();
       } else if (viewId === 'view-trip-tickets' && typeof loadTripTicketRegistry === 'function') {
@@ -14967,8 +15129,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           subTitle.textContent = `Complete fiscal records of all ${records.length.toLocaleString()} transmitted documents submitted for executive signature.`;
         }
 
-        if (typeof window.refreshConsolidatedFinancialDocs === 'function') {
-          window.refreshConsolidatedFinancialDocs();
+        if (typeof window.refreshAllTransmittalDocPanels === 'function') {
+          window.refreshAllTransmittalDocPanels();
         }
       }
 
@@ -15718,30 +15880,69 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       };
 
       // ========================================================
-      // CONSOLIDATED RFP, PRF & LIQUIDATION REGISTRY ENGINE
-      // Consolidates Request for Payment, Purchase Requisition Form,
-      // and Liquidation records from Document Transmittal in real time.
+      // DEDICATED RFP, PRF & LIQUIDATION PANEL ENGINE
+      // Separate panels for Request for Payment, Purchase Requisition Form,
+      // and Liquidation — synced live with Document Transmittal.
       // ========================================================
-      let cdocActiveTab = 'ALL';
-      let cdocCurrentPage = 1;
-      let cdocPageSize = 25;
-      let cdocFilteredCache = [];
+      const TRANSMITTAL_DOC_PANELS = {
+        RFP: {
+          prefix: 'rfpDoc',
+          label: 'Request for Payment',
+          transmittalType: 'Request for Payment',
+          csvPrefix: 'Request_for_Payment',
+          badgeColor: '#0369a1',
+          badgeBg: '#e0f2fe',
+          matches: (r) => {
+            const t = String(r?.document_type || '').toLowerCase();
+            return t.includes('request for payment') || t === 'rfp';
+          },
+          currentPage: 1,
+          pageSize: 25,
+          filteredCache: []
+        },
+        PRF: {
+          prefix: 'prfDoc',
+          label: 'Purchase Requisition Form',
+          transmittalType: 'Purchase Requisition Form',
+          csvPrefix: 'Purchase_Requisition_Form',
+          badgeColor: '#15803d',
+          badgeBg: '#dcfce7',
+          matches: (r) => {
+            const t = String(r?.document_type || '').toLowerCase();
+            return t.includes('purchase requisition') || t === 'prf';
+          },
+          currentPage: 1,
+          pageSize: 25,
+          filteredCache: []
+        },
+        LIQUIDATION: {
+          prefix: 'liqDoc',
+          label: 'Liquidation',
+          transmittalType: 'Liquidation',
+          csvPrefix: 'Liquidation',
+          badgeColor: '#7c3aed',
+          badgeBg: '#ede9fe',
+          matches: (r) => {
+            const t = String(r?.document_type || '').toLowerCase();
+            return t.includes('liquidation');
+          },
+          currentPage: 1,
+          pageSize: 25,
+          filteredCache: []
+        }
+      };
 
-      function classifyConsolidatedDocType(record) {
-        const type = String(record?.document_type || '').toLowerCase();
-        if (type.includes('request for payment') || type === 'rfp') return 'RFP';
-        if (type.includes('purchase requisition') || type === 'prf') return 'PRF';
-        if (type.includes('liquidation')) return 'LIQUIDATION';
-        return null;
-      }
-
-      function getConsolidatedDocRecords() {
+      function getTransmittalDocPanelRecords(panelKey) {
+        const cfg = TRANSMITTAL_DOC_PANELS[panelKey];
+        if (!cfg) return [];
         const all = Array.isArray(window.allDocumentTransmittals) ? window.allDocumentTransmittals : [];
-        return all.filter(r => classifyConsolidatedDocType(r) !== null);
+        return all.filter(cfg.matches);
       }
 
-      function populateConsolidatedDeptFilter(records) {
-        const select = document.getElementById('cdocDeptFilter');
+      function populateTransmittalDocPanelDepts(panelKey, records) {
+        const cfg = TRANSMITTAL_DOC_PANELS[panelKey];
+        if (!cfg) return;
+        const select = document.getElementById(`${cfg.prefix}DeptFilter`);
         if (!select) return;
         const currentVal = select.value || 'ALL';
         const deptSet = new Set();
@@ -15755,141 +15956,75 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           html += `<option value="${escapeDispatchHtml(d)}">${escapeDispatchHtml(d)}</option>`;
         });
         select.innerHTML = html;
-        if (currentVal !== 'ALL' && deptSet.has(currentVal)) {
-          select.value = currentVal;
-        } else {
-          select.value = 'ALL';
+        select.value = (currentVal !== 'ALL' && deptSet.has(currentVal)) ? currentVal : 'ALL';
+      }
+
+      function updateTransmittalDocPanelStats(panelKey, records) {
+        const cfg = TRANSMITTAL_DOC_PANELS[panelKey];
+        if (!cfg) return;
+
+        let totalAmount = 0;
+        const deptCounts = new Map();
+        records.forEach(r => {
+          totalAmount += parseFloat(r.amount) || 0;
+          const dept = String(r.department || '').trim();
+          if (dept) deptCounts.set(dept, (deptCounts.get(dept) || 0) + 1);
+        });
+
+        let topDept = '-';
+        let maxDeptCount = 0;
+        for (const [dept, cnt] of deptCounts.entries()) {
+          if (cnt > maxDeptCount) {
+            maxDeptCount = cnt;
+            topDept = `${dept} (${cnt.toLocaleString()})`;
+          }
+        }
+
+        const countEl = document.getElementById(`${cfg.prefix}StatCount`);
+        if (countEl) countEl.textContent = records.length.toLocaleString();
+        const amtEl = document.getElementById(`${cfg.prefix}StatAmount`);
+        if (amtEl) amtEl.textContent = formatPHP(totalAmount);
+        const topEl = document.getElementById(`${cfg.prefix}StatTopDept`);
+        if (topEl) topEl.textContent = topDept;
+        const deptCountEl = document.getElementById(`${cfg.prefix}StatDeptCount`);
+        if (deptCountEl) {
+          deptCountEl.textContent = `${deptCounts.size.toLocaleString()} project${deptCounts.size === 1 ? '' : 's'} / dept${deptCounts.size === 1 ? '' : 's'}`;
         }
       }
 
-      function updateConsolidatedDocStats(records) {
-        let allCount = 0, allAmount = 0;
-        let rfpCount = 0, rfpAmount = 0;
-        let prfCount = 0, prfAmount = 0;
-        let liqCount = 0, liqAmount = 0;
-
-        records.forEach(r => {
-          const cat = classifyConsolidatedDocType(r);
-          const amt = parseFloat(r.amount) || 0;
-          allCount++;
-          allAmount += amt;
-          if (cat === 'RFP') {
-            rfpCount++;
-            rfpAmount += amt;
-          } else if (cat === 'PRF') {
-            prfCount++;
-            prfAmount += amt;
-          } else if (cat === 'LIQUIDATION') {
-            liqCount++;
-            liqAmount += amt;
-          }
-        });
-
-        const setText = (id, text) => {
-          const el = document.getElementById(id);
-          if (el) el.textContent = text;
-        };
-
-        setText('cdocStatAllCount', allCount.toLocaleString());
-        setText('cdocStatAllAmount', formatPHP(allAmount));
-        setText('cdocStatRfpCount', rfpCount.toLocaleString());
-        setText('cdocStatRfpAmount', formatPHP(rfpAmount));
-        setText('cdocStatPrfCount', prfCount.toLocaleString());
-        setText('cdocStatPrfAmount', formatPHP(prfAmount));
-        setText('cdocStatLiqCount', liqCount.toLocaleString());
-        setText('cdocStatLiqAmount', formatPHP(liqAmount));
-
-        setText('cdocTabBadgeAll', allCount.toLocaleString());
-        setText('cdocTabBadgeRfp', rfpCount.toLocaleString());
-        setText('cdocTabBadgePrf', prfCount.toLocaleString());
-        setText('cdocTabBadgeLiq', liqCount.toLocaleString());
-      }
-
-      window.loadConsolidatedFinancialDocs = async function () {
+      window.loadTransmittalDocPanel = async function (panelKey) {
         if (!Array.isArray(window.allDocumentTransmittals) || window.allDocumentTransmittals.length === 0) {
           if (typeof window.loadDocumentTransmittals === 'function') {
             await window.loadDocumentTransmittals();
           }
         }
-        window.refreshConsolidatedFinancialDocs();
+        window.refreshTransmittalDocPanel(panelKey);
       };
 
-      window.refreshConsolidatedFinancialDocs = function () {
-        const consolidated = getConsolidatedDocRecords();
-        updateConsolidatedDocStats(consolidated);
-        populateConsolidatedDeptFilter(consolidated);
-        window.filterConsolidatedFinancialDocs(false);
+      window.refreshTransmittalDocPanel = function (panelKey) {
+        const records = getTransmittalDocPanelRecords(panelKey);
+        updateTransmittalDocPanelStats(panelKey, records);
+        populateTransmittalDocPanelDepts(panelKey, records);
+        window.filterTransmittalDocPanel(panelKey, false);
       };
 
-      window.selectConsolidatedDocTab = function (tabKey, shouldFocus = false) {
-        const validKeys = ['ALL', 'RFP', 'PRF', 'LIQUIDATION'];
-        cdocActiveTab = validKeys.includes(tabKey) ? tabKey : 'ALL';
-
-        const tabMap = {
-          ALL: { tabId: 'cdocTabAll', kpiId: 'cdocKpiAll' },
-          RFP: { tabId: 'cdocTabRfp', kpiId: 'cdocKpiRfp' },
-          PRF: { tabId: 'cdocTabPrf', kpiId: 'cdocKpiPrf' },
-          LIQUIDATION: { tabId: 'cdocTabLiq', kpiId: 'cdocKpiLiq' }
-        };
-
-        Object.entries(tabMap).forEach(([key, ids]) => {
-          const isSelected = key === cdocActiveTab;
-          const tabEl = document.getElementById(ids.tabId);
-          if (tabEl) {
-            tabEl.setAttribute('aria-selected', String(isSelected));
-            tabEl.tabIndex = isSelected ? 0 : -1;
-            if (isSelected) {
-              if (shouldFocus) tabEl.focus();
-              tabEl.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-            }
-          }
-          const kpiEl = document.getElementById(ids.kpiId);
-          if (kpiEl) {
-            kpiEl.classList.toggle('is-active', isSelected);
-          }
+      window.refreshAllTransmittalDocPanels = function () {
+        Object.keys(TRANSMITTAL_DOC_PANELS).forEach(key => {
+          window.refreshTransmittalDocPanel(key);
         });
-
-        const panelEl = document.getElementById('cdocTabPanel');
-        if (panelEl && tabMap[cdocActiveTab]) {
-          panelEl.setAttribute('aria-labelledby', tabMap[cdocActiveTab].tabId);
-        }
-
-        cdocCurrentPage = 1;
-        window.filterConsolidatedFinancialDocs(true);
       };
 
-      window.handleConsolidatedTabKeydown = function (event) {
-        const keys = ['ALL', 'RFP', 'PRF', 'LIQUIDATION'];
-        const currentIndex = keys.indexOf(cdocActiveTab);
-        if (currentIndex === -1) return;
+      window.filterTransmittalDocPanel = function (panelKey, resetPage = true) {
+        const cfg = TRANSMITTAL_DOC_PANELS[panelKey];
+        if (!cfg) return;
 
-        let nextIndex = null;
-        if (event.key === 'ArrowRight') {
-          nextIndex = (currentIndex + 1) % keys.length;
-        } else if (event.key === 'ArrowLeft') {
-          nextIndex = (currentIndex - 1 + keys.length) % keys.length;
-        } else if (event.key === 'Home') {
-          nextIndex = 0;
-        } else if (event.key === 'End') {
-          nextIndex = keys.length - 1;
-        }
+        const searchTerm = (document.getElementById(`${cfg.prefix}SearchInput`)?.value || '').trim().toLowerCase();
+        const deptFilter = document.getElementById(`${cfg.prefix}DeptFilter`)?.value || 'ALL';
+        const monthFilter = document.getElementById(`${cfg.prefix}MonthFilter`)?.value || 'ALL';
+        const dateFilter = document.getElementById(`${cfg.prefix}DateFilter`)?.value || '';
 
-        if (nextIndex !== null) {
-          event.preventDefault();
-          window.selectConsolidatedDocTab(keys[nextIndex], true);
-        }
-      };
-
-      window.filterConsolidatedFinancialDocs = function (resetPage = true) {
-        const searchTerm = (document.getElementById('cdocSearchInput')?.value || '').trim().toLowerCase();
-        const deptFilter = document.getElementById('cdocDeptFilter')?.value || 'ALL';
-        const monthFilter = document.getElementById('cdocMonthFilter')?.value || 'ALL';
-        const dateFilter = document.getElementById('cdocDateFilter')?.value || '';
-
-        const records = getConsolidatedDocRecords();
-        cdocFilteredCache = records.filter(r => {
-          const cat = classifyConsolidatedDocType(r);
-          if (cdocActiveTab !== 'ALL' && cat !== cdocActiveTab) return false;
+        const records = getTransmittalDocPanelRecords(panelKey);
+        cfg.filteredCache = records.filter(r => {
           if (deptFilter !== 'ALL' && String(r.department || '').trim().toUpperCase() !== deptFilter.toUpperCase()) return false;
           if (dateFilter && r.transmittal_date !== dateFilter) return false;
           if (monthFilter !== 'ALL') {
@@ -15903,94 +16038,87 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           return true;
         });
 
-        if (resetPage) cdocCurrentPage = 1;
-        renderConsolidatedFinancialDocsTable();
+        if (resetPage) cfg.currentPage = 1;
+        renderTransmittalDocPanelTable(panelKey);
       };
 
-      window.clearConsolidatedDocFilters = function () {
-        const searchEl = document.getElementById('cdocSearchInput');
+      window.clearTransmittalDocPanelFilters = function (panelKey) {
+        const cfg = TRANSMITTAL_DOC_PANELS[panelKey];
+        if (!cfg) return;
+        const searchEl = document.getElementById(`${cfg.prefix}SearchInput`);
         if (searchEl) searchEl.value = '';
-        const deptEl = document.getElementById('cdocDeptFilter');
+        const deptEl = document.getElementById(`${cfg.prefix}DeptFilter`);
         if (deptEl) deptEl.value = 'ALL';
-        const monthEl = document.getElementById('cdocMonthFilter');
+        const monthEl = document.getElementById(`${cfg.prefix}MonthFilter`);
         if (monthEl) monthEl.value = 'ALL';
-        const dateEl = document.getElementById('cdocDateFilter');
+        const dateEl = document.getElementById(`${cfg.prefix}DateFilter`);
         if (dateEl) dateEl.value = '';
-        window.selectConsolidatedDocTab('ALL');
+        window.filterTransmittalDocPanel(panelKey, true);
       };
 
-      window.changeConsolidatedDocPage = function (delta) {
-        const maxPages = Math.max(1, Math.ceil(cdocFilteredCache.length / cdocPageSize));
-        cdocCurrentPage = Math.max(1, Math.min(maxPages, cdocCurrentPage + delta));
-        renderConsolidatedFinancialDocsTable();
+      window.changeTransmittalDocPanelPage = function (panelKey, delta) {
+        const cfg = TRANSMITTAL_DOC_PANELS[panelKey];
+        if (!cfg) return;
+        const maxPages = Math.max(1, Math.ceil(cfg.filteredCache.length / cfg.pageSize));
+        cfg.currentPage = Math.max(1, Math.min(maxPages, cfg.currentPage + delta));
+        renderTransmittalDocPanelTable(panelKey);
       };
 
-      window.changeConsolidatedPageSize = function (size) {
+      window.changeTransmittalDocPanelPageSize = function (panelKey, size) {
+        const cfg = TRANSMITTAL_DOC_PANELS[panelKey];
+        if (!cfg) return;
         const parsed = parseInt(size, 10);
-        cdocPageSize = (!isNaN(parsed) && parsed > 0) ? parsed : 25;
-        cdocCurrentPage = 1;
-        renderConsolidatedFinancialDocsTable();
+        cfg.pageSize = (!isNaN(parsed) && parsed > 0) ? parsed : 25;
+        cfg.currentPage = 1;
+        renderTransmittalDocPanelTable(panelKey);
       };
 
-      function renderConsolidatedFinancialDocsTable() {
-        const tbody = document.getElementById('consolidatedDocsTableBody');
+      function renderTransmittalDocPanelTable(panelKey) {
+        const cfg = TRANSMITTAL_DOC_PANELS[panelKey];
+        if (!cfg) return;
+        const tbody = document.getElementById(`${cfg.prefix}TableBody`);
         if (!tbody) return;
 
-        const total = cdocFilteredCache.length;
-        const maxPages = Math.max(1, Math.ceil(total / cdocPageSize));
-        if (cdocCurrentPage > maxPages) cdocCurrentPage = maxPages;
+        const total = cfg.filteredCache.length;
+        const maxPages = Math.max(1, Math.ceil(total / cfg.pageSize));
+        if (cfg.currentPage > maxPages) cfg.currentPage = maxPages;
 
-        const filteredSubtotal = cdocFilteredCache.reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
-        const subtotalEl = document.getElementById('cdocFilteredSubtotal');
+        const filteredSubtotal = cfg.filteredCache.reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
+        const subtotalEl = document.getElementById(`${cfg.prefix}FilteredSubtotal`);
         if (subtotalEl) subtotalEl.textContent = formatPHP(filteredSubtotal);
 
-        const start = (cdocCurrentPage - 1) * cdocPageSize;
-        const end = Math.min(start + cdocPageSize, total);
-        const pageItems = cdocFilteredCache.slice(start, end);
+        const start = (cfg.currentPage - 1) * cfg.pageSize;
+        const end = Math.min(start + cfg.pageSize, total);
+        const pageItems = cfg.filteredCache.slice(start, end);
 
-        const infoEl = document.getElementById('cdocPaginationInfo');
+        const infoEl = document.getElementById(`${cfg.prefix}PaginationInfo`);
         if (infoEl) {
           infoEl.textContent = total === 0
-            ? 'Showing 0 of 0 consolidated records'
-            : `Showing ${(start + 1).toLocaleString()} to ${end.toLocaleString()} of ${total.toLocaleString()} consolidated records`;
+            ? `Showing 0 of 0 ${cfg.label} records`
+            : `Showing ${(start + 1).toLocaleString()} to ${end.toLocaleString()} of ${total.toLocaleString()} ${cfg.label} records`;
         }
 
-        const pageNumEl = document.getElementById('cdocCurrentPageNum');
-        if (pageNumEl) pageNumEl.textContent = `Page ${cdocCurrentPage} of ${maxPages}`;
+        const pageNumEl = document.getElementById(`${cfg.prefix}CurrentPageNum`);
+        if (pageNumEl) pageNumEl.textContent = `Page ${cfg.currentPage} of ${maxPages}`;
 
-        const prevBtn = document.getElementById('cdocBtnPrev');
-        if (prevBtn) prevBtn.disabled = (cdocCurrentPage <= 1);
-        const nextBtn = document.getElementById('cdocBtnNext');
-        if (nextBtn) nextBtn.disabled = (cdocCurrentPage >= maxPages);
+        const prevBtn = document.getElementById(`${cfg.prefix}BtnPrev`);
+        if (prevBtn) prevBtn.disabled = (cfg.currentPage <= 1);
+        const nextBtn = document.getElementById(`${cfg.prefix}BtnNext`);
+        if (nextBtn) nextBtn.disabled = (cfg.currentPage >= maxPages);
 
         if (total === 0) {
           tbody.innerHTML = `
           <tr>
             <td colspan="8" style="text-align:center; padding:35px 20px; color:#64748b;">
               <i class="fa-solid fa-folder-open" style="font-size:2rem; color:#cbd5e1; display:block; margin-bottom:10px;"></i>
-              No Request for Payment, Purchase Requisition, or Liquidation records match your selected filter criteria.
+              No ${escapeDispatchHtml(cfg.label)} records match your selected filter criteria.
             </td>
           </tr>
         `;
           return;
         }
 
-        tbody.innerHTML = pageItems.map(r => {
-          const cat = classifyConsolidatedDocType(r);
-          let typeBadgeColor = '#475569';
-          let typeBgColor = '#f1f5f9';
-          if (cat === 'RFP') {
-            typeBadgeColor = '#0369a1';
-            typeBgColor = '#e0f2fe';
-          } else if (cat === 'PRF') {
-            typeBadgeColor = '#15803d';
-            typeBgColor = '#dcfce7';
-          } else if (cat === 'LIQUIDATION') {
-            typeBadgeColor = '#7c3aed';
-            typeBgColor = '#ede9fe';
-          }
-
-          return `
+        tbody.innerHTML = pageItems.map(r => `
           <tr>
             <td style="font-weight:600; font-size:0.82rem; white-space:nowrap;">
               <i class="fa-regular fa-calendar-days" style="color:var(--accent); margin-right:4px;"></i>${escapeDispatchHtml(r.transmittal_date || '-')}
@@ -16001,11 +16129,11 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               </span>
             </td>
             <td>
-              <span class="rr-badge" style="background:${typeBgColor}; color:${typeBadgeColor}; font-size:0.75rem; padding:2px 8px; border-radius:4px; font-weight:700;">
-                ${escapeDispatchHtml(r.document_type || 'Document')}
+              <span class="rr-badge" style="background:${cfg.badgeBg}; color:${cfg.badgeColor}; font-size:0.75rem; padding:2px 8px; border-radius:4px; font-weight:700;">
+                ${escapeDispatchHtml(r.document_type || cfg.label)}
               </span>
             </td>
-            <td style="font-size:0.82rem; font-weight:600; color:#334155;">
+            <td style="font-size:0.82rem; font-weight:600; color:var(--text-main, #334155);">
               ${escapeDispatchHtml(r.payee || '-')}
             </td>
             <td>
@@ -16033,24 +16161,18 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               </div>
             </td>
           </tr>
-        `;
-        }).join('');
+        `).join('');
       }
 
-      window.openNewConsolidatedDocEntry = function () {
+      window.openNewTransmittalDocEntry = function (panelKey) {
+        const cfg = TRANSMITTAL_DOC_PANELS[panelKey];
         if (typeof window.switchView === 'function') {
           window.switchView('view-transmittal');
         }
-        const typeMap = {
-          RFP: 'Request for Payment',
-          PRF: 'Purchase Requisition Form',
-          LIQUIDATION: 'Liquidation'
-        };
-        const targetType = typeMap[cdocActiveTab];
-        if (targetType) {
+        if (cfg && cfg.transmittalType) {
           const firstSelect = document.querySelector('#transmittalItemsTbody .trn-item-type');
           if (firstSelect) {
-            firstSelect.value = targetType;
+            firstSelect.value = cfg.transmittalType;
             if (typeof window.onTransmittalTypeChanged === 'function') {
               window.onTransmittalTypeChanged(firstSelect);
             }
@@ -16062,13 +16184,15 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         }
       };
 
-      window.exportConsolidatedDocsCSV = function () {
-        const records = Array.isArray(cdocFilteredCache) ? cdocFilteredCache : [];
+      window.exportTransmittalDocPanelCSV = function (panelKey) {
+        const cfg = TRANSMITTAL_DOC_PANELS[panelKey];
+        if (!cfg) return;
+        const records = Array.isArray(cfg.filteredCache) ? cfg.filteredCache : [];
         if (records.length === 0) {
           if (typeof window.showSystemAlert === 'function') {
-            window.showSystemAlert('Nothing to Export', 'There are no RFP, PRF, or Liquidation records to export.', 'info');
+            window.showSystemAlert('Nothing to Export', `There are no ${cfg.label} records matching your current filter to export.`, 'info');
           } else {
-            alert('There are no RFP, PRF, or Liquidation records to export.');
+            alert(`There are no ${cfg.label} records to export.`);
           }
           return;
         }
@@ -16094,8 +16218,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        const tabLabel = cdocActiveTab === 'ALL' ? 'Consolidated_RFP_PRF_Liquidation' : `Consolidated_${cdocActiveTab}`;
-        a.download = `${tabLabel}_${new Date().toISOString().slice(0, 10)}.csv`;
+        a.download = `${cfg.csvPrefix}_${new Date().toISOString().slice(0, 10)}.csv`;
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
