@@ -9503,10 +9503,14 @@
 
         let deptHtml = '';
         if (status === 'pending') {
+          const registryDepts = (window.DataRegistryHelper && typeof window.DataRegistryHelper.getDepartments === 'function')
+            ? window.DataRegistryHelper.getDepartments().map(d => d.name || d.code).filter(Boolean)
+            : EMPLOYEE_DEPARTMENTS;
+          const deptList = registryDepts.length > 0 ? registryDepts : EMPLOYEE_DEPARTMENTS;
           deptHtml = `
             <select id="emp-dept-${profile.id}" style="padding: 6px 10px; border-radius: 6px; border: 1.5px solid var(--border); font-size: 0.82rem; font-weight: 600; color: var(--primary); background: white; max-width: 210px; width: 100%;">
               <option value="" disabled ${!profile.department ? 'selected' : ''}>-- Select Department --</option>
-              ${EMPLOYEE_DEPARTMENTS.map(d => `<option value="${escapeBmHtml(d)}" ${profile.department === d ? 'selected' : ''}>${escapeBmHtml(d)}</option>`).join('')}
+              ${deptList.map(d => `<option value="${escapeBmHtml(d)}" ${profile.department === d ? 'selected' : ''}>${escapeBmHtml(d)}</option>`).join('')}
             </select>
           `;
         } else {
@@ -15187,18 +15191,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         </td>
         <td>
           <select class="trn-item-dept" required style="width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:4px; font-size:0.8rem; font-weight:600;">
-            <option value="ADMIN" selected>ADMIN</option>
-            <option value="180MLD">180MLD</option>
-            <option value="QCESNP2">QCESNP2</option>
-            <option value="CATMON">CATMON</option>
-            <option value="BSP ILO ILO">BSP ILO ILO</option>
-            <option value="ENGINEERING">ENGINEERING</option>
-            <option value="HR">HR</option>
-            <option value="BDG">BDG</option>
-            <option value="PURCHASING">PURCHASING</option>
-            <option value="CRMD">CRMD</option>
-            <option value="NKTI">NKTI</option>
-            <option value="C&C">C&amp;C</option>
+            ${(window.DataRegistryHelper && typeof window.DataRegistryHelper.buildProjectDeptOptionsHtml === 'function')
+              ? window.DataRegistryHelper.buildProjectDeptOptionsHtml('ADMIN')
+              : '<option value="ADMIN" selected>ADMIN</option>'}
           </select>
         </td>
         <td>
@@ -15269,18 +15264,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             </td>
             <td>
               <select class="trn-item-dept" required style="width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:4px; font-size:0.8rem; font-weight:600;">
-                <option value="ADMIN" selected>ADMIN</option>
-                <option value="180MLD">180MLD</option>
-                <option value="QCESNP2">QCESNP2</option>
-                <option value="CATMON">CATMON</option>
-                <option value="BSP ILO ILO">BSP ILO ILO</option>
-                <option value="ENGINEERING">ENGINEERING</option>
-                <option value="HR">HR</option>
-                <option value="BDG">BDG</option>
-                <option value="PURCHASING">PURCHASING</option>
-                <option value="CRMD">CRMD</option>
-                <option value="NKTI">NKTI</option>
-                <option value="C&C">C&amp;C</option>
+                ${(window.DataRegistryHelper && typeof window.DataRegistryHelper.buildProjectDeptOptionsHtml === 'function')
+                  ? window.DataRegistryHelper.buildProjectDeptOptionsHtml('ADMIN')
+                  : '<option value="ADMIN" selected>ADMIN</option>'}
               </select>
             </td>
             <td>
@@ -16018,9 +16004,12 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         }
 
         if (deptSelect) {
+          if (window.DataRegistryHelper && typeof window.DataRegistryHelper.buildProjectDeptOptionsHtml === 'function') {
+            deptSelect.innerHTML = window.DataRegistryHelper.buildProjectDeptOptionsHtml(rec.department || 'ADMIN');
+          }
           let found = false;
           for (let i = 0; i < deptSelect.options.length; i++) {
-            if (deptSelect.options[i].value === rec.department) {
+            if (deptSelect.options[i].value.toUpperCase() === String(rec.department || '').toUpperCase()) {
               deptSelect.selectedIndex = i;
               found = true;
               break;
@@ -16825,10 +16814,13 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         const docNoBadge = document.getElementById('rfpEditDocNoBadge');
         if (docNoBadge) docNoBadge.textContent = rec.document_number || rec.id;
 
-        // Populate Department dropdown & select record's department
+        // Populate Department dropdown from Data Registry & select record's department
         const deptSelect = document.getElementById('rfpEditDept');
         if (deptSelect) {
           const recDept = String(rec.department || 'ADMIN').trim();
+          if (window.DataRegistryHelper && typeof window.DataRegistryHelper.buildProjectDeptOptionsHtml === 'function') {
+            deptSelect.innerHTML = window.DataRegistryHelper.buildProjectDeptOptionsHtml(recDept);
+          }
           let found = false;
           for (let i = 0; i < deptSelect.options.length; i++) {
             if (deptSelect.options[i].value.toUpperCase() === recDept.toUpperCase()) {
@@ -19603,15 +19595,28 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             ];
           }
 
-          if (compSelect && companies.length && !compSelect.dataset.populated) {
+          if (compSelect && companies.length) {
             const curVal = compSelect.value;
-            let cHtml = '<option value="" disabled selected>-- Select Company --</option>';
+            let cHtml = '<option value="" disabled ' + (!curVal ? 'selected' : '') + '>-- Select Company --</option>';
             companies.forEach(c => {
               cHtml += `<option value="${escapeBmHtml(c.code)}">${escapeBmHtml(c.name)}</option>`;
             });
             compSelect.innerHTML = cHtml;
             if (curVal) compSelect.value = curVal;
-            compSelect.dataset.populated = 'true';
+          }
+
+          const pcExpSelect = document.getElementById('pcExpenseAccount');
+          if (pcExpSelect && window.DataRegistryHelper && typeof window.DataRegistryHelper.getExpenseAccounts === 'function') {
+            const curExp = pcExpSelect.value;
+            const accounts = window.DataRegistryHelper.getExpenseAccounts();
+            let eHtml = accounts.length > 0
+              ? '<option value="">-- Select Expense Account --</option>'
+              : '<option value="">-- No Expense Accounts yet (Add in Data Registry) --</option>';
+            accounts.forEach(a => {
+              eHtml += `<option value="${escapeBmHtml(a.label)}">${escapeBmHtml(a.label)}</option>`;
+            });
+            pcExpSelect.innerHTML = eHtml;
+            if (curExp) pcExpSelect.value = curExp;
           }
 
           if (deptSelect && departments.length) {
@@ -20265,6 +20270,11 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               deptHtml += `<option value="${escapeBmHtml(deptName)}" ${isSel ? 'selected' : ''}>${escapeBmHtml(deptName)}</option>`;
             });
             fbDept.innerHTML = deptHtml;
+          }
+
+          // 2a. Sync Petty Cash & shared helper dropdowns whenever Data Registry updates
+          if (window.DataRegistryHelper && typeof window.DataRegistryHelper.syncFormDropdowns === 'function') {
+            window.DataRegistryHelper.syncFormDropdowns();
           }
 
           // 2b. Sync RFP Expense Account dropdowns whenever Data Registry updates
