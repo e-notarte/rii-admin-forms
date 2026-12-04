@@ -4,6 +4,9 @@
  * and populates form dropdowns with live filtering.
  */
 (function () {
+  const SUPABASE_URL = 'https://toumsirfqtvdzdrnhncw.supabase.co';
+  const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRvdW1zaXJmcXR2ZHpkcm5obmN3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODk2NDQyMjksImV4cCI6MjEwNTIyMDIyOX0.7lcrL4AOVR4MeWJjybb-5wmzGoey3qHHfvc1_or9pG4';
+
   const DEFAULT_COMPANIES = [
     { code: 'RBI', name: 'R-II Builders, Inc. (RBI)' },
     { code: 'RMRCI', name: 'R-II Metro Rail Transport Services, Inc. (RMRCI)' },
@@ -162,19 +165,54 @@
       .replace(/"/g, '&quot;');
   }
 
+  async function refreshFromSupabase() {
+    try {
+      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = controller ? setTimeout(() => controller.abort(), 4500) : null;
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/data_registry?select=*&order=created_at.desc`, {
+        headers: {
+          apikey: SUPABASE_ANON_KEY,
+          Authorization: `Bearer ${SUPABASE_ANON_KEY}`
+        },
+        signal: controller ? controller.signal : undefined
+      });
+      if (timer) clearTimeout(timer);
+      if (!res.ok) return null;
+      const rows = await res.json();
+      if (Array.isArray(rows) && rows.length > 0) {
+        try {
+          localStorage.setItem('directory_register_records', JSON.stringify(rows));
+        } catch (storageErr) {
+          console.warn('Unable to cache data_registry in localStorage:', storageErr);
+        }
+        syncFormDropdowns();
+        return rows;
+      }
+    } catch (err) {
+      console.warn('Data Registry Supabase sync notice:', err?.message || err);
+    }
+    return null;
+  }
+
   // Expose globally
   window.DataRegistryHelper = {
     getCompanies,
     getDepartments,
     getExpenseAccounts,
-    syncFormDropdowns
+    syncFormDropdowns,
+    refreshFromSupabase
   };
 
-  // Run on DOM load
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', syncFormDropdowns);
-  } else {
+  // Run on DOM load (local cache immediately, then live sync from Supabase)
+  function bootDataRegistryHelper() {
     syncFormDropdowns();
+    refreshFromSupabase();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bootDataRegistryHelper);
+  } else {
+    bootDataRegistryHelper();
   }
 
   // Re-sync if storage changes in another tab
