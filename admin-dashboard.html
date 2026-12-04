@@ -7831,10 +7831,46 @@
             </div>
           </div>
 
+          <!-- Selected Rows Re-Transmit Action Bar -->
+          <div id="trnRetransmitSelectionBar" class="rfp-transmit-bar" role="region" aria-label="Document re-transmittal selection">
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span style="display:inline-flex; align-items:center; justify-content:center; width:30px; height:30px; border-radius:7px; background:#1e355f; color:#fbbf24;">
+                <i class="fa-solid fa-paper-plane"></i>
+              </span>
+              <div>
+                <div style="font-size:0.84rem; font-weight:800; color:var(--primary);" id="trnSelectedSummaryTitle">
+                  0 documents selected for Re-Transmittal
+                </div>
+                <div style="font-size:0.75rem; color:var(--text-muted);">
+                  Re-transmit collated files directly to print, or load them into the entry form above to edit and re-record.
+                </div>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button type="button" onclick="loadSelectedTransmittalsToForm()"
+                style="padding:7px 13px; border:1px solid #93c5fd; border-radius:6px; background:white; color:#1e355f; font-size:0.79rem; font-weight:700; cursor:pointer;">
+                <i class="fa-solid fa-file-import"></i> Load into Form
+              </button>
+              <button type="button" class="btn-primary" id="btnRetransmitPrintSelected" onclick="retransmitSelectedDocuments()"
+                style="background:#16a34a; font-size:0.81rem; padding:8px 15px; font-weight:700;">
+                <i class="fa-solid fa-print"></i> Re-Transmit &amp; Print
+              </button>
+              <button type="button" onclick="clearSelectedTransmittals()"
+                style="padding:7px 12px; border:1px solid var(--border); border-radius:6px; background:white; color:#64748b; font-size:0.79rem; font-weight:600; cursor:pointer;">
+                <i class="fa-solid fa-xmark"></i> Clear
+              </button>
+            </div>
+          </div>
+
           <div style="overflow-x: auto;">
-            <table class="dispatch-table" style="min-width: 1120px;">
+            <table class="dispatch-table" style="min-width: 1165px;">
               <thead>
                 <tr>
+                  <th style="width:44px; text-align:center;">
+                    <input type="checkbox" id="trnSelectAllPageCheckbox" class="rfp-select-checkbox"
+                      aria-label="Select all transmittal rows on this page"
+                      onchange="toggleSelectAllTransmittalsOnPage(this.checked)">
+                  </th>
                   <th style="width:100px;">Date</th>
                   <th style="width:140px;">Document No.</th>
                   <th style="width:170px;">Type of Document</th>
@@ -7847,7 +7883,7 @@
               </thead>
               <tbody id="transmittalTableBody">
                 <tr>
-                  <td colspan="8" style="text-align:center; padding:30px; color:#64748b;">
+                  <td colspan="9" style="text-align:center; padding:30px; color:#64748b;">
                     <i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i> Loading executive document
                     transmittals...
                   </td>
@@ -15566,12 +15602,15 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         if (total === 0) {
           tbody.innerHTML = `
           <tr>
-            <td colspan="8" style="text-align:center; padding:35px 20px; color:#64748b;">
+            <td colspan="9" style="text-align:center; padding:35px 20px; color:#64748b;">
               <i class="fa-solid fa-folder-open" style="font-size:2rem; color:#cbd5e1; display:block; margin-bottom:10px;"></i>
               No document transmittals match your selected filter criteria.
             </td>
           </tr>
         `;
+          if (typeof window.syncTransmittalRowSelectionUI === 'function') {
+            window.syncTransmittalRowSelectionUI();
+          }
           return;
         }
 
@@ -15588,9 +15627,16 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           } else if (type.includes('Liquidation')) {
             typeBadgeColor = '#7c3aed'; typeBgColor = '#ede9fe';
           }
+          const isSelected = window.selectedTransmittalRowIds && window.selectedTransmittalRowIds.has(String(r.id));
 
           return `
-          <tr>
+          <tr class="${isSelected ? 'rfp-row-selected' : ''}">
+            <td style="text-align:center;">
+              <input type="checkbox" class="rfp-select-checkbox trn-row-checkbox" data-trn-id="${escapeDispatchHtml(r.id)}"
+                ${isSelected ? 'checked' : ''}
+                aria-label="Select ${escapeDispatchHtml(r.document_number)} for re-transmittal"
+                onchange="toggleTransmittalRowSelection('${escapeDispatchHtml(r.id)}', this.checked)">
+            </td>
             <td style="font-weight:600; font-size:0.82rem; white-space:nowrap;">
               <i class="fa-regular fa-calendar-days" style="color:var(--accent); margin-right:4px;"></i>${escapeDispatchHtml(r.transmittal_date || '-')}
             </td>
@@ -15634,6 +15680,188 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           </tr>
         `;
         }).join('');
+
+        if (typeof window.syncTransmittalRowSelectionUI === 'function') {
+          window.syncTransmittalRowSelectionUI();
+        }
+      };
+
+      // ========================================================
+      // DOCUMENT TRANSMITTAL ROW SELECTION & RE-TRANSMIT ENGINE
+      // ========================================================
+      window.selectedTransmittalRowIds = new Set();
+
+      function getSelectedTransmittalRows() {
+        const all = Array.isArray(window.allDocumentTransmittals) ? window.allDocumentTransmittals : [];
+        const byId = new Map(all.map(r => [String(r.id), r]));
+        const out = [];
+        for (const id of window.selectedTransmittalRowIds) {
+          if (byId.has(String(id))) out.push(byId.get(String(id)));
+        }
+        return out;
+      }
+
+      window.syncTransmittalRowSelectionUI = function () {
+        const allIds = new Set((window.allDocumentTransmittals || []).map(r => String(r.id)));
+        for (const id of Array.from(window.selectedTransmittalRowIds)) {
+          if (!allIds.has(id)) window.selectedTransmittalRowIds.delete(id);
+        }
+
+        const selected = getSelectedTransmittalRows();
+        const count = selected.length;
+        const totalAmt = selected.reduce((sum, r) => sum + (parseFloat(r.amount) || 0), 0);
+
+        const bar = document.getElementById('trnRetransmitSelectionBar');
+        if (bar) bar.classList.toggle('is-visible', count > 0);
+
+        const titleEl = document.getElementById('trnSelectedSummaryTitle');
+        if (titleEl) {
+          titleEl.textContent = `${count.toLocaleString()} document${count === 1 ? '' : 's'} selected for Re-Transmittal • Total: ${formatPHP(totalAmt)}`;
+        }
+
+        const printBtn = document.getElementById('btnRetransmitPrintSelected');
+        if (printBtn) {
+          printBtn.innerHTML = count > 0
+            ? `<i class="fa-solid fa-print"></i> Re-Transmit &amp; Print (${count})`
+            : '<i class="fa-solid fa-print"></i> Re-Transmit &amp; Print';
+        }
+
+        const pageCbs = Array.from(document.querySelectorAll('#transmittalTableBody .trn-row-checkbox'));
+        const selectAllEl = document.getElementById('trnSelectAllPageCheckbox');
+        if (selectAllEl) {
+          if (pageCbs.length === 0) {
+            selectAllEl.checked = false;
+            selectAllEl.indeterminate = false;
+          } else {
+            const checkedCount = pageCbs.filter(cb => cb.checked).length;
+            selectAllEl.checked = checkedCount === pageCbs.length;
+            selectAllEl.indeterminate = checkedCount > 0 && checkedCount < pageCbs.length;
+          }
+        }
+      };
+
+      window.toggleTransmittalRowSelection = function (id, checked) {
+        const key = String(id);
+        if (checked) window.selectedTransmittalRowIds.add(key);
+        else window.selectedTransmittalRowIds.delete(key);
+
+        const cb = document.querySelector(`#transmittalTableBody .trn-row-checkbox[data-trn-id="${CSS.escape(key)}"]`);
+        if (cb) {
+          const tr = cb.closest('tr');
+          if (tr) tr.classList.toggle('rfp-row-selected', checked);
+        }
+        window.syncTransmittalRowSelectionUI();
+      };
+
+      window.toggleSelectAllTransmittalsOnPage = function (checked) {
+        document.querySelectorAll('#transmittalTableBody .trn-row-checkbox').forEach(cb => {
+          const id = cb.getAttribute('data-trn-id');
+          cb.checked = checked;
+          if (id) {
+            if (checked) window.selectedTransmittalRowIds.add(String(id));
+            else window.selectedTransmittalRowIds.delete(String(id));
+          }
+          const tr = cb.closest('tr');
+          if (tr) tr.classList.toggle('rfp-row-selected', checked);
+        });
+        window.syncTransmittalRowSelectionUI();
+      };
+
+      window.clearSelectedTransmittals = function () {
+        window.selectedTransmittalRowIds.clear();
+        renderDocumentTransmittalsTable();
+      };
+
+      window.loadSelectedTransmittalsToForm = function () {
+        const selected = getSelectedTransmittalRows();
+        if (selected.length === 0) return;
+
+        const tbody = document.getElementById('transmittalItemsTbody');
+        if (!tbody) return;
+
+        const dateEl = document.getElementById('trnDateInput');
+        if (dateEl) dateEl.value = new Date().toISOString().slice(0, 10);
+
+        tbody.innerHTML = '';
+        selected.forEach((rec) => {
+          window.addTransmittalLineItem();
+          const lastRow = tbody.querySelector('.trn-item-row:last-child');
+          if (!lastRow) return;
+
+          const typeSel = lastRow.querySelector('.trn-item-type');
+          if (typeSel && rec.document_type) {
+            const matchOpt = Array.from(typeSel.options).find(o => o.value.toLowerCase() === String(rec.document_type).toLowerCase());
+            if (matchOpt) {
+              typeSel.value = matchOpt.value;
+            } else {
+              const opt = document.createElement('option');
+              opt.value = rec.document_type;
+              opt.textContent = rec.document_type;
+              opt.selected = true;
+              typeSel.appendChild(opt);
+            }
+          }
+
+          const docInput = lastRow.querySelector('.trn-item-docno');
+          if (docInput) docInput.value = rec.document_number || '';
+
+          const payeeInput = lastRow.querySelector('.trn-item-payee');
+          if (payeeInput) payeeInput.value = (rec.payee && rec.payee !== '-') ? rec.payee : '';
+
+          const deptSel = lastRow.querySelector('.trn-item-dept');
+          if (deptSel && rec.department) {
+            if (window.DataRegistryHelper && typeof window.DataRegistryHelper.buildProjectDeptOptionsHtml === 'function') {
+              deptSel.innerHTML = window.DataRegistryHelper.buildProjectDeptOptionsHtml(rec.department);
+            } else {
+              deptSel.value = rec.department;
+            }
+          }
+
+          const descInput = lastRow.querySelector('.trn-item-desc');
+          if (descInput) descInput.value = rec.description || '';
+
+          const amtInput = lastRow.querySelector('.trn-item-amt');
+          if (amtInput) amtInput.value = (parseFloat(rec.amount) || 0) > 0 ? Number(rec.amount) : '';
+        });
+
+        calcTransmittalTotals();
+        const formCard = document.getElementById('trnFormCard');
+        if (formCard) formCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+        if (typeof window.showSystemAlert === 'function') {
+          window.showSystemAlert(
+            'Loaded for Re-Transmittal',
+            `Loaded ${selected.length} selected document(s) into the entry form above. Review TO / FROM / Date and click "Record and Print" to re-transmit.`,
+            'info'
+          );
+        }
+      };
+
+      window.retransmitSelectedDocuments = function () {
+        const selected = getSelectedTransmittalRows();
+        if (selected.length === 0) return;
+
+        const toVal = document.getElementById('trnToSelect')?.value || selected[0]?.recipient || 'Office of the President';
+        const fromVal = document.getElementById('trnFromInput')?.value || selected[0]?.sender || 'HRAD';
+        const todayStr = new Date().toISOString().slice(0, 10);
+        const formattedToday = formatTransmittalSheetDate(todayStr);
+
+        const items = selected.map(r => ({
+          date: formattedToday,
+          rawDate: todayStr,
+          docType: r.document_type || 'Document for Signature',
+          docNo: r.document_number || 'FOR-SIGNATURE',
+          payee: (r.payee && r.payee !== '-') ? r.payee : '',
+          dept: r.department || 'ADMIN',
+          desc: r.description || '',
+          amt: parseFloat(r.amount) || 0
+        }));
+
+        openTransmittalPrintSheet({
+          to: toVal,
+          from: fromVal,
+          items
+        });
       };
 
       function formatTransmittalSheetDate(dateStr) {
