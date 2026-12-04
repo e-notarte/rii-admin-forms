@@ -15300,11 +15300,27 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         calcTransmittalTotals();
       };
 
+      let lastTransmittalsRenderSignature = '';
+      function computeTransmittalsSignature(list) {
+        if (!Array.isArray(list)) return '';
+        let totalAmt = 0;
+        let sample = '';
+        for (let i = 0; i < list.length; i++) {
+          const r = list[i];
+          totalAmt += parseFloat(r?.amount) || 0;
+          if (i < 15) {
+            sample += `|${r?.id}:${r?.updated_at || r?.created_at || ''}:${r?.rfp_status || ''}:${r?.expense_account || ''}:${r?.paid_transmittal_no || ''}`;
+          }
+        }
+        return `${list.length}_${totalAmt.toFixed(2)}_${sample}`;
+      }
+
       window.loadDocumentTransmittals = async function () {
         const dateEl = document.getElementById('trnDateInput');
         if (dateEl && !dateEl.value) dateEl.value = new Date().toISOString().slice(0, 10);
 
-        // 1. Immediately compile and render master data + local cache (zero waiting)
+        const isFirstLoad = !Array.isArray(window.allDocumentTransmittals) || window.allDocumentTransmittals.length === 0;
+
         let localCache = [];
         let deletedIds = [];
         try {
@@ -15330,7 +15346,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           deletedIds.forEach(id => map.delete(id));
         }
 
-        window.allDocumentTransmittals = Array.from(map.values()).sort((a, b) => {
+        const sortTransmittals = (arr) => arr.sort((a, b) => {
           const dateA = new Date(b.transmittal_date || 0).getTime();
           const dateB = new Date(a.transmittal_date || 0).getTime();
           if (dateA !== dateB) return dateA - dateB;
@@ -15339,11 +15355,16 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           return createA - createB;
         });
 
-        try {
-          updateTransmittalStats();
-          filterDocumentTransmittals();
-        } catch (err) {
-          console.warn('Initial transmittal render error:', err);
+        // 1. Only render local cache immediately on the very first load to avoid double-rendering / blinking
+        if (isFirstLoad) {
+          window.allDocumentTransmittals = sortTransmittals(Array.from(map.values()));
+          lastTransmittalsRenderSignature = computeTransmittalsSignature(window.allDocumentTransmittals);
+          try {
+            updateTransmittalStats();
+            filterDocumentTransmittals(false);
+          } catch (err) {
+            console.warn('Initial transmittal render error:', err);
+          }
         }
 
         // 2. Fetch remote records from Supabase in the background (with 4-second timeout)
@@ -15383,16 +15404,15 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               if (Array.isArray(deletedIds)) {
                 deletedIds.forEach(id => map.delete(id));
               }
-              window.allDocumentTransmittals = Array.from(map.values()).sort((a, b) => {
-                const dateA = new Date(b.transmittal_date || 0).getTime();
-                const dateB = new Date(a.transmittal_date || 0).getTime();
-                if (dateA !== dateB) return dateA - dateB;
-                const createA = new Date(b.created_at || 0).getTime();
-                const createB = new Date(a.created_at || 0).getTime();
-                return createA - createB;
-              });
-              updateTransmittalStats();
-              filterDocumentTransmittals();
+              const mergedList = sortTransmittals(Array.from(map.values()));
+              const nextSig = computeTransmittalsSignature(mergedList);
+              window.allDocumentTransmittals = mergedList;
+
+              if (nextSig !== lastTransmittalsRenderSignature) {
+                lastTransmittalsRenderSignature = nextSig;
+                updateTransmittalStats();
+                filterDocumentTransmittals(false);
+              }
             }
           }
         } catch (err) {
@@ -15450,7 +15470,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         }
       }
 
-      window.filterDocumentTransmittals = function () {
+      window.filterDocumentTransmittals = function (resetPage = true) {
         const searchTerm = (document.getElementById('trnSearchInput')?.value || '').trim().toLowerCase();
         const typeFilter = document.getElementById('trnDocTypeFilter')?.value || 'ALL';
         const deptFilter = document.getElementById('trnDeptFilter')?.value || 'ALL';
@@ -15470,7 +15490,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           return matchesDate && matchesType && matchesDept && matchesSearch;
         });
 
-        trnCurrentPage = 1;
+        if (resetPage) trnCurrentPage = 1;
         renderDocumentTransmittalsTable();
       };
 
@@ -20114,6 +20134,91 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         syncDataRegistryDropdowns();
       }
 
+      let directoryRegistrySyncInProgress = false;
+      let lastDirectoryRegistrySignature = '';
+
+      function normalizeDirectoryEntryForDb(r) {
+        const nowIso = new Date().toISOString();
+        return {
+          id: String(r.id || `directory_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`),
+          type: String(r.type || '').trim(),
+          code: String(r.code || '').trim(),
+          name: String(r.name || '').trim(),
+          company: String(r.company || 'ALL').trim() || 'ALL',
+          details: String(r.details || '').trim(),
+          created_at: r.created_at || nowIso,
+          updated_at: r.updated_at || r.created_at || nowIso
+        };
+      }
+
+      function computeDirectorySignature(list) {
+        if (!Array.isArray(list)) return '';
+        return list.map(r => `${r.id}|${r.type}|${r.code}|${r.name}|${r.company || ''}|${r.details || ''}|${r.updated_at || ''}`).join(';');
+      }
+
+      window.syncDirectoryRegisterFromSupabase = async function () {
+        if (directoryRegistrySyncInProgress || typeof supabase === 'undefined' || !supabase) return;
+        directoryRegistrySyncInProgress = true;
+        try {
+          const fetchPromise = supabase
+            .from('data_registry')
+            .select('*')
+            .order('created_at', { ascending: false });
+          const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4500));
+          const { data, error } = await Promise.race([fetchPromise, timeoutPromise]).catch(() => ({ data: null, error: 'timed_out' }));
+
+          if (error) {
+            console.warn('Data Registry Supabase fetch notice (run supabase_data_registry.sql):', error.message || error);
+            return;
+          }
+
+          if (Array.isArray(data) && data.length > 0) {
+            const remoteByTypeCode = new Set(data.map(r => `${String(r.type || '').toLowerCase()}::${String(r.code || '').toLowerCase()}`));
+            // Migrate any locally-created custom entries not yet in Supabase so nothing is lost on first sync
+            let localOnly = [];
+            try {
+              const localRaw = JSON.parse(localStorage.getItem('directory_register_records') || '[]');
+              if (Array.isArray(localRaw)) {
+                localOnly = localRaw.filter(r => {
+                  if (!r || !r.type || !r.code || !r.name) return false;
+                  const k = `${String(r.type).toLowerCase()}::${String(r.code).toLowerCase()}`;
+                  return !remoteByTypeCode.has(k);
+                });
+              }
+            } catch (_) {}
+
+            if (localOnly.length > 0) {
+              const toPush = localOnly.map(normalizeDirectoryEntryForDb);
+              await supabase.from('data_registry').upsert(toPush, { onConflict: 'id' }).catch(err => {
+                console.warn('Data Registry migration upsert notice:', err);
+              });
+              directoryRegisterRecords = [...toPush, ...data];
+            } else {
+              directoryRegisterRecords = data;
+            }
+          } else if (Array.isArray(data) && data.length === 0 && directoryRegisterRecords.length > 0) {
+            // Table exists and is empty -> seed from current local entries
+            const seedPayload = directoryRegisterRecords.map(normalizeDirectoryEntryForDb);
+            await supabase.from('data_registry').upsert(seedPayload, { onConflict: 'id' }).catch(err => {
+              console.warn('Data Registry initial seed notice:', err);
+            });
+          }
+
+          const nextSig = computeDirectorySignature(directoryRegisterRecords);
+          if (nextSig !== lastDirectoryRegistrySignature) {
+            lastDirectoryRegistrySignature = nextSig;
+            saveDirectoryRegister();
+            if (typeof window.renderDirectoryRegister === 'function') {
+              window.renderDirectoryRegister();
+            }
+          }
+        } catch (err) {
+          console.warn('Data Registry Supabase sync error:', err);
+        } finally {
+          directoryRegistrySyncInProgress = false;
+        }
+      };
+
       window.handleFacilityCompanyChange = function () {
         const companyVal = document.getElementById('fbCompany')?.value || '';
         syncDataRegistryDropdowns(companyVal);
@@ -20188,10 +20293,12 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       window.loadLesseesModule = function () {
         initDirectoryRegister();
         renderDirectoryRegister();
+        window.syncDirectoryRegisterFromSupabase();
       };
 
       document.addEventListener('DOMContentLoaded', () => {
         initDirectoryRegister();
+        window.syncDirectoryRegisterFromSupabase();
       });
 
       let editingDirectoryId = null;
@@ -20343,8 +20450,15 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           return;
         }
         directoryRegisterRecords = directoryRegisterRecords.filter(r => r.id !== id);
+        lastDirectoryRegistrySignature = computeDirectorySignature(directoryRegisterRecords);
         saveDirectoryRegister();
         renderDirectoryRegister();
+
+        if (typeof supabase !== 'undefined' && supabase) {
+          supabase.from('data_registry').delete().eq('id', String(id)).then(({ error }) => {
+            if (error) console.warn('Supabase data_registry delete notice:', error.message || error);
+          });
+        }
       };
 
       window.submitDirectoryRegisterEntry = function (event) {
@@ -20360,10 +20474,11 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           return;
         }
 
+        let savedEntry = null;
         if (editingDirectoryId) {
           const idx = directoryRegisterRecords.findIndex(r => r.id === editingDirectoryId);
           if (idx !== -1) {
-            directoryRegisterRecords[idx] = {
+            savedEntry = normalizeDirectoryEntryForDb({
               ...directoryRegisterRecords[idx],
               type,
               code,
@@ -20371,7 +20486,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               details,
               company,
               updated_at: new Date().toISOString()
-            };
+            });
+            directoryRegisterRecords[idx] = savedEntry;
           }
           editingDirectoryId = null;
         } else {
@@ -20380,20 +20496,29 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             alert(`A ${type} entry with code "${code}" is already registered.`);
             return;
           }
-          directoryRegisterRecords.unshift({
+          savedEntry = normalizeDirectoryEntryForDb({
             id: `directory_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
             type,
             code,
             name,
             details,
             company,
-            created_at: new Date().toISOString()
+            created_at: new Date().toISOString(),
+            updated_at: new Date().toISOString()
           });
+          directoryRegisterRecords.unshift(savedEntry);
         }
 
+        lastDirectoryRegistrySignature = computeDirectorySignature(directoryRegisterRecords);
         saveDirectoryRegister();
         closeDirectoryRegisterForm();
         renderDirectoryRegister();
+
+        if (savedEntry && typeof supabase !== 'undefined' && supabase) {
+          supabase.from('data_registry').upsert([savedEntry], { onConflict: 'id' }).then(({ error }) => {
+            if (error) console.warn('Supabase data_registry upsert notice (run supabase_data_registry.sql):', error.message || error);
+          });
+        }
       };
 
       window.renderDirectoryRegister = function () {
@@ -21736,8 +21861,21 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       let dashboardPollingTimer;
       let dashboardRefreshInProgress = false;
       let dashboardRefreshQueued = false;
+      let dashboardRealtimeConnected = false;
 
-      async function refreshDashboardData() {
+      function isUserActivelyEditingUi() {
+        if (document.querySelector('dialog[open], .veh-passport-modal-backdrop.open, .dispatch-modal-backdrop.open')) {
+          return true;
+        }
+        const activeTag = document.activeElement?.tagName;
+        return activeTag === 'INPUT' || activeTag === 'TEXTAREA' || activeTag === 'SELECT';
+      }
+
+      async function refreshDashboardData(options = {}) {
+        const isBackground = Boolean(options && options.background);
+        if (isBackground && (document.hidden || isUserActivelyEditingUi())) {
+          return;
+        }
         if (dashboardRefreshInProgress) {
           dashboardRefreshQueued = true;
           return;
@@ -21745,33 +21883,58 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
         dashboardRefreshInProgress = true;
         try {
-          await Promise.all([
-            loadDashboardAnalytics(),
-            loadAccountApprovals(),
-            loadFacilityRequests(),
-            loadVehicleDispatchBoard(),
-            loadLiaisonTasks(),
-            loadSupplyRequests(),
-            loadPurchaseOrders(),
-            loadReceivingReports(),
-            loadBuildingMaintenanceModule(),
-            loadCompanyVehicles(),
-            loadBudgetMonitoringBoard(),
-            loadDocumentTransmittals(),
-            loadPaidRfpTransmittals()
-          ]);
+          if (isBackground) {
+            // In background refreshes, only update live pending counters + the currently visible panel
+            const activeViewId = document.querySelector('.view-section.active')?.id || 'view-dashboard';
+            const tasks = [
+              loadDashboardAnalytics(),
+              loadAccountApprovals(),
+              loadFacilityRequests(),
+              loadVehicleDispatchBoard(),
+              loadLiaisonTasks()
+            ];
+            if (activeViewId === 'view-building-maintenance' && typeof loadBuildingMaintenanceModule === 'function') {
+              tasks.push(loadBuildingMaintenanceModule());
+            } else if (activeViewId === 'view-company-vehicles' && typeof loadCompanyVehicles === 'function') {
+              tasks.push(loadCompanyVehicles());
+            } else if (activeViewId === 'view-trip-tickets' && typeof loadTripTicketRegistry === 'function') {
+              tasks.push(loadTripTicketRegistry());
+            } else if (activeViewId === 'view-lessees' && typeof syncDirectoryRegisterFromSupabase === 'function') {
+              tasks.push(syncDirectoryRegisterFromSupabase());
+            } else if (['view-transmittal', 'view-rfp-docs', 'view-prf-docs', 'view-liquidation-docs'].includes(activeViewId)) {
+              tasks.push(loadDocumentTransmittals(), loadPaidRfpTransmittals());
+            }
+            await Promise.allSettled(tasks);
+          } else {
+            await Promise.allSettled([
+              loadDashboardAnalytics(),
+              loadAccountApprovals(),
+              loadFacilityRequests(),
+              loadVehicleDispatchBoard(),
+              loadLiaisonTasks(),
+              loadSupplyRequests(),
+              loadPurchaseOrders(),
+              loadReceivingReports(),
+              loadBuildingMaintenanceModule(),
+              loadCompanyVehicles(),
+              loadBudgetMonitoringBoard(),
+              loadDocumentTransmittals(),
+              loadPaidRfpTransmittals(),
+              syncDirectoryRegisterFromSupabase()
+            ]);
+          }
         } finally {
           dashboardRefreshInProgress = false;
           if (dashboardRefreshQueued) {
             dashboardRefreshQueued = false;
-            refreshDashboardData();
+            refreshDashboardData({ background: true });
           }
         }
       }
 
       function scheduleDashboardRefresh() {
         clearTimeout(dashboardRefreshTimer);
-        dashboardRefreshTimer = setTimeout(() => refreshDashboardData(), 250);
+        dashboardRefreshTimer = setTimeout(() => refreshDashboardData({ background: true }), 1200);
       }
 
       function subscribeToDashboardChanges() {
@@ -21794,6 +21957,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           'admin_budget_expenses',
           'document_transmittals',
           'paid_rfp_transmittals',
+          'data_registry',
           'profiles'
         ];
 
@@ -21802,15 +21966,26 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           channel.on(
             'postgres_changes',
             { event: '*', schema: 'public', table },
-            scheduleDashboardRefresh
+            () => {
+              if (table === 'data_registry' && typeof window.syncDirectoryRegisterFromSupabase === 'function') {
+                window.syncDirectoryRegisterFromSupabase();
+                return;
+              }
+              scheduleDashboardRefresh();
+            }
           );
         });
         channel.subscribe((status, error) => {
+          if (status === 'SUBSCRIBED') {
+            dashboardRealtimeConnected = true;
+          }
           if (error) {
+            dashboardRealtimeConnected = false;
             console.error('Admin dashboard realtime subscription failed', error);
           }
-          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') {
-            console.warn('Realtime is unavailable; dashboard polling remains enabled.');
+          if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT' || status === 'CLOSED') {
+            dashboardRealtimeConnected = false;
+            console.warn('Realtime is unavailable; fallback polling remains enabled.');
           }
         });
       }
@@ -21830,17 +22005,17 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           bmStaff.value = sessionStorage.getItem('userFullName') || 'Building Maintenance Custodian';
         }
 
-        loadBudgetMonitoringBoard();
-        loadBuildingMaintenanceModule();
-        loadDocumentTransmittals();
-        loadPaidRfpTransmittals();
+        // Single clean initial load (no duplicate calls)
         window.loadFleetMonthlyKpi();
         window.loadFleetBreakdownReports();
-        refreshDashboardData();
+        refreshDashboardData({ background: false });
         subscribeToDashboardChanges();
+        // Gentle fallback polling (60s) ONLY when Supabase Realtime is not connected
         dashboardPollingTimer = setInterval(() => {
-          if (!document.hidden) refreshDashboardData();
-        }, 15000);
+          if (!document.hidden && !dashboardRealtimeConnected) {
+            refreshDashboardData({ background: true });
+          }
+        }, 60000);
         const scheduleDate = document.getElementById('dispatchScheduleDate');
         const todayButton = document.getElementById('dispatchTodayButton');
         if (scheduleDate) scheduleDate.addEventListener('change', () => renderVehicleSchedule(scheduleDate.value));
