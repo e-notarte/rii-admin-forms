@@ -7799,11 +7799,35 @@
 
         <!-- TRANSMITTAL MASTER REGISTRY CARD (1,755 HISTORICAL RECORDS) -->
         <div class="data-card" style="padding: 24px;">
-          <div style="margin-bottom:16px;">
-            <div class="search-box" style="margin:0; max-width:380px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
+            <div class="search-box" style="margin:0; width:100%; max-width:380px;">
               <i class="fa-solid fa-magnifying-glass"></i>
               <input type="text" id="trnSearchInput" placeholder="Search doc #, payee, particulars, dept..."
                 oninput="filterDocumentTransmittals()">
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-primary" onclick="syncLocalTransmittalsToSupabase(true)"
+                style="background:#4f46e5; font-size:0.8rem; padding:8px 13px; font-weight:700;"
+                title="Push any locally encoded records on this PC to Supabase">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Sync to Cloud
+              </button>
+              <button type="button" class="btn-primary" onclick="exportTransmittalsJSON()"
+                style="background:#1e355f; font-size:0.8rem; padding:8px 13px; font-weight:700;"
+                title="Export Document Transmittal records as JSON">
+                <i class="fa-solid fa-file-code"></i> Export JSON
+              </button>
+              <button type="button" class="btn-primary" onclick="document.getElementById('trnImportJsonInput')?.click()"
+                style="background:#16a34a; font-size:0.8rem; padding:8px 13px; font-weight:700;"
+                title="Import Document Transmittal JSON exported from another PC and sync to Supabase">
+                <i class="fa-solid fa-file-import"></i> Import JSON
+              </button>
+              <input type="file" id="trnImportJsonInput" accept=".json,application/json" style="display:none;"
+                onchange="importTransmittalsJSON(event)">
+              <button type="button" class="btn-primary" onclick="exportTransmittalsCSV()"
+                style="background:#0284c7; font-size:0.8rem; padding:8px 13px; font-weight:700;"
+                title="Export Document Transmittal records as CSV">
+                <i class="fa-solid fa-file-csv"></i> Export CSV
+              </button>
             </div>
           </div>
 
@@ -15353,19 +15377,45 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           }
         }
 
-        // 2. Fetch remote records from Supabase in the background (with 4-second timeout)
+        // 2. Fetch ALL remote records from Supabase (paginated beyond 1,000-row cap) & backfill unsynced local records
         try {
           if (supabase) {
-            const fetchPromise = supabase
-              .from('document_transmittals')
-              .select('*')
-              .order('transmittal_date', { ascending: false });
-            const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000));
-            const { data, error } = await Promise.race([fetchPromise, timeoutPromise]).catch(() => ({ data: null, error: 'timed_out' }));
+            const fetchAllRemote = async () => {
+              const allRows = [];
+              const batchSize = 1000;
+              for (let from = 0; from < 10000; from += batchSize) {
+                const { data: batch, error: batchErr } = await supabase
+                  .from('document_transmittals')
+                  .select('*')
+                  .order('transmittal_date', { ascending: false })
+                  .range(from, from + batchSize - 1);
+                if (batchErr) return { data: null, error: batchErr };
+                if (!Array.isArray(batch) || batch.length === 0) break;
+                allRows.push(...batch);
+                if (batch.length < batchSize) break;
+              }
+              return { data: allRows, error: null };
+            };
+
+            const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 6500));
+            const { data, error } = await Promise.race([fetchAllRemote(), timeoutPromise]).catch(() => ({ data: null, error: 'timed_out' }));
 
             if (!error && Array.isArray(data) && data.length > 0) {
+              const remoteIds = new Set(data.map(r => String(r.id)));
               const localById = new Map();
               localCache.forEach(lc => { if (lc && lc.id) localById.set(String(lc.id), lc); });
+
+              // Automatically backfill any locally-encoded records on this PC that never reached Supabase
+              const deletedSet = new Set(Array.isArray(deletedIds) ? deletedIds.map(String) : []);
+              const unsyncedLocal = localCache.filter(lc => lc && lc.id && !deletedSet.has(String(lc.id)) && !remoteIds.has(String(lc.id)));
+              if (unsyncedLocal.length > 0) {
+                const payload = unsyncedLocal.map(normalizeTransmittalForSupabase);
+                supabase.from('document_transmittals').upsert(payload, { onConflict: 'id' }).then(({ error: bfErr }) => {
+                  if (bfErr) console.warn('Transmittal auto-backfill notice:', bfErr.message || bfErr);
+                  else console.log(`Backfilled ${payload.length} local transmittal record(s) to Supabase.`);
+                });
+              }
+
               data.forEach(it => {
                 if (it && it.id) {
                   const localRec = localById.get(String(it.id));
@@ -15857,7 +15907,12 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           localStorage.setItem('document_transmittals_cache', JSON.stringify(localCache));
 
           if (supabase) {
-            supabase.from('document_transmittals').insert(dbItems).catch(err => console.warn('Supabase insert notice:', err));
+            const { error: insertErr } = await supabase
+              .from('document_transmittals')
+              .upsert(dbItems, { onConflict: 'id' });
+            if (insertErr) {
+              console.warn('Supabase document_transmittals upsert error:', insertErr.message || insertErr);
+            }
           }
         } catch (err) {
           console.warn('Transmittal registry save notice:', err);
@@ -15904,6 +15959,252 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       };
 
       window.submitDocumentTransmittal = window.printCurrentTransmittalForm;
+
+      function normalizeTransmittalForSupabase(r) {
+        const nowIso = new Date().toISOString();
+        const safeDate = (r.transmittal_date && /^\d{4}-\d{2}-\d{2}/.test(String(r.transmittal_date)))
+          ? String(r.transmittal_date).slice(0, 10)
+          : nowIso.slice(0, 10);
+        return {
+          id: String(r.id || `trn_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`),
+          transmittal_date: safeDate,
+          document_number: String(r.document_number || 'FOR-SIGNATURE').trim(),
+          payee: String(r.payee || '-').trim(),
+          department: String(r.department || 'ADMIN').trim(),
+          description: String(r.description || '').trim(),
+          amount: parseFloat(r.amount) || 0,
+          document_type: String(r.document_type || 'Document for Signature').trim(),
+          recipient: String(r.recipient || 'Office of the President').trim(),
+          sender: String(r.sender || 'HRAD / Admin Department').trim(),
+          status: String(r.status || 'Transmitted for Signature').trim(),
+          expense_account: String(r.expense_account || '').trim(),
+          rfp_status: String(r.rfp_status || 'Processing').trim(),
+          paid_transmittal_no: String(r.paid_transmittal_no || '').trim(),
+          paid_transmitted_at: r.paid_transmitted_at || null,
+          created_at: r.created_at || nowIso,
+          updated_at: r.updated_at || nowIso
+        };
+      }
+
+      async function upsertTransmittalsInBatches(rows) {
+        if (!supabase || !Array.isArray(rows) || rows.length === 0) return { synced: 0, error: null };
+        let synced = 0;
+        const batchSize = 100;
+        for (let i = 0; i < rows.length; i += batchSize) {
+          const chunk = rows.slice(i, i + batchSize).map(normalizeTransmittalForSupabase);
+          let { error } = await supabase.from('document_transmittals').upsert(chunk, { onConflict: 'id' });
+          if (error) {
+            // Fallback without optional extended columns if remote table hasn't added them yet
+            const coreChunk = chunk.map(({ expense_account, rfp_status, paid_transmittal_no, paid_transmitted_at, ...core }) => core);
+            const fallbackRes = await supabase.from('document_transmittals').upsert(coreChunk, { onConflict: 'id' });
+            if (fallbackRes.error) return { synced, error: fallbackRes.error };
+          }
+          synced += chunk.length;
+        }
+        return { synced, error: null };
+      }
+
+      window.syncLocalTransmittalsToSupabase = async function (showAlert = true) {
+        let localCache = [];
+        try {
+          localCache = JSON.parse(localStorage.getItem('document_transmittals_cache') || '[]');
+          if (!Array.isArray(localCache)) localCache = [];
+        } catch (_) {
+          localCache = [];
+        }
+
+        if (localCache.length === 0) {
+          if (showAlert && typeof window.showSystemAlert === 'function') {
+            window.showSystemAlert('Already Synced', 'There are no locally cached transmittal records waiting to sync on this PC.', 'info');
+          }
+          return;
+        }
+
+        if (!supabase) {
+          if (showAlert) alert('Supabase connection is unavailable.');
+          return;
+        }
+
+        const { synced, error } = await upsertTransmittalsInBatches(localCache);
+        if (error) {
+          console.error('Sync local transmittals failed:', error);
+          if (showAlert && typeof window.showSystemAlert === 'function') {
+            window.showSystemAlert('Sync Error', `Could not sync to Supabase: ${error.message || error}`, 'error');
+          }
+          return;
+        }
+
+        await window.loadDocumentTransmittals();
+        if (showAlert && typeof window.showSystemAlert === 'function') {
+          window.showSystemAlert('Synced to Supabase', `Successfully synced ${synced.toLocaleString()} locally encoded transmittal record(s) to Supabase. They are now visible on all PCs.`, 'success');
+        }
+      };
+
+      window.exportTransmittalsJSON = function () {
+        const allRecords = Array.isArray(window.allDocumentTransmittals) ? window.allDocumentTransmittals : [];
+        let localCache = [];
+        try {
+          localCache = JSON.parse(localStorage.getItem('document_transmittals_cache') || '[]');
+          if (!Array.isArray(localCache)) localCache = [];
+        } catch (_) {
+          localCache = [];
+        }
+
+        if (allRecords.length === 0 && localCache.length === 0) {
+          if (typeof window.showSystemAlert === 'function') {
+            window.showSystemAlert('Nothing to Export', 'No Document Transmittal records available to export.', 'info');
+          } else {
+            alert('No transmittal records to export.');
+          }
+          return;
+        }
+
+        const payload = {
+          exported_at: new Date().toISOString(),
+          exported_by: sessionStorage.getItem('userFullName') || 'System Admin',
+          total_records: allRecords.length,
+          local_encoded_count: localCache.length,
+          local_encoded_records: localCache,
+          items: allRecords
+        };
+
+        const jsonStr = JSON.stringify(payload, null, 2);
+        const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Document_Transmittals_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      };
+
+      window.importTransmittalsJSON = async function (event) {
+        const input = event?.target;
+        const file = input?.files?.[0];
+        if (!file) return;
+
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          let incoming = [];
+          if (Array.isArray(parsed)) {
+            incoming = parsed;
+          } else if (parsed && typeof parsed === 'object') {
+            const mergedIncoming = new Map();
+            const addArr = (arr) => {
+              if (!Array.isArray(arr)) return;
+              arr.forEach(r => {
+                if (r && (r.document_number || r.description)) {
+                  const key = r.id ? String(r.id) : `${r.transmittal_date}|${r.document_number}|${r.description}|${r.amount}`;
+                  mergedIncoming.set(key, r);
+                }
+              });
+            };
+            addArr(parsed.items);
+            addArr(parsed.local_encoded_records);
+            incoming = Array.from(mergedIncoming.values());
+          }
+
+          if (incoming.length === 0) {
+            if (typeof window.showSystemAlert === 'function') {
+              window.showSystemAlert('Invalid JSON', 'No Document Transmittal records were found in the selected JSON file.', 'warning');
+            } else {
+              alert('No Document Transmittal records found in that JSON file.');
+            }
+            return;
+          }
+
+          // Identify records that are new or updated compared to current registry
+          const existingById = new Map((window.allDocumentTransmittals || []).map(r => [String(r.id), r]));
+          const existingFingerprints = new Set((window.allDocumentTransmittals || []).map(r =>
+            `${r.transmittal_date || ''}|${String(r.document_number || '').trim().toLowerCase()}|${String(r.description || '').trim().toLowerCase()}|${Number(r.amount || 0).toFixed(2)}`
+          ));
+
+          const toMerge = [];
+          incoming.forEach(raw => {
+            const norm = normalizeTransmittalForSupabase(raw);
+            const existing = existingById.get(norm.id);
+            const fp = `${norm.transmittal_date}|${norm.document_number.toLowerCase()}|${norm.description.toLowerCase()}|${Number(norm.amount).toFixed(2)}`;
+            if (!existing && !existingFingerprints.has(fp)) {
+              toMerge.push(norm);
+              existingFingerprints.add(fp);
+            } else if (existing) {
+              const incTime = new Date(norm.updated_at || 0).getTime();
+              const exTime = new Date(existing.updated_at || 0).getTime();
+              const hasNewMeta = (norm.expense_account && !existing.expense_account)
+                || (norm.rfp_status === 'Paid' && existing.rfp_status !== 'Paid')
+                || (norm.paid_transmittal_no && !existing.paid_transmittal_no);
+              if (incTime > exTime || hasNewMeta) {
+                toMerge.push({
+                  ...existing,
+                  ...norm,
+                  expense_account: norm.expense_account || existing.expense_account || '',
+                  rfp_status: norm.rfp_status || existing.rfp_status || 'Processing',
+                  paid_transmittal_no: norm.paid_transmittal_no || existing.paid_transmittal_no || ''
+                });
+              }
+            }
+          });
+
+          if (toMerge.length === 0) {
+            if (typeof window.showSystemAlert === 'function') {
+              window.showSystemAlert('Already Up to Date', `All ${incoming.length.toLocaleString()} record(s) from "${file.name}" are already in your registry.`, 'info');
+            }
+            return;
+          }
+
+          // Merge into local cache & in-memory array
+          let localCache = [];
+          try {
+            localCache = JSON.parse(localStorage.getItem('document_transmittals_cache') || '[]');
+            if (!Array.isArray(localCache)) localCache = [];
+          } catch (_) { localCache = []; }
+
+          const cacheMap = new Map(localCache.map(r => [String(r.id), r]));
+          const memMap = new Map((window.allDocumentTransmittals || []).map(r => [String(r.id), r]));
+          toMerge.forEach(rec => {
+            cacheMap.set(rec.id, rec);
+            memMap.set(rec.id, rec);
+          });
+
+          localStorage.setItem('document_transmittals_cache', JSON.stringify(Array.from(cacheMap.values())));
+          window.allDocumentTransmittals = Array.from(memMap.values()).sort((a, b) => {
+            const dateA = new Date(b.transmittal_date || 0).getTime();
+            const dateB = new Date(a.transmittal_date || 0).getTime();
+            if (dateA !== dateB) return dateA - dateB;
+            return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+          });
+
+          // Push all imported new/updated records to Supabase so every PC gets them
+          const { synced, error: syncErr } = await upsertTransmittalsInBatches(toMerge);
+
+          lastTransmittalsRenderSignature = '';
+          updateTransmittalStats();
+          filterDocumentTransmittals(true);
+
+          if (typeof window.showSystemAlert === 'function') {
+            const cloudMsg = syncErr
+              ? 'Saved locally (Supabase sync notice: check console).'
+              : `Synced ${synced.toLocaleString()} record(s) to Supabase for all PCs.`;
+            window.showSystemAlert(
+              'JSON Import Complete',
+              `Imported ${toMerge.length.toLocaleString()} new/updated transmittal record(s) from "${file.name}". ${cloudMsg}`,
+              'success'
+            );
+          }
+        } catch (err) {
+          console.error('JSON import error:', err);
+          if (typeof window.showSystemAlert === 'function') {
+            window.showSystemAlert('Import Failed', `Could not parse JSON file: ${err.message || err}`, 'error');
+          } else {
+            alert('Failed to import JSON: ' + (err.message || err));
+          }
+        } finally {
+          if (input) input.value = '';
+        }
+      };
 
       window.exportTransmittalsCSV = function () {
         const records = window.allDocumentTransmittals || [];
