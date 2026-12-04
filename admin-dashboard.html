@@ -6888,6 +6888,9 @@
                 <label style="display:flex; flex-direction:column; gap:5px; font-size:0.78rem; font-weight:700;">Odo Finish
                   <input type="number" id="tripTicketOdoFinish" min="0" step="any" style="height:38px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
                 </label>
+                <label style="grid-column: span 3; display:flex; flex-direction:column; gap:5px; font-size:0.78rem; font-weight:700;">Reason
+                  <input type="text" id="tripTicketReason" maxlength="250" placeholder="Enter reason / purpose of trip..." style="height:38px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
+                </label>
               </div>
               <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
                 <button type="button" class="btn-primary" onclick="closeTripTicketForm()" style="padding:8px 14px; background:var(--bg-surface); color:var(--text-main); border:1px solid var(--border);">Cancel</button>
@@ -6900,12 +6903,12 @@
 
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
             <span id="tripTicketResultCount" style="font-size:0.75rem; color:var(--text-muted);">0 trip tickets</span>
-            <input type="text" id="tripTicketSearch" oninput="filterTripTicketRegistry()" placeholder="Search DTT no., vehicle, driver, or destination..."
-              style="width:min(360px,100%); padding:8px 12px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
+            <input type="text" id="tripTicketSearch" oninput="filterTripTicketRegistry()" placeholder="Search DTT no., vehicle, driver, destination, or reason..."
+              style="width:min(380px,100%); padding:8px 12px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
           </div>
 
           <div style="overflow-x:auto;">
-            <table class="dispatch-table" style="min-width:1120px;">
+            <table class="dispatch-table" style="min-width:1280px;">
               <thead>
                 <tr>
                   <th>Trip Date</th>
@@ -6917,11 +6920,12 @@
                   <th>Going to</th>
                   <th>Odo Start</th>
                   <th>Odo Finish</th>
+                  <th style="min-width:180px;">Reason</th>
                   <th style="width:105px; text-align:center;">Action</th>
                 </tr>
               </thead>
               <tbody id="tripTicketTableBody">
-                <tr><td colspan="10" style="text-align:center; padding:24px; color:var(--text-muted);">
+                <tr><td colspan="11" style="text-align:center; padding:24px; color:var(--text-muted);">
                   <i class="fa-solid fa-spinner fa-spin" style="margin-right:8px;"></i> Loading trip tickets...
                 </td></tr>
               </tbody>
@@ -15366,7 +15370,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
                       : {
                           ...it,
                           expense_account: it.expense_account || localRec.expense_account || '',
-                          rfp_status: it.rfp_status || localRec.rfp_status || ''
+                          rfp_status: it.rfp_status || localRec.rfp_status || '',
+                          paid_transmittal_no: it.paid_transmittal_no || localRec.paid_transmittal_no || '',
+                          paid_transmitted_at: it.paid_transmitted_at || localRec.paid_transmitted_at || null
                         };
                     map.set(it.id, merged);
                   } else {
@@ -16513,7 +16519,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               <td style="text-align:center; white-space:nowrap;">
                 <span class="rfp-status-badge ${statusClass}">
                   <i class="fa-solid ${statusIcon}"></i> ${rfpStatus}
-                </span>
+                </span>${r.paid_transmittal_no ? `<div style="font-size:0.68rem; font-family:monospace; font-weight:700; color:#0369a1; margin-top:3px;" title="Transmitted via ${escapeDispatchHtml(r.paid_transmittal_no)}"><i class="fa-solid fa-paper-plane"></i> ${escapeDispatchHtml(r.paid_transmittal_no)}</div>` : ''}
               </td>
               <td style="text-align:center; white-space:nowrap;">
                 <div class="trn-actions-group">
@@ -16618,7 +16624,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
         const csvEscape = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
         let csv = panelKey === 'RFP'
-          ? '\uFEFFDate,Document No.,Type of Document,Payee / Vendor,Project / Dept,Description & Particulars,Expense Account,Amount,RFP Status,Recipient,Sender\n'
+          ? '\uFEFFDate,Document No.,Type of Document,Payee / Vendor,Project / Dept,Description & Particulars,Expense Account,Amount,RFP Status,Paid Transmittal No.,Recipient,Sender\n'
           : '\uFEFFDate,Document No.,Type of Document,Payee / Vendor,Project / Dept,Description & Particulars,Amount,Recipient,Sender,Status\n';
         records.forEach(r => {
           const cols = panelKey === 'RFP'
@@ -16632,6 +16638,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
                 csvEscape(r.expense_account || ''),
                 csvEscape(parseFloat(r.amount) || 0),
                 csvEscape(r.rfp_status || 'Processing'),
+                csvEscape(r.paid_transmittal_no || ''),
                 csvEscape(r.recipient || ''),
                 csvEscape(r.sender || '')
               ]
@@ -16964,22 +16971,80 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       // Uses the official TRANSMITTAL1.xlsx (F-COM-001 | Rev.00 | 02/26/2025) template
       // ========================================================
       window.selectedRfpTransmitIds = new Set();
+      window.paidRfpTransmittals = [];
       let rfpTransmitModeActive = false;
+
+      window.loadPaidRfpTransmittals = async function () {
+        let localBatches = [];
+        try {
+          localBatches = JSON.parse(localStorage.getItem('paid_rfp_transmittals_cache') || '[]');
+          if (!Array.isArray(localBatches)) localBatches = [];
+        } catch (_) {
+          localBatches = [];
+        }
+
+        const batchMap = new Map();
+        localBatches.forEach(b => { if (b && b.id) batchMap.set(b.id, b); });
+        window.paidRfpTransmittals = Array.from(batchMap.values());
+
+        try {
+          if (typeof supabase !== 'undefined' && supabase) {
+            const fetchPromise = supabase
+              .from('paid_rfp_transmittals')
+              .select('*')
+              .order('created_at', { ascending: false });
+            const timeoutPromise = new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 4000));
+            const { data, error } = await Promise.race([fetchPromise, timeoutPromise]).catch(() => ({ data: null, error: 'timed_out' }));
+            if (!error && Array.isArray(data)) {
+              data.forEach(b => { if (b && b.id) batchMap.set(b.id, b); });
+              window.paidRfpTransmittals = Array.from(batchMap.values()).sort((a, b) =>
+                new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+              );
+            }
+          }
+        } catch (err) {
+          console.warn('Paid RFP transmittals Supabase load notice:', err);
+        }
+      };
 
       function getNextRfpTransmittalNo() {
         const year = new Date().getFullYear();
-        let seq = 1;
+        let maxSeq = 0;
         try {
           const saved = parseInt(localStorage.getItem('rfp_transmittal_fcom001_seq') || '0', 10);
-          if (!isNaN(saved) && saved >= 0) seq = saved + 1;
+          if (!isNaN(saved) && saved > maxSeq) maxSeq = saved;
         } catch (_) {}
-        return `TRN-RFP-${year}-${String(seq).padStart(4, '0')}`;
+
+        const re = new RegExp(`TRN-RFP-${year}-(\\d+)`, 'i');
+        (window.paidRfpTransmittals || []).forEach(b => {
+          const m = String(b?.transmittal_no || '').match(re);
+          if (m && m[1]) {
+            const num = parseInt(m[1], 10);
+            if (!isNaN(num) && num > maxSeq) maxSeq = num;
+          }
+        });
+
+        (window.allDocumentTransmittals || []).forEach(r => {
+          const m = String(r?.paid_transmittal_no || '').match(re);
+          if (m && m[1]) {
+            const num = parseInt(m[1], 10);
+            if (!isNaN(num) && num > maxSeq) maxSeq = num;
+          }
+        });
+
+        return `TRN-RFP-${year}-${String(maxSeq + 1).padStart(4, '0')}`;
       }
 
-      function incrementRfpTransmittalSeq() {
+      function incrementRfpTransmittalSeq(usedTrnNo) {
         try {
+          let next = 1;
           const saved = parseInt(localStorage.getItem('rfp_transmittal_fcom001_seq') || '0', 10);
-          const next = (!isNaN(saved) && saved >= 0) ? saved + 1 : 1;
+          if (!isNaN(saved) && saved >= 0) next = saved + 1;
+          const m = String(usedTrnNo || '').match(/TRN-RFP-\d{4}-(\d+)/i);
+          if (m && m[1]) {
+            const parsed = parseInt(m[1], 10);
+            if (!isNaN(parsed) && parsed >= next) next = parsed;
+          }
           localStorage.setItem('rfp_transmittal_fcom001_seq', String(next));
         } catch (_) {}
       }
@@ -17691,8 +17756,113 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 </html>`);
         printWin.document.close();
 
-        incrementRfpTransmittalSeq();
+        // Persist collated Paid RFP Transmittal batch to localStorage & Supabase
+        const nowIso = new Date().toISOString();
+        const transmittedForArr = [];
+        if (chkReview) transmittedForArr.push('Review and Approval');
+        if (chkInfo) transmittedForArr.push('Information');
+        if (chkRecord) transmittedForArr.push('Record');
+
+        const selectedIds = selected.map(r => String(r.id));
+        const batchRecord = {
+          id: `paid_trn_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+          transmittal_no: trnNo,
+          transmittal_date: trnDateRaw,
+          attention,
+          company_project: companyProject,
+          address,
+          transmitted_for: transmittedForArr,
+          notes,
+          transmitted_by_name: transByName,
+          transmitted_by_position: transByPos,
+          transmitted_by_dept: transByDept,
+          approved_by_name: appByName,
+          approved_by_position: appByPos,
+          approved_by_dept: appByDept,
+          rfp_ids: selectedIds,
+          items: collatedItems,
+          item_count: collatedItems.length,
+          total_amount: totalVal,
+          created_by: sessionStorage.getItem('userFullName') || 'System Admin',
+          created_at: nowIso,
+          updated_at: nowIso
+        };
+
+        // 1. Update in-memory & localStorage batch history
+        window.paidRfpTransmittals = [batchRecord, ...(window.paidRfpTransmittals || [])];
+        try {
+          const cachedBatches = JSON.parse(localStorage.getItem('paid_rfp_transmittals_cache') || '[]');
+          const nextBatches = Array.isArray(cachedBatches) ? [batchRecord, ...cachedBatches] : [batchRecord];
+          localStorage.setItem('paid_rfp_transmittals_cache', JSON.stringify(nextBatches));
+        } catch (err) {
+          console.warn('Paid RFP batch local cache notice:', err);
+        }
+
+        // 2. Tag each included RFP in memory & localStorage cache with paid_transmittal_no
+        const selectedIdSet = new Set(selectedIds);
+        if (Array.isArray(window.allDocumentTransmittals)) {
+          window.allDocumentTransmittals = window.allDocumentTransmittals.map(r => {
+            if (!selectedIdSet.has(String(r.id))) return r;
+            return {
+              ...r,
+              paid_transmittal_no: trnNo,
+              paid_transmitted_at: nowIso,
+              updated_at: nowIso
+            };
+          });
+        }
+        try {
+          let localCache = JSON.parse(localStorage.getItem('document_transmittals_cache') || '[]');
+          if (!Array.isArray(localCache)) localCache = [];
+          const cacheIdxById = new Map(localCache.map((r, i) => [String(r.id), i]));
+          (window.allDocumentTransmittals || []).forEach(r => {
+            if (!selectedIdSet.has(String(r.id))) return;
+            if (cacheIdxById.has(String(r.id))) {
+              localCache[cacheIdxById.get(String(r.id))] = r;
+            } else {
+              localCache.unshift(r);
+            }
+          });
+          localStorage.setItem('document_transmittals_cache', JSON.stringify(localCache));
+        } catch (err) {
+          console.warn('RFP transmittal tag cache notice:', err);
+        }
+
+        // 3. Save batch record & update included RFPs in Supabase (non-blocking)
+        try {
+          if (typeof supabase !== 'undefined' && supabase) {
+            supabase.from('paid_rfp_transmittals').insert([batchRecord]).then(({ error }) => {
+              if (error) console.warn('Supabase paid_rfp_transmittals insert notice (run supabase_rfp_transmittals.sql):', error.message || error);
+            });
+            supabase.from('document_transmittals')
+              .update({
+                paid_transmittal_no: trnNo,
+                paid_transmitted_at: nowIso,
+                updated_at: nowIso
+              })
+              .in('id', selectedIds)
+              .then(({ error }) => {
+                if (error) console.warn('Supabase document_transmittals paid_transmittal_no update notice:', error.message || error);
+              });
+          }
+        } catch (err) {
+          console.warn('Supabase paid RFP transmittal sync notice:', err);
+        }
+
+        incrementRfpTransmittalSeq(trnNo);
+        window.selectedRfpTransmitIds.clear();
+        rfpTransmitModeActive = false;
         window.closeRfpTransmittalPrintModal();
+        if (typeof window.refreshAllTransmittalDocPanels === 'function') {
+          window.refreshAllTransmittalDocPanels();
+        }
+        if (typeof showSystemAlert === 'function') {
+          showSystemAlert(
+            'Paid RFP Transmittal Saved',
+            `Transmittal ${trnNo} (${collatedItems.length} RFP(s) • ${formatPHP(totalVal)}) has been recorded and sent to print.`,
+            'success'
+          );
+        }
       };
 
       // Light-dismiss pointer fallback for browsers without native dialog closedby="any"
@@ -20437,6 +20607,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         document.getElementById('editTripTicketGoingTo').value = record.going_to || '';
         document.getElementById('editTripTicketOdoStart').value = record.odo_start ?? '';
         document.getElementById('editTripTicketOdoFinish').value = record.odo_finish ?? '';
+        const editReasonEl = document.getElementById('editTripTicketReason');
+        if (editReasonEl) editReasonEl.value = record.reason || '';
         openDispatchModal('tripTicketEditModal');
         document.getElementById('editTripTicketDate').focus();
       };
@@ -20464,12 +20636,24 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         }
 
         if (requestId !== tripTicketLoadRequest) return;
+        let localCachedTickets = [];
+        try {
+          localCachedTickets = JSON.parse(localStorage.getItem('rii_driver_trip_tickets') || '[]');
+          if (!Array.isArray(localCachedTickets)) localCachedTickets = [];
+        } catch (_) {
+          localCachedTickets = [];
+        }
+
         if (records.length === 0) {
-          try {
-            records = JSON.parse(localStorage.getItem('rii_driver_trip_tickets') || '[]');
-          } catch (_) {
-            records = [];
-          }
+          records = localCachedTickets;
+        } else if (localCachedTickets.length > 0) {
+          const localReasonMap = new Map(localCachedTickets.map(r => [String(r.id), r.reason || '']));
+          records = records.map(r => ({
+            ...r,
+            reason: (r.reason !== undefined && r.reason !== null && String(r.reason).trim() !== '')
+              ? r.reason
+              : (localReasonMap.get(String(r.id)) || '')
+          }));
         }
 
         tripTicketRegistry = records
@@ -20513,7 +20697,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             record.driver_name,
             record.leaving_from,
             record.trip_time,
-            record.going_to
+            record.going_to,
+            record.reason
           ].join(' ').toLowerCase().includes(query);
         });
 
@@ -20524,7 +20709,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         if (filtered.length === 0) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="10" style="text-align:center; padding:30px 20px; color:var(--text-muted);">
+              <td colspan="11" style="text-align:center; padding:30px 20px; color:var(--text-muted);">
                 <i class="fa-solid fa-file-circle-xmark" style="font-size:1.8rem; display:block; margin-bottom:8px; color:#cbd5e1;"></i>
                 No trip tickets found.
               </td>
@@ -20547,6 +20732,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               <td>${escapeVehHtml(record.going_to || '-')}</td>
               <td style="font-family:monospace; text-align:right;">${record.odo_start !== null && record.odo_start !== undefined && record.odo_start !== '' ? escapeVehHtml(Number(record.odo_start).toLocaleString()) : '-'}</td>
               <td style="font-family:monospace; text-align:right;">${record.odo_finish !== null && record.odo_finish !== undefined && record.odo_finish !== '' ? escapeVehHtml(Number(record.odo_finish).toLocaleString()) : '-'}</td>
+              <td style="font-size:0.82rem; max-width:240px; line-height:1.35;">${escapeVehHtml(record.reason || '-')}</td>
               <td style="text-align:center;">
                 <div style="display:inline-flex; gap:5px;">
                   <button type="button" class="btn-primary" onclick="editTripTicketById('${escapeVehHtml(record.id)}')"
@@ -20587,7 +20773,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           trip_time: document.getElementById('tripTicketTime').value || null,
           going_to: document.getElementById('tripTicketGoingTo').value.trim(),
           odo_start: odoStart === '' ? null : Number(odoStart),
-          odo_finish: odoFinish === '' ? null : Number(odoFinish)
+          odo_finish: odoFinish === '' ? null : Number(odoFinish),
+          reason: (document.getElementById('tripTicketReason')?.value || '').trim()
         };
 
         if (record.odo_start !== null && record.odo_finish !== null && record.odo_finish < record.odo_start) {
@@ -20600,7 +20787,13 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             const { error } = await supabase
               .from('driver_trip_tickets')
               .upsert([record], { onConflict: 'id' });
-            if (error) throw error;
+            if (error) {
+              const { reason: _unusedReason, ...coreRecord } = record;
+              const { error: fallbackErr } = await supabase
+                .from('driver_trip_tickets')
+                .upsert([coreRecord], { onConflict: 'id' });
+              if (fallbackErr) throw fallbackErr;
+            }
           } catch (e) {
             console.warn('Trip ticket Supabase save fallback to local storage:', e);
           }
@@ -20637,7 +20830,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           trip_time: document.getElementById('editTripTicketTime').value || null,
           going_to: document.getElementById('editTripTicketGoingTo').value.trim(),
           odo_start: odoStart === '' ? null : Number(odoStart),
-          odo_finish: odoFinish === '' ? null : Number(odoFinish)
+          odo_finish: odoFinish === '' ? null : Number(odoFinish),
+          reason: (document.getElementById('editTripTicketReason')?.value || '').trim()
         };
 
         if (record.odo_start !== null && record.odo_finish !== null && record.odo_finish < record.odo_start) {
@@ -20650,7 +20844,13 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             const { error } = await supabase
               .from('driver_trip_tickets')
               .upsert([record], { onConflict: 'id' });
-            if (error) throw error;
+            if (error) {
+              const { reason: _unusedReason, ...coreRecord } = record;
+              const { error: fallbackErr } = await supabase
+                .from('driver_trip_tickets')
+                .upsert([coreRecord], { onConflict: 'id' });
+              if (fallbackErr) throw fallbackErr;
+            }
           } catch (e) {
             console.warn('Trip ticket Supabase update fallback to local storage:', e);
           }
@@ -21557,7 +21757,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             loadBuildingMaintenanceModule(),
             loadCompanyVehicles(),
             loadBudgetMonitoringBoard(),
-            loadDocumentTransmittals()
+            loadDocumentTransmittals(),
+            loadPaidRfpTransmittals()
           ]);
         } finally {
           dashboardRefreshInProgress = false;
@@ -21592,6 +21793,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           'admin_budget_items',
           'admin_budget_expenses',
           'document_transmittals',
+          'paid_rfp_transmittals',
           'profiles'
         ];
 
@@ -21631,6 +21833,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         loadBudgetMonitoringBoard();
         loadBuildingMaintenanceModule();
         loadDocumentTransmittals();
+        loadPaidRfpTransmittals();
         window.loadFleetMonthlyKpi();
         window.loadFleetBreakdownReports();
         refreshDashboardData();
@@ -21987,6 +22190,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             </label>
             <label style="display:flex; flex-direction:column; gap:5px; font-size:0.82rem; font-weight:600;">Odo Finish
               <input type="number" id="editTripTicketOdoFinish" min="0" step="any" style="height:38px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
+            </label>
+            <label style="grid-column: 1 / -1; display:flex; flex-direction:column; gap:5px; font-size:0.82rem; font-weight:600;">Reason
+              <input type="text" id="editTripTicketReason" maxlength="250" placeholder="Enter reason / purpose of trip..." style="height:38px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
             </label>
           </div>
         </div>
