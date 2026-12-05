@@ -21338,20 +21338,44 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       }
 
       async function upsertTripTicketsInBatches(rows) {
-        if (!supabase || !Array.isArray(rows) || rows.length === 0) return { synced: 0, error: null };
+        if (!supabase || !Array.isArray(rows) || rows.length === 0) return { synced: 0, skipped: 0, error: null };
         let synced = 0;
+        let skipped = 0;
         const batchSize = 100;
+
+        const tryUpsert = async (arr) => {
+          let { error } = await supabase.from('driver_trip_tickets').upsert(arr, { onConflict: 'id' });
+          if (error && String(error.message || '').toLowerCase().includes('reason')) {
+            const coreArr = arr.map(({ reason, ...core }) => core);
+            const fallbackRes = await supabase.from('driver_trip_tickets').upsert(coreArr, { onConflict: 'id' });
+            error = fallbackRes.error;
+          }
+          return error;
+        };
+
         for (let i = 0; i < rows.length; i += batchSize) {
           const chunk = rows.slice(i, i + batchSize).map(normalizeTripTicketForSupabase);
-          let { error } = await supabase.from('driver_trip_tickets').upsert(chunk, { onConflict: 'id' });
-          if (error) {
-            const coreChunk = chunk.map(({ reason, ...core }) => core);
-            const fallbackRes = await supabase.from('driver_trip_tickets').upsert(coreChunk, { onConflict: 'id' });
-            if (fallbackRes.error) return { synced, error: fallbackRes.error };
+          const chunkErr = await tryUpsert(chunk);
+          if (!chunkErr) {
+            synced += chunk.length;
+            continue;
           }
-          synced += chunk.length;
+          // If a check constraint (e.g. driver_trip_tickets_odometer_range) fails on 1 anomalous historical row,
+          // retry row-by-row so all valid trip tickets still sync cleanly.
+          if (String(chunkErr.message || '').includes('constraint') || String(chunkErr.code || '') === '23514') {
+            for (const row of chunk) {
+              const rowErr = await tryUpsert([row]);
+              if (!rowErr) synced++;
+              else {
+                skipped++;
+                console.warn('Skipped trip ticket violating remote constraint:', row.dtt_no, row.odo_start, row.odo_finish, rowErr.message);
+              }
+            }
+          } else {
+            return { synced, skipped, error: chunkErr };
+          }
         }
-        return { synced, error: null };
+        return { synced, skipped, error: null };
       }
 
       window.syncLocalTripTicketsToSupabase = async function (showAlert = true) {
@@ -21376,7 +21400,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           return;
         }
 
-        const { synced, error } = await upsertTripTicketsInBatches(source);
+        const { synced, skipped, error } = await upsertTripTicketsInBatches(source);
         if (error) {
           console.error('Trip ticket Supabase sync failed:', error);
           if (showAlert && typeof window.showSystemAlert === 'function') {
@@ -21387,7 +21411,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
         await window.loadTripTicketRegistry();
         if (showAlert && typeof window.showSystemAlert === 'function') {
-          window.showSystemAlert('Synced to Supabase', `Successfully synced ${synced.toLocaleString()} trip ticket record(s) to Supabase for all PCs.`, 'success');
+          window.showSystemAlert('Synced to Supabase', `Successfully synced ${synced.toLocaleString()} trip ticket record(s) to Supabase${skipped > 0 ? ` (${skipped} historical row(s) skipped due to Odo Finish < Odo Start constraint)` : ' for all PCs'}.`, 'success');
         }
       };
 
