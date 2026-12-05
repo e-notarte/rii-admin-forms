@@ -21643,14 +21643,29 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           const remoteById = new Map(records.map(r => [String(r.id), r]));
           const localReasonMap = new Map(localCachedTickets.map(r => [String(r.id), r.reason || '']));
 
-          // Auto-backfill any locally encoded tickets on this PC that never reached Supabase
+          // Auto-backfill any locally encoded tickets OR local-only Reason values that never reached Supabase
           const unsyncedLocal = localCachedTickets.filter(r =>
             r && r.id && !deletedSet.has(String(r.id)) && !remoteById.has(String(r.id))
           );
-          if (unsyncedLocal.length > 0) {
-            upsertTripTicketsInBatches(unsyncedLocal).then(({ synced, error }) => {
-              if (!error && synced > 0) console.log(`Backfilled ${synced} local trip ticket(s) to Supabase.`);
+          const localMissingReasons = localCachedTickets.filter(r => {
+            if (!r || !r.id || deletedSet.has(String(r.id))) return false;
+            const localReason = String(r.reason || '').trim();
+            if (!localReason) return false;
+            const remote = remoteById.get(String(r.id));
+            return remote && String(remote.reason || '').trim() === '';
+          }).map(r => ({
+            ...remoteById.get(String(r.id)),
+            reason: String(r.reason).trim(),
+            updated_at: new Date().toISOString()
+          }));
+
+          const toBackfill = [...unsyncedLocal, ...localMissingReasons];
+          if (toBackfill.length > 0) {
+            upsertTripTicketsInBatches(toBackfill).then(({ synced, error }) => {
+              if (!error && synced > 0) console.log(`Backfilled ${synced} local trip ticket / reason record(s) to Supabase.`);
             });
+          }
+          if (unsyncedLocal.length > 0) {
             records = [...unsyncedLocal, ...records];
           }
 
