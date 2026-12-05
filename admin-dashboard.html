@@ -6138,7 +6138,7 @@
                 <input type="month" id="kpiMonthPicker" onchange="renderDriverKpiBoard()"
                   style="padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit;">
               </label>
-              <button type="button" class="btn-primary" onclick="renderDriverKpiBoard()"
+              <button type="button" class="btn-primary" onclick="refreshDriverKpiBoard()"
                 style="padding: 6px 14px; font-size: 0.82rem;">
                 <i class="fa-solid fa-arrows-rotate"></i> Compute KRA
               </button>
@@ -6164,10 +6164,16 @@
                   letter. Reviewed monthly by Dispatcher/Admin.
                 </p>
               </div>
-              <button type="button" class="btn-primary" onclick="openLtoRecordModal()"
-                style="font-size: 0.8rem; padding: 6px 12px;">
-                <i class="fa-solid fa-pen-to-square"></i> Log / Verify LTO Status
-              </button>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-secondary" id="btnSyncLtoCloud" onclick="syncDriverLtoViolationsManual()"
+                  style="font-size: 0.8rem; padding: 6px 12px; background: #6366f1; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">
+                  <i class="fa-solid fa-cloud-arrow-up"></i> Sync to Cloud
+                </button>
+                <button type="button" class="btn-primary" onclick="openLtoRecordModal()"
+                  style="font-size: 0.8rem; padding: 6px 12px;">
+                  <i class="fa-solid fa-pen-to-square"></i> Log / Verify LTO Status
+                </button>
+              </div>
             </div>
             <div id="ltoVerificationSummary" style="font-size: 0.85rem; color: #334155;">
               <!-- Current LTO status summary -->
@@ -8624,16 +8630,19 @@
       if (viewId === 'view-vehicle' && typeof loadVehicleDispatchBoard === 'function') {
         loadVehicleDispatchBoard();
       } else if (viewId === 'view-driver-kra') {
+        const monthPicker = document.getElementById('kpiMonthPicker');
+        if (monthPicker && !monthPicker.value && typeof kpiEvaluationMonth !== 'undefined') {
+          monthPicker.value = kpiEvaluationMonth;
+        }
         if (typeof loadVehicleDispatchBoard === 'function' && (!vehicleRequests || vehicleRequests.length === 0)) {
           loadVehicleDispatchBoard().then(() => {
             if (typeof renderDriverKpiBoard === 'function') renderDriverKpiBoard();
           });
-        } else if (typeof renderDriverKpiBoard === 'function') {
-          const monthPicker = document.getElementById('kpiMonthPicker');
-          if (monthPicker && !monthPicker.value && typeof kpiEvaluationMonth !== 'undefined') {
-            monthPicker.value = kpiEvaluationMonth;
+        } else {
+          if (typeof renderDriverKpiBoard === 'function') renderDriverKpiBoard();
+          if (typeof window.syncDriverLtoViolationsFromSupabase === 'function') {
+            window.syncDriverLtoViolationsFromSupabase({ pushLocal: true, silent: true });
           }
-          renderDriverKpiBoard();
         }
       } else if ((viewId === 'view-calendar' || viewId === 'view-facility-form') && typeof loadFacilityRequests === 'function') {
         loadFacilityRequests();
@@ -9632,21 +9641,15 @@
       if (dateInput && !dateInput.value) dateInput.value = today;
       renderVehicleSchedule(dateInput?.value || today);
 
-      // Sync Supabase KRA/KPI tables (LTO, Post-Trip Audits, Passenger Feedback)
+      // Sync Supabase KRA/KPI tables (LTO Traffic Violations, Post-Trip Audits, Passenger Feedback)
       try {
-        const [ltoRes, kpiRes, fbRes] = await Promise.all([
-          supabase.from('driver_monthly_lto').select('*'),
+        const [, kpiRes, fbRes] = await Promise.all([
+          typeof window.syncDriverLtoViolationsFromSupabase === 'function'
+            ? window.syncDriverLtoViolationsFromSupabase({ pushLocal: true, silent: true })
+            : Promise.resolve(),
           supabase.from('driver_trip_kpi').select('*'),
           supabase.from('driver_feedback').select('*')
         ]);
-
-        if (ltoRes && ltoRes.data) {
-          const ltoData = getLocalKpiData(KPI_STORAGE_KEY_LTO);
-          ltoRes.data.forEach(item => {
-            ltoData[`${item.driver_code}_${item.month_year}`] = item;
-          });
-          setLocalKpiData(KPI_STORAGE_KEY_LTO, ltoData);
-        }
 
         if (kpiRes && kpiRes.data) {
           const kpiData = getLocalKpiData(KPI_STORAGE_KEY_TRIPS);
@@ -9662,6 +9665,10 @@
             fbData[item.trip_id] = item;
           });
           setLocalKpiData(KPI_STORAGE_KEY_FEEDBACK, fbData);
+        }
+
+        if (document.getElementById('view-driver-kra')?.classList.contains('active') && typeof renderDriverKpiBoard === 'function') {
+          renderDriverKpiBoard();
         }
       } catch (syncErr) {
         console.warn('Driver KPI tables background sync note', syncErr);
@@ -12194,7 +12201,10 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         if (selectedKpiDriverCode === 'all') {
           let rows = dispatchDrivers.map(d => {
             const rec = ltoData[`${d.id}_${monthYear}`] || { violations_count: 0, reference_no: 'None reported', notes: 'No violations on record' };
-            return `<strong>${d.name}:</strong> ${rec.violations_count} violation(s) (${rec.reference_no})`;
+            const countNum = Number(rec.violations_count || 0);
+            const countStyle = countNum > 0 ? 'color:#b91c1c; font-weight:700;' : 'color:#15803d; font-weight:600;';
+            const refText = escapeDispatchHtml(rec.reference_no || 'None reported');
+            return `<strong>${escapeDispatchHtml(d.name)}:</strong> <span style="${countStyle}">${countNum} violation(s)</span> (${refText})`;
           }).join(' &nbsp;|&nbsp; ');
           ltoSummaryEl.innerHTML = `<div style="background:#f8fafc; padding:10px 14px; border-radius:6px; border:1px solid var(--border);">${rows}</div>`;
         } else {
@@ -12313,7 +12323,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
       // Attempt save to Supabase
       try {
-        await supabase.from('driver_trip_kpi').upsert([{
+        const { error } = await supabase.from('driver_trip_kpi').upsert([{
           trip_id: tripId,
           driver_code,
           incident_free: incFree,
@@ -12321,12 +12331,220 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           checklist_completed: chkDone,
           docs_submitted_ontime: docOnTime
         }], { onConflict: 'trip_id' });
+        if (error) {
+          console.warn('Trip KRA Supabase sync warning:', error);
+        }
       } catch (e) {
         console.warn('Saved trip KRA to local cache', e);
       }
 
       renderDriverKpiBoard();
       alert('Trip KRA performance verified and saved! Driver KPI re-computed.');
+    };
+
+    // =========================================================================
+    // KRA 1: MONTHLY TRAFFIC VIOLATIONS (LTO) - MULTI-PC / MULTI-ACCOUNT SYNC
+    // =========================================================================
+    let ltoCloudSyncInProgress = false;
+
+    function buildLtoUpsertPayload(rec, includeExtended = true) {
+      const driverObj = dispatchDrivers.find(d => d.id === rec.driver_code);
+      const nowIso = new Date().toISOString();
+      const base = {
+        driver_code: String(rec.driver_code || 'd1').trim(),
+        month_year: String(rec.month_year || kpiEvaluationMonth).trim(),
+        violations_count: Math.max(0, parseInt(rec.violations_count ?? 0, 10) || 0),
+        reference_no: String(rec.reference_no || '').trim(),
+        notes: String(rec.notes || '').trim(),
+        verified_at: rec.verified_at || nowIso
+      };
+      if (!includeExtended) return base;
+      return {
+        ...base,
+        driver_name: String(rec.driver_name || driverObj?.name || base.driver_code).trim(),
+        verified_by_name: String(rec.verified_by_name || sessionStorage.getItem('userFullName') || 'Admin').trim(),
+        updated_at: rec.updated_at || rec.verified_at || nowIso
+      };
+    }
+
+    async function upsertLtoRecordsToSupabase(records) {
+      if (!Array.isArray(records) || records.length === 0) return { data: [], error: null };
+      const fullPayloads = records.map(r => buildLtoUpsertPayload(r, true));
+      let res = await supabase
+        .from('driver_monthly_lto')
+        .upsert(fullPayloads, { onConflict: 'driver_code,month_year' })
+        .select('*');
+
+      // Graceful fallback if optional columns (driver_name / verified_by_name / updated_at) aren't created yet
+      if (res.error && /column|schema cache/i.test(String(res.error.message || ''))) {
+        const basePayloads = records.map(r => buildLtoUpsertPayload(r, false));
+        res = await supabase
+          .from('driver_monthly_lto')
+          .upsert(basePayloads, { onConflict: 'driver_code,month_year' })
+          .select('*');
+      }
+      return res;
+    }
+
+    async function fetchAllLtoRecordsFromSupabase() {
+      const allRows = [];
+      const pageSize = 1000;
+      let from = 0;
+      while (true) {
+        const { data, error } = await supabase
+          .from('driver_monthly_lto')
+          .select('*')
+          .order('month_year', { ascending: false })
+          .range(from, from + pageSize - 1);
+        if (error) return { data: null, error };
+        if (!Array.isArray(data) || data.length === 0) break;
+        allRows.push(...data);
+        if (data.length < pageSize) break;
+        from += pageSize;
+      }
+      return { data: allRows, error: null };
+    }
+
+    function getLtoRecordTimestamp(rec) {
+      if (!rec) return 0;
+      const t = Date.parse(rec.updated_at || rec.verified_at || '');
+      return Number.isFinite(t) ? t : 0;
+    }
+
+    window.syncDriverLtoViolationsFromSupabase = async function (options = {}) {
+      const { pushLocal = true, silent = true } = options || {};
+      if (ltoCloudSyncInProgress) return { skipped: true };
+      ltoCloudSyncInProgress = true;
+
+      try {
+        const { data: remoteRows, error: fetchError } = await fetchAllLtoRecordsFromSupabase();
+        if (fetchError) {
+          console.warn('Traffic Violations Supabase fetch warning:', fetchError);
+          if (!silent) {
+            showSystemAlert(
+              'Traffic Violations Sync Failed',
+              `Could not sync Traffic Violations with Supabase: ${fetchError.message || 'Unknown error'}. Please run supabase_driver_traffic_violations.sql in your Supabase Database SQL Editor.`,
+              'error'
+            );
+          }
+          return { error: fetchError };
+        }
+
+        const localMap = getLocalKpiData(KPI_STORAGE_KEY_LTO);
+        const remoteMap = {};
+        (remoteRows || []).forEach(item => {
+          if (!item || !item.driver_code || !item.month_year) return;
+          remoteMap[`${item.driver_code}_${item.month_year}`] = item;
+        });
+
+        const merged = { ...remoteMap };
+        const toPush = [];
+
+        Object.entries(localMap).forEach(([key, localRec]) => {
+          if (!localRec || !localRec.driver_code || !localRec.month_year) return;
+          const remoteRec = remoteMap[key];
+          if (!remoteRec) {
+            merged[key] = localRec;
+            if (pushLocal) toPush.push(localRec);
+          } else {
+            const localTs = getLtoRecordTimestamp(localRec);
+            const remoteTs = getLtoRecordTimestamp(remoteRec);
+            if (localTs > remoteTs + 1000) {
+              merged[key] = localRec;
+              if (pushLocal) toPush.push(localRec);
+            } else {
+              merged[key] = remoteRec;
+            }
+          }
+        });
+
+        let pushedCount = 0;
+        let pushError = null;
+        if (pushLocal && toPush.length > 0) {
+          const pushRes = await upsertLtoRecordsToSupabase(toPush);
+          if (pushRes.error) {
+            pushError = pushRes.error;
+            console.warn('Traffic Violations backfill upsert warning:', pushRes.error);
+          } else {
+            pushedCount = toPush.length;
+            (pushRes.data || []).forEach(saved => {
+              if (saved && saved.driver_code && saved.month_year) {
+                merged[`${saved.driver_code}_${saved.month_year}`] = saved;
+              }
+            });
+          }
+        }
+
+        setLocalKpiData(KPI_STORAGE_KEY_LTO, merged);
+
+        if (typeof renderDriverKpiBoard === 'function') {
+          renderDriverKpiBoard();
+        }
+
+        if (!silent) {
+          if (pushError) {
+            showSystemAlert(
+              'Partial Sync Warning',
+              `Pulled ${(remoteRows || []).length} record(s) from Supabase, but failed to upload ${toPush.length} local record(s): ${pushError.message || 'Unknown error'}.`,
+              'warning'
+            );
+          } else {
+            const totalCount = Object.keys(merged).length;
+            showSystemAlert(
+              'Traffic Violations Synced',
+              `Synced ${totalCount} traffic violation record(s) with Supabase${pushedCount > 0 ? ` (uploaded ${pushedCount} local update(s))` : ''}. All accounts and PCs now share the latest KRA 1 data.`,
+              'success'
+            );
+          }
+        }
+
+        return { total: Object.keys(merged).length, pushed: pushedCount, error: pushError };
+      } catch (err) {
+        console.warn('Traffic Violations sync exception:', err);
+        if (!silent) {
+          showSystemAlert('Sync Error', `Could not sync Traffic Violations: ${err.message || err}`, 'error');
+        }
+        return { error: err };
+      } finally {
+        ltoCloudSyncInProgress = false;
+      }
+    };
+
+    window.syncDriverLtoViolationsManual = async function () {
+      const btn = document.getElementById('btnSyncLtoCloud');
+      const originalHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Syncing...';
+      }
+      try {
+        await window.syncDriverLtoViolationsFromSupabase({ pushLocal: true, silent: false });
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = originalHtml;
+        }
+      }
+    };
+
+    window.refreshDriverKpiBoard = async function () {
+      await window.syncDriverLtoViolationsFromSupabase({ pushLocal: true, silent: true });
+      renderDriverKpiBoard();
+    };
+
+    window.populateLtoModalFields = function () {
+      const driverCode = document.getElementById('modalLtoDriver')?.value || 'd1';
+      const monthYear = document.getElementById('modalLtoMonth')?.value || kpiEvaluationMonth;
+      const countEl = document.getElementById('modalLtoCount');
+      const refEl = document.getElementById('modalLtoRef');
+      const notesEl = document.getElementById('modalLtoNotes');
+
+      const ltoData = getLocalKpiData(KPI_STORAGE_KEY_LTO);
+      const rec = ltoData[`${driverCode}_${monthYear}`] || {};
+
+      if (countEl) countEl.value = rec.violations_count ?? 0;
+      if (refEl) refEl.value = rec.reference_no || '';
+      if (notesEl) notesEl.value = rec.notes || '';
     };
 
     // Monthly LTO Traffic Violations Logger (KRA 1)
@@ -12337,51 +12555,70 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
       const driverSel = document.getElementById('modalLtoDriver');
       const monthEl = document.getElementById('modalLtoMonth');
-      const countEl = document.getElementById('modalLtoCount');
-      const refEl = document.getElementById('modalLtoRef');
-      const notesEl = document.getElementById('modalLtoNotes');
 
       if (driverSel) driverSel.value = driverCode;
       if (monthEl) monthEl.value = monthYear;
 
-      const ltoData = getLocalKpiData(KPI_STORAGE_KEY_LTO);
-      const rec = ltoData[`${driverCode}_${monthYear}`] || {};
-
-      if (countEl) countEl.value = rec.violations_count || 0;
-      if (refEl) refEl.value = rec.reference_no || '';
-      if (notesEl) notesEl.value = rec.notes || '';
-
+      window.populateLtoModalFields();
       openDispatchModal('ltoRecordModal');
     };
 
     window.saveLtoRecord = async function () {
       const driver_code = document.getElementById('modalLtoDriver')?.value || 'd1';
       const month_year = document.getElementById('modalLtoMonth')?.value || kpiEvaluationMonth;
-      const violations_count = parseInt(document.getElementById('modalLtoCount')?.value || '0', 10);
+      const violations_count = Math.max(0, parseInt(document.getElementById('modalLtoCount')?.value || '0', 10) || 0);
       const reference_no = (document.getElementById('modalLtoRef')?.value || '').trim();
       const notes = (document.getElementById('modalLtoNotes')?.value || '').trim();
+      const nowIso = new Date().toISOString();
+      const driverName = dispatchDrivers.find(d => d.id === driver_code)?.name || driver_code;
+      const verifierName = sessionStorage.getItem('userFullName') || 'Admin';
 
       const ltoData = getLocalKpiData(KPI_STORAGE_KEY_LTO);
       const record = {
         driver_code,
+        driver_name: driverName,
         month_year,
         violations_count,
         reference_no,
         notes,
-        verified_at: new Date().toISOString()
+        verified_by_name: verifierName,
+        verified_at: nowIso,
+        updated_at: nowIso
       };
       ltoData[`${driver_code}_${month_year}`] = record;
       setLocalKpiData(KPI_STORAGE_KEY_LTO, ltoData);
 
+      let syncError = null;
       try {
-        await supabase.from('driver_monthly_lto').upsert([record], { onConflict: 'driver_code,month_year' });
+        const res = await upsertLtoRecordsToSupabase([record]);
+        if (res.error) {
+          syncError = res.error;
+          console.error('Supabase driver_monthly_lto upsert error:', res.error);
+        } else if (Array.isArray(res.data) && res.data[0]) {
+          ltoData[`${driver_code}_${month_year}`] = res.data[0];
+          setLocalKpiData(KPI_STORAGE_KEY_LTO, ltoData);
+        }
       } catch (e) {
-        console.warn('Saved LTO record to local cache', e);
+        syncError = e;
+        console.error('Supabase driver_monthly_lto upsert exception:', e);
       }
 
       closeDispatchModal('ltoRecordModal');
       renderDriverKpiBoard();
-      alert('Monthly LTO verification saved! KRA 1 computed.');
+
+      if (syncError) {
+        showSystemAlert(
+          'Saved Locally — Cloud Sync Failed',
+          `Saved for ${driverName} (${month_year}) on this PC only. Supabase error: ${syncError.message || syncError}. Run supabase_driver_traffic_violations.sql in your Supabase Database SQL Editor, then click "Sync to Cloud".`,
+          'warning'
+        );
+      } else {
+        showSystemAlert(
+          'Traffic Violation Synced to Cloud',
+          `Saved ${violations_count} traffic violation(s) for ${driverName} (${month_year}) to Supabase. All accounts and PCs are now updated!`,
+          'success'
+        );
+      }
     };
 
     // View Passenger Trip Feedback (KRA 3)
@@ -20728,7 +20965,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               loadVehicleDispatchBoard(),
               loadLiaisonTasks()
             ];
-            if (activeViewId === 'view-company-vehicles' && typeof loadCompanyVehicles === 'function') {
+            if (activeViewId === 'view-driver-kra' && typeof window.syncDriverLtoViolationsFromSupabase === 'function') {
+              tasks.push(window.syncDriverLtoViolationsFromSupabase({ pushLocal: true, silent: true }));
+            } else if (activeViewId === 'view-company-vehicles' && typeof loadCompanyVehicles === 'function') {
               tasks.push(loadCompanyVehicles());
             } else if (activeViewId === 'view-trip-tickets' && typeof loadTripTicketRegistry === 'function') {
               tasks.push(loadTripTicketRegistry());
@@ -20783,6 +21022,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           'receiving_reports',
           'company_vehicles',
           'driver_trip_tickets',
+          'driver_monthly_lto',
+          'driver_trip_kpi',
+          'driver_feedback',
           'admin_budget_items',
           'admin_budget_expenses',
           'document_transmittals',
@@ -20799,6 +21041,10 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             () => {
               if (table === 'data_registry' && typeof window.syncDirectoryRegisterFromSupabase === 'function') {
                 window.syncDirectoryRegisterFromSupabase();
+                return;
+              }
+              if (table === 'driver_monthly_lto' && typeof window.syncDriverLtoViolationsFromSupabase === 'function') {
+                window.syncDriverLtoViolationsFromSupabase({ pushLocal: false, silent: true });
                 return;
               }
               scheduleDashboardRefresh();
@@ -21379,7 +21625,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           <div>
             <label
               style="display: block; font-size: 0.82rem; font-weight: 600; color: #475569; margin-bottom: 5px;">Driver:</label>
-            <select id="modalLtoDriver"
+            <select id="modalLtoDriver" onchange="populateLtoModalFields()"
               style="width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit;">
               <option value="d1">Randy Sayon</option>
               <option value="d2">Hilarion Garcia</option>
@@ -21389,7 +21635,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           <div>
             <label
               style="display: block; font-size: 0.82rem; font-weight: 600; color: #475569; margin-bottom: 5px;">Month-Year:</label>
-            <input type="month" id="modalLtoMonth"
+            <input type="month" id="modalLtoMonth" onchange="populateLtoModalFields()"
               style="width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit;">
           </div>
         </div>
