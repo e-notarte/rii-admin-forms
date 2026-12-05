@@ -6850,10 +6850,29 @@
                 Registry of approved and completed vehicle trip tickets.
               </p>
             </div>
-            <button type="button" class="btn-primary" onclick="openTripTicketForm()"
-              style="font-size:0.82rem; padding:8px 14px; background:#10b981;">
-              <i class="fa-solid fa-plus"></i> Add Trip Ticket
-            </button>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <button type="button" class="btn-primary" onclick="syncLocalTripTicketsToSupabase(true)"
+                style="font-size:0.8rem; padding:8px 13px; background:#4f46e5; font-weight:700;"
+                title="Push any locally encoded trip tickets on this PC to Supabase">
+                <i class="fa-solid fa-cloud-arrow-up"></i> Sync to Cloud
+              </button>
+              <button type="button" class="btn-primary" onclick="exportTripTicketsJSON()"
+                style="font-size:0.8rem; padding:8px 13px; background:#1e355f; font-weight:700;"
+                title="Export Driver's Trip Ticket records as JSON">
+                <i class="fa-solid fa-file-code"></i> Export JSON
+              </button>
+              <button type="button" class="btn-primary" onclick="document.getElementById('tripTicketImportJsonInput')?.click()"
+                style="font-size:0.8rem; padding:8px 13px; background:#0284c7; font-weight:700;"
+                title="Import Trip Tickets JSON from another PC and sync to Supabase">
+                <i class="fa-solid fa-file-import"></i> Import JSON
+              </button>
+              <input type="file" id="tripTicketImportJsonInput" accept=".json,application/json" style="display:none;"
+                onchange="importTripTicketsJSON(event)">
+              <button type="button" class="btn-primary" onclick="openTripTicketForm()"
+                style="font-size:0.82rem; padding:8px 14px; background:#10b981; font-weight:700;">
+                <i class="fa-solid fa-plus"></i> Add Trip Ticket
+              </button>
+            </div>
           </div>
 
           <div id="tripTicketFormCard"
@@ -6883,12 +6902,15 @@
                   <input type="text" id="tripTicketGoingTo" required maxlength="150" style="height:38px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
                 </label>
                 <label style="display:flex; flex-direction:column; gap:5px; font-size:0.78rem; font-weight:700;">Odo Start
-                  <input type="number" id="tripTicketOdoStart" min="0" step="any" style="height:38px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
+                  <input type="number" id="tripTicketOdoStart" min="0" step="any" oninput="updateTripTicketTotalOdoPreview('add')" style="height:38px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
                 </label>
                 <label style="display:flex; flex-direction:column; gap:5px; font-size:0.78rem; font-weight:700;">Odo Finish
-                  <input type="number" id="tripTicketOdoFinish" min="0" step="any" style="height:38px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
+                  <input type="number" id="tripTicketOdoFinish" min="0" step="any" oninput="updateTripTicketTotalOdoPreview('add')" style="height:38px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
                 </label>
-                <label style="grid-column: span 3; display:flex; flex-direction:column; gap:5px; font-size:0.78rem; font-weight:700;">Reason
+                <label style="display:flex; flex-direction:column; gap:5px; font-size:0.78rem; font-weight:700;">Total Odo (km)
+                  <input type="text" id="tripTicketTotalOdo" readonly placeholder="Auto-computed" style="height:38px; padding:8px 10px; border:1px solid #bbf7d0; border-radius:6px; background:#f0fdf4; color:#15803d; font-weight:800; font-family:monospace;">
+                </label>
+                <label style="grid-column: span 2; display:flex; flex-direction:column; gap:5px; font-size:0.78rem; font-weight:700;">Reason
                   <input type="text" id="tripTicketReason" maxlength="250" placeholder="Enter reason / purpose of trip..." style="height:38px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
                 </label>
               </div>
@@ -6902,13 +6924,18 @@
           </div>
 
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-            <span id="tripTicketResultCount" style="font-size:0.75rem; color:var(--text-muted);">0 trip tickets</span>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <span id="tripTicketResultCount" style="font-size:0.78rem; color:var(--text-muted); font-weight:600;">0 trip tickets</span>
+              <span class="tdoc-subtotal-pill" style="padding:4px 11px; font-size:0.78rem;">
+                Total Odo: <span id="tripTicketTotalOdoSummary" style="color:#15803d; font-family:monospace;">0 km</span>
+              </span>
+            </div>
             <input type="text" id="tripTicketSearch" oninput="filterTripTicketRegistry()" placeholder="Search DTT no., vehicle, driver, destination, or reason..."
               style="width:min(380px,100%); padding:8px 12px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
           </div>
 
           <div style="overflow-x:auto;">
-            <table class="dispatch-table" style="min-width:1280px;">
+            <table class="dispatch-table" style="min-width:1380px;">
               <thead>
                 <tr>
                   <th>Trip Date</th>
@@ -6918,14 +6945,15 @@
                   <th>Leaving from</th>
                   <th>Time</th>
                   <th>Going to</th>
-                  <th>Odo Start</th>
-                  <th>Odo Finish</th>
+                  <th style="text-align:right;">Odo Start</th>
+                  <th style="text-align:right;">Odo Finish</th>
+                  <th style="text-align:right;">Total Odo</th>
                   <th style="min-width:180px;">Reason</th>
                   <th style="width:105px; text-align:center;">Action</th>
                 </tr>
               </thead>
               <tbody id="tripTicketTableBody">
-                <tr><td colspan="11" style="text-align:center; padding:24px; color:var(--text-muted);">
+                <tr><td colspan="12" style="text-align:center; padding:24px; color:var(--text-muted);">
                   <i class="fa-solid fa-spinner fa-spin" style="margin-right:8px;"></i> Loading trip tickets...
                 </td></tr>
               </tbody>
@@ -21253,10 +21281,267 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         document.getElementById('tripTicketDate').focus();
       };
 
+      function computeTripTicketTotalOdo(odoStart, odoFinish) {
+        if (odoStart === null || odoStart === undefined || odoStart === '') return null;
+        if (odoFinish === null || odoFinish === undefined || odoFinish === '') return null;
+        const startNum = Number(odoStart);
+        const finishNum = Number(odoFinish);
+        if (!Number.isFinite(startNum) || !Number.isFinite(finishNum)) return null;
+        return Math.round((finishNum - startNum) * 100) / 100;
+      }
+
+      function formatTripTicketOdoValue(val) {
+        if (val === null || val === undefined || val === '' || !Number.isFinite(Number(val))) return '-';
+        return Number(val).toLocaleString(undefined, { maximumFractionDigits: 2 });
+      }
+
+      window.updateTripTicketTotalOdoPreview = function (mode) {
+        const startId = mode === 'edit' ? 'editTripTicketOdoStart' : 'tripTicketOdoStart';
+        const finishId = mode === 'edit' ? 'editTripTicketOdoFinish' : 'tripTicketOdoFinish';
+        const outId = mode === 'edit' ? 'editTripTicketTotalOdo' : 'tripTicketTotalOdo';
+        const outEl = document.getElementById(outId);
+        if (!outEl) return;
+        const diff = computeTripTicketTotalOdo(
+          document.getElementById(startId)?.value,
+          document.getElementById(finishId)?.value
+        );
+        if (diff === null) {
+          outEl.value = '';
+          outEl.style.color = '#15803d';
+        } else {
+          outEl.value = `${formatTripTicketOdoValue(diff)} km`;
+          outEl.style.color = diff < 0 ? '#dc2626' : '#15803d';
+        }
+      };
+
+      function normalizeTripTicketForSupabase(r) {
+        const nowIso = new Date().toISOString();
+        const safeDate = (r.trip_date && /^\d{4}-\d{2}-\d{2}/.test(String(r.trip_date)))
+          ? String(r.trip_date).slice(0, 10)
+          : nowIso.slice(0, 10);
+        const odoStart = (r.odo_start === '' || r.odo_start === null || r.odo_start === undefined) ? null : Number(r.odo_start);
+        const odoFinish = (r.odo_finish === '' || r.odo_finish === null || r.odo_finish === undefined) ? null : Number(r.odo_finish);
+        return {
+          id: String(r.id || (window.crypto?.randomUUID ? window.crypto.randomUUID() : `dtt_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`)),
+          trip_date: safeDate,
+          dtt_no: String(r.dtt_no || '').trim(),
+          vehicle: String(r.vehicle || '').trim(),
+          driver_name: String(r.driver_name || '').trim(),
+          leaving_from: String(r.leaving_from || '').trim(),
+          trip_time: r.trip_time ? String(r.trip_time).trim() : null,
+          going_to: String(r.going_to || '').trim(),
+          odo_start: Number.isFinite(odoStart) ? odoStart : null,
+          odo_finish: Number.isFinite(odoFinish) ? odoFinish : null,
+          reason: String(r.reason || '').trim(),
+          updated_at: r.updated_at || nowIso
+        };
+      }
+
+      async function upsertTripTicketsInBatches(rows) {
+        if (!supabase || !Array.isArray(rows) || rows.length === 0) return { synced: 0, error: null };
+        let synced = 0;
+        const batchSize = 100;
+        for (let i = 0; i < rows.length; i += batchSize) {
+          const chunk = rows.slice(i, i + batchSize).map(normalizeTripTicketForSupabase);
+          let { error } = await supabase.from('driver_trip_tickets').upsert(chunk, { onConflict: 'id' });
+          if (error) {
+            const coreChunk = chunk.map(({ reason, ...core }) => core);
+            const fallbackRes = await supabase.from('driver_trip_tickets').upsert(coreChunk, { onConflict: 'id' });
+            if (fallbackRes.error) return { synced, error: fallbackRes.error };
+          }
+          synced += chunk.length;
+        }
+        return { synced, error: null };
+      }
+
+      window.syncLocalTripTicketsToSupabase = async function (showAlert = true) {
+        let localCached = [];
+        try {
+          localCached = JSON.parse(localStorage.getItem('rii_driver_trip_tickets') || '[]');
+          if (!Array.isArray(localCached)) localCached = [];
+        } catch (_) {
+          localCached = [];
+        }
+
+        const source = localCached.length > 0 ? localCached : tripTicketRegistry;
+        if (!source || source.length === 0) {
+          if (showAlert && typeof window.showSystemAlert === 'function') {
+            window.showSystemAlert('No Local Records', 'There are no local trip ticket records to sync on this PC.', 'info');
+          }
+          return;
+        }
+
+        if (!supabase) {
+          if (showAlert) alert('Supabase connection is unavailable.');
+          return;
+        }
+
+        const { synced, error } = await upsertTripTicketsInBatches(source);
+        if (error) {
+          console.error('Trip ticket Supabase sync failed:', error);
+          if (showAlert && typeof window.showSystemAlert === 'function') {
+            window.showSystemAlert('Sync Error', `Could not sync trip tickets: ${error.message || error}`, 'error');
+          }
+          return;
+        }
+
+        await window.loadTripTicketRegistry();
+        if (showAlert && typeof window.showSystemAlert === 'function') {
+          window.showSystemAlert('Synced to Supabase', `Successfully synced ${synced.toLocaleString()} trip ticket record(s) to Supabase for all PCs.`, 'success');
+        }
+      };
+
+      window.exportTripTicketsJSON = function () {
+        let localCached = [];
+        try {
+          localCached = JSON.parse(localStorage.getItem('rii_driver_trip_tickets') || '[]');
+          if (!Array.isArray(localCached)) localCached = [];
+        } catch (_) {
+          localCached = [];
+        }
+
+        const itemsWithOdo = (tripTicketRegistry || []).map(r => ({
+          ...r,
+          total_odo: computeTripTicketTotalOdo(r.odo_start, r.odo_finish)
+        }));
+
+        if (itemsWithOdo.length === 0 && localCached.length === 0) {
+          if (typeof window.showSystemAlert === 'function') {
+            window.showSystemAlert('Nothing to Export', 'No trip ticket records available to export.', 'info');
+          } else {
+            alert('No trip ticket records to export.');
+          }
+          return;
+        }
+
+        const payload = {
+          exported_at: new Date().toISOString(),
+          exported_by: sessionStorage.getItem('userFullName') || 'System Admin',
+          total_records: itemsWithOdo.length,
+          local_cached_count: localCached.length,
+          local_cached_records: localCached,
+          items: itemsWithOdo
+        };
+
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Drivers_Trip_Tickets_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      };
+
+      window.importTripTicketsJSON = async function (event) {
+        const input = event?.target;
+        const file = input?.files?.[0];
+        if (!file) return;
+
+        try {
+          const text = await file.text();
+          const parsed = JSON.parse(text);
+          let incoming = [];
+          if (Array.isArray(parsed)) {
+            incoming = parsed;
+          } else if (parsed && typeof parsed === 'object') {
+            const mergedIncoming = new Map();
+            const addArr = (arr) => {
+              if (!Array.isArray(arr)) return;
+              arr.forEach(r => {
+                if (r && (r.dtt_no || r.vehicle || r.trip_date)) {
+                  const key = r.id ? String(r.id) : `${r.trip_date}|${r.dtt_no}|${r.vehicle}|${r.odo_start}|${r.odo_finish}`;
+                  mergedIncoming.set(key, r);
+                }
+              });
+            };
+            addArr(parsed.items);
+            addArr(parsed.local_cached_records);
+            incoming = Array.from(mergedIncoming.values());
+          }
+
+          if (incoming.length === 0) {
+            if (typeof window.showSystemAlert === 'function') {
+              window.showSystemAlert('Invalid JSON', 'No Driver Trip Ticket records were found in the selected JSON file.', 'warning');
+            } else {
+              alert('No trip ticket records found in that JSON file.');
+            }
+            return;
+          }
+
+          const existingById = new Map(tripTicketRegistry.map(r => [String(r.id), r]));
+          const existingFingerprints = new Set(tripTicketRegistry.map(r =>
+            `${r.trip_date || ''}|${String(r.dtt_no || '').trim().toLowerCase()}|${String(r.vehicle || '').trim().toLowerCase()}|${r.odo_start ?? ''}|${r.odo_finish ?? ''}`
+          ));
+
+          const toMerge = [];
+          incoming.forEach(raw => {
+            const norm = normalizeTripTicketForSupabase(raw);
+            const existing = existingById.get(norm.id);
+            const fp = `${norm.trip_date}|${norm.dtt_no.toLowerCase()}|${norm.vehicle.toLowerCase()}|${norm.odo_start ?? ''}|${norm.odo_finish ?? ''}`;
+            if (!existing && !existingFingerprints.has(fp)) {
+              toMerge.push(norm);
+              existingFingerprints.add(fp);
+            } else if (existing) {
+              const incTime = new Date(norm.updated_at || 0).getTime();
+              const exTime = new Date(existing.updated_at || 0).getTime();
+              const hasNewReason = norm.reason && !existing.reason;
+              if (incTime > exTime || hasNewReason) {
+                toMerge.push({
+                  ...existing,
+                  ...norm,
+                  reason: norm.reason || existing.reason || ''
+                });
+              }
+            }
+          });
+
+          if (toMerge.length === 0) {
+            if (typeof window.showSystemAlert === 'function') {
+              window.showSystemAlert('Already Up to Date', `All ${incoming.length.toLocaleString()} trip ticket(s) from "${file.name}" are already in your registry.`, 'info');
+            }
+            return;
+          }
+
+          const memMap = new Map(tripTicketRegistry.map(r => [String(r.id), r]));
+          toMerge.forEach(rec => memMap.set(rec.id, rec));
+          tripTicketRegistry = Array.from(memMap.values()).sort((a, b) =>
+            String(b.trip_date || '').localeCompare(String(a.trip_date || ''))
+          );
+          localStorage.setItem('rii_driver_trip_tickets', JSON.stringify(tripTicketRegistry));
+
+          const { synced, error: syncErr } = await upsertTripTicketsInBatches(toMerge);
+          renderTripTicketRegistry();
+
+          if (typeof window.showSystemAlert === 'function') {
+            const cloudMsg = syncErr
+              ? 'Saved locally (Supabase sync notice: check console).'
+              : `Synced ${synced.toLocaleString()} record(s) to Supabase for all PCs.`;
+            window.showSystemAlert(
+              'Trip Tickets Imported',
+              `Imported ${toMerge.length.toLocaleString()} new/updated trip ticket(s) from "${file.name}". ${cloudMsg}`,
+              'success'
+            );
+          }
+        } catch (err) {
+          console.error('Trip ticket JSON import error:', err);
+          if (typeof window.showSystemAlert === 'function') {
+            window.showSystemAlert('Import Failed', `Could not parse JSON file: ${err.message || err}`, 'error');
+          } else {
+            alert('Failed to import JSON: ' + (err.message || err));
+          }
+        } finally {
+          if (input) input.value = '';
+        }
+      };
+
       window.closeTripTicketForm = function () {
         const card = document.getElementById('tripTicketFormCard');
         if (card) card.style.display = 'none';
         document.getElementById('tripTicketForm')?.reset();
+        const totalEl = document.getElementById('tripTicketTotalOdo');
+        if (totalEl) totalEl.value = '';
       };
 
       window.openTripTicketEditModal = function (record) {
@@ -21273,6 +21558,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         document.getElementById('editTripTicketOdoFinish').value = record.odo_finish ?? '';
         const editReasonEl = document.getElementById('editTripTicketReason');
         if (editReasonEl) editReasonEl.value = record.reason || '';
+        window.updateTripTicketTotalOdoPreview('edit');
         openDispatchModal('tripTicketEditModal');
         document.getElementById('editTripTicketDate').focus();
       };
@@ -21280,6 +21566,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       window.closeTripTicketEditModal = function () {
         document.getElementById('tripTicketEditForm')?.reset();
         document.getElementById('tripTicketEditId').value = '';
+        const totalEl = document.getElementById('editTripTicketTotalOdo');
+        if (totalEl) totalEl.value = '';
         closeDispatchModal('tripTicketEditModal');
       };
 
@@ -21289,11 +21577,22 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
         if (supabase) {
           try {
-            const { data, error } = await supabase
-              .from('driver_trip_tickets')
-              .select('*')
-              .order('trip_date', { ascending: false });
-            if (!error && Array.isArray(data)) records = data;
+            // Paginate past Supabase's 1,000-row cap so ALL trip tickets load across PCs
+            const batchSize = 1000;
+            for (let from = 0; from < 20000; from += batchSize) {
+              const { data, error } = await supabase
+                .from('driver_trip_tickets')
+                .select('*')
+                .order('trip_date', { ascending: false })
+                .range(from, from + batchSize - 1);
+              if (error) {
+                console.warn('Trip ticket Supabase fetch notice:', error.message || error);
+                break;
+              }
+              if (!Array.isArray(data) || data.length === 0) break;
+              records.push(...data);
+              if (data.length < batchSize) break;
+            }
           } catch (e) {
             console.warn('Trip ticket Supabase fetch unavailable:', e);
           }
@@ -21301,23 +21600,44 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
         if (requestId !== tripTicketLoadRequest) return;
         let localCachedTickets = [];
+        let deletedIds = [];
         try {
           localCachedTickets = JSON.parse(localStorage.getItem('rii_driver_trip_tickets') || '[]');
           if (!Array.isArray(localCachedTickets)) localCachedTickets = [];
+          deletedIds = JSON.parse(localStorage.getItem('rii_driver_trip_tickets_deleted') || '[]');
+          if (!Array.isArray(deletedIds)) deletedIds = [];
         } catch (_) {
           localCachedTickets = [];
+          deletedIds = [];
         }
 
+        const deletedSet = new Set(deletedIds.map(String));
+
         if (records.length === 0) {
-          records = localCachedTickets;
+          records = localCachedTickets.filter(r => r && !deletedSet.has(String(r.id)));
         } else if (localCachedTickets.length > 0) {
+          const remoteById = new Map(records.map(r => [String(r.id), r]));
           const localReasonMap = new Map(localCachedTickets.map(r => [String(r.id), r.reason || '']));
-          records = records.map(r => ({
-            ...r,
-            reason: (r.reason !== undefined && r.reason !== null && String(r.reason).trim() !== '')
-              ? r.reason
-              : (localReasonMap.get(String(r.id)) || '')
-          }));
+
+          // Auto-backfill any locally encoded tickets on this PC that never reached Supabase
+          const unsyncedLocal = localCachedTickets.filter(r =>
+            r && r.id && !deletedSet.has(String(r.id)) && !remoteById.has(String(r.id))
+          );
+          if (unsyncedLocal.length > 0) {
+            upsertTripTicketsInBatches(unsyncedLocal).then(({ synced, error }) => {
+              if (!error && synced > 0) console.log(`Backfilled ${synced} local trip ticket(s) to Supabase.`);
+            });
+            records = [...unsyncedLocal, ...records];
+          }
+
+          records = records
+            .filter(r => r && !deletedSet.has(String(r.id)))
+            .map(r => ({
+              ...r,
+              reason: (r.reason !== undefined && r.reason !== null && String(r.reason).trim() !== '')
+                ? r.reason
+                : (localReasonMap.get(String(r.id)) || '')
+            }));
         }
 
         tripTicketRegistry = records
@@ -21367,13 +21687,22 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         });
 
         if (countEl) {
-          countEl.textContent = `Showing ${filtered.length} of ${tripTicketRegistry.length} trip ticket${tripTicketRegistry.length === 1 ? '' : 's'}`;
+          countEl.textContent = `Showing ${filtered.length.toLocaleString()} of ${tripTicketRegistry.length.toLocaleString()} trip ticket${tripTicketRegistry.length === 1 ? '' : 's'}`;
+        }
+
+        const cumulativeOdo = filtered.reduce((sum, r) => {
+          const diff = computeTripTicketTotalOdo(r.odo_start, r.odo_finish);
+          return (diff !== null && diff >= 0) ? (sum + diff) : sum;
+        }, 0);
+        const totalOdoSummaryEl = document.getElementById('tripTicketTotalOdoSummary');
+        if (totalOdoSummaryEl) {
+          totalOdoSummaryEl.textContent = `${formatTripTicketOdoValue(Math.round(cumulativeOdo * 100) / 100)} km`;
         }
 
         if (filtered.length === 0) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="11" style="text-align:center; padding:30px 20px; color:var(--text-muted);">
+              <td colspan="12" style="text-align:center; padding:30px 20px; color:var(--text-muted);">
                 <i class="fa-solid fa-file-circle-xmark" style="font-size:1.8rem; display:block; margin-bottom:8px; color:#cbd5e1;"></i>
                 No trip tickets found.
               </td>
@@ -21385,6 +21714,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           const formattedDate = record.trip_date
             ? new Date(`${record.trip_date}T00:00:00`).toLocaleDateString('en-PH', { year: 'numeric', month: 'short', day: '2-digit' })
             : '-';
+          const totalOdo = computeTripTicketTotalOdo(record.odo_start, record.odo_finish);
+          const totalOdoColor = totalOdo === null ? '#94a3b8' : (totalOdo < 0 ? '#dc2626' : '#15803d');
+          const totalOdoText = totalOdo === null ? '-' : `${formatTripTicketOdoValue(totalOdo)} km`;
           return `
             <tr>
               <td style="white-space:nowrap;">${escapeVehHtml(formattedDate)}</td>
@@ -21396,6 +21728,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               <td>${escapeVehHtml(record.going_to || '-')}</td>
               <td style="font-family:monospace; text-align:right;">${record.odo_start !== null && record.odo_start !== undefined && record.odo_start !== '' ? escapeVehHtml(Number(record.odo_start).toLocaleString()) : '-'}</td>
               <td style="font-family:monospace; text-align:right;">${record.odo_finish !== null && record.odo_finish !== undefined && record.odo_finish !== '' ? escapeVehHtml(Number(record.odo_finish).toLocaleString()) : '-'}</td>
+              <td style="font-family:monospace; text-align:right; font-weight:700; color:${totalOdoColor}; white-space:nowrap;">${escapeVehHtml(totalOdoText)}</td>
               <td style="font-size:0.82rem; max-width:240px; line-height:1.35;">${escapeVehHtml(record.reason || '-')}</td>
               <td style="text-align:center;">
                 <div style="display:inline-flex; gap:5px;">
@@ -21540,6 +21873,13 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           }
         }
 
+        try {
+          const del = JSON.parse(localStorage.getItem('rii_driver_trip_tickets_deleted') || '[]');
+          if (Array.isArray(del) && !del.includes(String(id))) {
+            del.push(String(id));
+            localStorage.setItem('rii_driver_trip_tickets_deleted', JSON.stringify(del));
+          }
+        } catch (_) {}
         tripTicketRegistry = tripTicketRegistry.filter(record => record.id !== String(id));
         localStorage.setItem('rii_driver_trip_tickets', JSON.stringify(tripTicketRegistry));
         renderTripTicketRegistry();
@@ -22492,6 +22832,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           'building_submeter_readings',
           'building_utility_records',
           'company_vehicles',
+          'driver_trip_tickets',
           'admin_budget_items',
           'admin_budget_expenses',
           'document_transmittals',
@@ -22900,10 +23241,13 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               <input type="text" id="editTripTicketGoingTo" required maxlength="150" style="height:38px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
             </label>
             <label style="display:flex; flex-direction:column; gap:5px; font-size:0.82rem; font-weight:600;">Odo Start
-              <input type="number" id="editTripTicketOdoStart" min="0" step="any" style="height:38px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
+              <input type="number" id="editTripTicketOdoStart" min="0" step="any" oninput="updateTripTicketTotalOdoPreview('edit')" style="height:38px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
             </label>
             <label style="display:flex; flex-direction:column; gap:5px; font-size:0.82rem; font-weight:600;">Odo Finish
-              <input type="number" id="editTripTicketOdoFinish" min="0" step="any" style="height:38px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
+              <input type="number" id="editTripTicketOdoFinish" min="0" step="any" oninput="updateTripTicketTotalOdoPreview('edit')" style="height:38px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
+            </label>
+            <label style="display:flex; flex-direction:column; gap:5px; font-size:0.82rem; font-weight:600;">Total Odo (km)
+              <input type="text" id="editTripTicketTotalOdo" readonly placeholder="Auto-computed" style="height:38px; padding:8px 10px; border:1px solid #bbf7d0; border-radius:6px; background:#f0fdf4; color:#15803d; font-weight:800; font-family:monospace;">
             </label>
             <label style="grid-column: 1 / -1; display:flex; flex-direction:column; gap:5px; font-size:0.82rem; font-weight:600;">Reason
               <input type="text" id="editTripTicketReason" maxlength="250" placeholder="Enter reason / purpose of trip..." style="height:38px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
