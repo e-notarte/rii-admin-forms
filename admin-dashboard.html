@@ -7119,7 +7119,17 @@
           <form id="transmittalEntryForm" onsubmit="event.preventDefault(); printCurrentTransmittalForm();">
             <!-- Top Routing Details Grid (Matches Excel Rows 0-3) -->
             <div
-              style="display:grid; grid-template-columns: repeat(3, 1fr); gap:16px; background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:18px; margin-bottom:18px;">
+              style="display:grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap:16px; background:#f8fafc; border:1px solid var(--border); border-radius:8px; padding:18px; margin-bottom:18px;">
+              <div>
+                <label
+                  style="display:block; font-size:0.78rem; font-weight:800; color:#334155; margin-bottom:4px; text-transform:uppercase;">
+                  <i class="fa-solid fa-hashtag" style="color:var(--accent);"></i> Reference No. <span
+                    style="color:#ef4444;">*</span>
+                </label>
+                <input type="text" id="trnRefNoInput" value="ADM-FS-00001" placeholder="ADM-FS-00001" required
+                  style="width:100%; padding:9px 12px; border-radius:6px; border:1px solid var(--border); font-size:0.86rem; font-family:monospace; font-weight:800; color:var(--primary); background:white; letter-spacing:0.4px;">
+              </div>
+
               <div>
                 <label
                   style="display:block; font-size:0.78rem; font-weight:800; color:#334155; margin-bottom:4px; text-transform:uppercase;">
@@ -7285,7 +7295,7 @@
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:16px;">
             <div class="search-box" style="margin:0; width:100%; max-width:380px;">
               <i class="fa-solid fa-magnifying-glass"></i>
-              <input type="text" id="trnSearchInput" placeholder="Search doc #, payee, particulars, dept..."
+              <input type="text" id="trnSearchInput" placeholder="Search ref #, doc #, payee, particulars, dept..."
                 oninput="filterDocumentTransmittals()">
             </div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -7346,7 +7356,7 @@
           </div>
 
           <div style="overflow-x: auto;">
-            <table class="dispatch-table" style="min-width: 1165px;">
+            <table class="dispatch-table" style="min-width: 1280px;">
               <thead>
                 <tr>
                   <th style="width:44px; text-align:center;">
@@ -7354,6 +7364,7 @@
                       aria-label="Select all transmittal rows on this page"
                       onchange="toggleSelectAllTransmittalsOnPage(this.checked)">
                   </th>
+                  <th style="width:130px;">Ref. No.</th>
                   <th style="width:100px;">Date</th>
                   <th style="width:140px;">Document No.</th>
                   <th style="width:170px;">Type of Document</th>
@@ -7366,7 +7377,7 @@
               </thead>
               <tbody id="transmittalTableBody">
                 <tr>
-                  <td colspan="9" style="text-align:center; padding:30px; color:#64748b;">
+                  <td colspan="10" style="text-align:center; padding:30px; color:#64748b;">
                     <i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i> Loading executive document
                     transmittals...
                   </td>
@@ -15048,8 +15059,44 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         }
         const dateEl = document.getElementById('trnDateInput');
         if (dateEl) dateEl.value = new Date().toISOString().slice(0, 10);
+        refreshTransmittalReferenceField(true);
         calcTransmittalTotals();
       };
+
+      function getNextTransmittalReferenceNo() {
+        const prefix = 'ADM-FS-';
+        const rx = /^ADM-FS-(d+)$/i;
+        let maxNum = 0;
+        const scan = (arr) => {
+          if (!Array.isArray(arr)) return;
+          for (let i = 0; i < arr.length; i++) {
+            const ref = String(arr[i]?.reference_no || '').trim();
+            const m = ref.match(rx);
+            if (m) {
+              const n = parseInt(m[1], 10);
+              if (Number.isFinite(n) && n > maxNum) maxNum = n;
+            }
+          }
+        };
+        scan(window.allDocumentTransmittals);
+        try {
+          scan(JSON.parse(localStorage.getItem('document_transmittals_cache') || '[]'));
+        } catch (_) { }
+        return `${prefix}${String(maxNum + 1).padStart(5, '0')}`;
+      }
+
+      function refreshTransmittalReferenceField(force = false) {
+        const refEl = document.getElementById('trnRefNoInput');
+        if (!refEl) return;
+        const nextRef = getNextTransmittalReferenceNo();
+        const curVal = (refEl.value || '').trim();
+        if (force || !curVal || /^ADM-FS-d+$/i.test(curVal)) {
+          if (document.activeElement !== refEl || force) {
+            refEl.value = nextRef;
+          }
+        }
+      }
+      window.getNextTransmittalReferenceNo = getNextTransmittalReferenceNo;
 
       let lastTransmittalsRenderSignature = '';
       function computeTransmittalsSignature(list) {
@@ -15060,7 +15107,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           const r = list[i];
           totalAmt += parseFloat(r?.amount) || 0;
           if (i < 15) {
-            sample += `|${r?.id}:${r?.updated_at || r?.created_at || ''}:${r?.rfp_status || ''}:${r?.expense_account || ''}:${r?.paid_transmittal_no || ''}`;
+            sample += `|${r?.id}:${r?.reference_no || ''}:${r?.updated_at || r?.created_at || ''}:${r?.rfp_status || ''}:${r?.expense_account || ''}:${r?.paid_transmittal_no || ''}`;
           }
         }
         return `${list.length}_${totalAmt.toFixed(2)}_${sample}`;
@@ -15110,6 +15157,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         if (isFirstLoad) {
           window.allDocumentTransmittals = sortTransmittals(Array.from(map.values()));
           lastTransmittalsRenderSignature = computeTransmittalsSignature(window.allDocumentTransmittals);
+          refreshTransmittalReferenceField(false);
           try {
             updateTransmittalStats();
             filterDocumentTransmittals(false);
@@ -15167,6 +15215,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
                       ? { ...it, ...localRec }
                       : {
                           ...it,
+                          reference_no: it.reference_no || localRec.reference_no || '',
                           expense_account: it.expense_account || localRec.expense_account || '',
                           rfp_status: it.rfp_status || localRec.rfp_status || '',
                           paid_transmittal_no: it.paid_transmittal_no || localRec.paid_transmittal_no || '',
@@ -15184,6 +15233,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               const mergedList = sortTransmittals(Array.from(map.values()));
               const nextSig = computeTransmittalsSignature(mergedList);
               window.allDocumentTransmittals = mergedList;
+              refreshTransmittalReferenceField(false);
 
               if (nextSig !== lastTransmittalsRenderSignature) {
                 lastTransmittalsRenderSignature = nextSig;
@@ -15261,7 +15311,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
           let matchesSearch = true;
           if (searchTerm) {
-            const str = `${r.document_number || ''} ${r.payee || ''} ${r.department || ''} ${r.description || ''} ${r.document_type || ''}`.toLowerCase();
+            const str = `${r.reference_no || ''} ${r.document_number || ''} ${r.payee || ''} ${r.department || ''} ${r.description || ''} ${r.document_type || ''}`.toLowerCase();
             matchesSearch = str.includes(searchTerm);
           }
           return matchesDate && matchesType && matchesDept && matchesSearch;
@@ -15307,7 +15357,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         if (total === 0) {
           tbody.innerHTML = `
           <tr>
-            <td colspan="9" style="text-align:center; padding:35px 20px; color:#64748b;">
+            <td colspan="10" style="text-align:center; padding:35px 20px; color:#64748b;">
               <i class="fa-solid fa-folder-open" style="font-size:2rem; color:#cbd5e1; display:block; margin-bottom:10px;"></i>
               No document transmittals match your selected filter criteria.
             </td>
@@ -15341,6 +15391,11 @@ This serves as your official electronic copy of the posted Requisition & Issue S
                 ${isSelected ? 'checked' : ''}
                 aria-label="Select ${escapeDispatchHtml(r.document_number)} for re-transmittal"
                 onchange="toggleTransmittalRowSelection('${escapeDispatchHtml(r.id)}', this.checked)">
+            </td>
+            <td style="white-space:nowrap;">
+              ${r.reference_no
+                ? `<span style="display:inline-block; font-family:monospace; font-weight:800; font-size:0.78rem; color:#1e355f; background:#fef3c7; border:1px solid #fcd34d; padding:2px 7px; border-radius:4px;">${escapeDispatchHtml(r.reference_no)}</span>`
+                : `<span style="color:#94a3b8; font-size:0.78rem;">-</span>`}
             </td>
             <td style="font-weight:600; font-size:0.82rem; white-space:nowrap;">
               <i class="fa-regular fa-calendar-days" style="color:var(--accent); margin-right:4px;"></i>${escapeDispatchHtml(r.transmittal_date || '-')}
@@ -15486,6 +15541,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
         const dateEl = document.getElementById('trnDateInput');
         if (dateEl) dateEl.value = new Date().toISOString().slice(0, 10);
+        refreshTransmittalReferenceField(true);
 
         tbody.innerHTML = '';
         selected.forEach((rec) => {
@@ -15562,7 +15618,11 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           amt: parseFloat(r.amount) || 0
         }));
 
+        const distinctRefs = Array.from(new Set(selected.map(r => String(r.reference_no || '').trim()).filter(Boolean)));
+        const retransmitRefNo = distinctRefs.length === 1 ? distinctRefs[0] : getNextTransmittalReferenceNo();
+
         openTransmittalPrintSheet({
+          referenceNo: retransmitRefNo,
           to: toVal,
           from: fromVal,
           items
@@ -15721,19 +15781,13 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       </tr>
       <tr>
         <td class="meta-cell" style="font-weight: bold; padding-left: 12px;">TO:</td>
-        <td class="meta-cell" style="font-weight: bold;">${escapeDispatchHtml(data.to || 'Office of the President')}</td>
-        <td class="meta-cell"></td>
-        <td class="meta-cell"></td>
-        <td class="meta-cell"></td>
-        <td class="meta-cell"></td>
+        <td class="meta-cell" colspan="3" style="font-weight: bold;">${escapeDispatchHtml(data.to || 'Office of the President')}</td>
+        <td class="meta-cell" style="font-weight: bold; text-align: right;">REF. NO.:</td>
+        <td class="meta-cell" style="font-weight: bold; font-family: monospace;">${escapeDispatchHtml(data.referenceNo || '')}</td>
       </tr>
       <tr>
         <td class="meta-cell" style="font-weight: bold; padding-left: 12px;">FROM :</td>
-        <td class="meta-cell" style="font-weight: bold;">${escapeDispatchHtml(data.from || 'HRAD')}</td>
-        <td class="meta-cell"></td>
-        <td class="meta-cell"></td>
-        <td class="meta-cell"></td>
-        <td class="meta-cell"></td>
+        <td class="meta-cell" colspan="5" style="font-weight: bold;">${escapeDispatchHtml(data.from || 'HRAD')}</td>
       </tr>
       <tr>
         <th class="col-header">Date</th>
@@ -15780,6 +15834,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       }
 
       window.printCurrentTransmittalForm = async function () {
+        const refNoVal = (document.getElementById('trnRefNoInput')?.value || '').trim() || getNextTransmittalReferenceNo();
         const toVal = document.getElementById('trnToSelect')?.value || 'Office of the President';
         const fromVal = document.getElementById('trnFromInput')?.value || 'HRAD';
         const rawDate = document.getElementById('trnDateInput')?.value || new Date().toISOString().slice(0, 10);
@@ -15813,6 +15868,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             const recId = (typeof crypto !== 'undefined' && crypto.randomUUID) ? crypto.randomUUID() : 'trn_' + Date.now() + Math.random().toString().slice(2, 6);
             dbItems.push({
               id: recId,
+              reference_no: refNoVal,
               transmittal_date: rawDate,
               document_number: docNo || 'FOR-SIGNATURE',
               payee: payee || '-',
@@ -15840,9 +15896,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           localStorage.setItem('document_transmittals_cache', JSON.stringify(localCache));
 
           if (supabase) {
-            const { error: insertErr } = await supabase
-              .from('document_transmittals')
-              .upsert(dbItems, { onConflict: 'id' });
+            const { error: insertErr } = await upsertTransmittalsInBatches(dbItems);
             if (insertErr) {
               console.warn('Supabase document_transmittals upsert error:', insertErr.message || insertErr);
             }
@@ -15875,13 +15929,14 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         if (typeof window.showSystemAlert === 'function') {
           window.showSystemAlert(
             'Transmittal Recorded',
-            `Successfully recorded ${items.length} document(s) to the Transmittal Master Registry & Audit Trail.`,
+            `Successfully recorded ${items.length} document(s) under Reference No. ${refNoVal} to the Transmittal Master Registry & Audit Trail.`,
             'success'
           );
         }
 
         // 3. Open printable transmittal sheet
         openTransmittalPrintSheet({
+          referenceNo: refNoVal,
           to: toVal,
           from: fromVal,
           items: items
@@ -15900,6 +15955,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           : nowIso.slice(0, 10);
         return {
           id: String(r.id || `trn_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`),
+          reference_no: String(r.reference_no || '').trim(),
           transmittal_date: safeDate,
           document_number: String(r.document_number || 'FOR-SIGNATURE').trim(),
           payee: String(r.payee || '-').trim(),
@@ -15927,10 +15983,14 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           const chunk = rows.slice(i, i + batchSize).map(normalizeTransmittalForSupabase);
           let { error } = await supabase.from('document_transmittals').upsert(chunk, { onConflict: 'id' });
           if (error) {
-            // Fallback without optional extended columns if remote table hasn't added them yet
-            const coreChunk = chunk.map(({ expense_account, rfp_status, paid_transmittal_no, paid_transmitted_at, ...core }) => core);
-            const fallbackRes = await supabase.from('document_transmittals').upsert(coreChunk, { onConflict: 'id' });
-            if (fallbackRes.error) return { synced, error: fallbackRes.error };
+            // Try keeping reference_no while stripping RFP extended columns first, then strip all optional columns if needed
+            const withRefChunk = chunk.map(({ expense_account, rfp_status, paid_transmittal_no, paid_transmitted_at, ...rest }) => rest);
+            let fallbackRes = await supabase.from('document_transmittals').upsert(withRefChunk, { onConflict: 'id' });
+            if (fallbackRes.error) {
+              const coreChunk = withRefChunk.map(({ reference_no, ...core }) => core);
+              fallbackRes = await supabase.from('document_transmittals').upsert(coreChunk, { onConflict: 'id' });
+              if (fallbackRes.error) return { synced, error: fallbackRes.error };
+            }
           }
           synced += chunk.length;
         }
@@ -16066,13 +16126,15 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             } else if (existing) {
               const incTime = new Date(norm.updated_at || 0).getTime();
               const exTime = new Date(existing.updated_at || 0).getTime();
-              const hasNewMeta = (norm.expense_account && !existing.expense_account)
+              const hasNewMeta = (norm.reference_no && !existing.reference_no)
+                || (norm.expense_account && !existing.expense_account)
                 || (norm.rfp_status === 'Paid' && existing.rfp_status !== 'Paid')
                 || (norm.paid_transmittal_no && !existing.paid_transmittal_no);
               if (incTime > exTime || hasNewMeta) {
                 toMerge.push({
                   ...existing,
                   ...norm,
+                  reference_no: norm.reference_no || existing.reference_no || '',
                   expense_account: norm.expense_account || existing.expense_account || '',
                   rfp_status: norm.rfp_status || existing.rfp_status || 'Processing',
                   paid_transmittal_no: norm.paid_transmittal_no || existing.paid_transmittal_no || ''
@@ -16146,9 +16208,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           return;
         }
 
-        let csv = 'Date,Document Number,Type of Document,Payee,Project / Department,Description,Amount,Recipient,Sender,Status\n';
+        let csv = 'Reference No.,Date,Document Number,Type of Document,Payee,Project / Department,Description,Amount,Recipient,Sender,Status\n';
         records.forEach(r => {
-          csv += `"${r.transmittal_date}","${r.document_number}","${r.document_type || ''}","${(r.payee || '').replace(/"/g, '""')}","${r.department || ''}","${(r.description || '').replace(/"/g, '""')}","${r.amount || 0}","${r.recipient || ''}","${r.sender || ''}","${r.status || ''}"\n`;
+          csv += `"${(r.reference_no || '').replace(/"/g, '""')}","${r.transmittal_date}","${r.document_number}","${r.document_type || ''}","${(r.payee || '').replace(/"/g, '""')}","${r.department || ''}","${(r.description || '').replace(/"/g, '""')}","${r.amount || 0}","${r.recipient || ''}","${r.sender || ''}","${r.status || ''}"\n`;
         });
 
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -16170,6 +16232,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         }
 
         openTransmittalPrintSheet({
+          referenceNo: record.reference_no || '',
           to: record.recipient || 'Office of the President',
           from: record.sender || 'HRAD',
           items: [{
@@ -16198,6 +16261,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         }
 
         const idInput = document.getElementById('trnEditId');
+        const refNoInput = document.getElementById('trnEditRefNo');
         const dateInput = document.getElementById('trnEditDate');
         const docNoInput = document.getElementById('trnEditDocNo');
         const docNoBadge = document.getElementById('trnEditDocNoBadge');
@@ -16210,6 +16274,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         const senderInput = document.getElementById('trnEditSender');
 
         if (idInput) idInput.value = rec.id;
+        if (refNoInput) refNoInput.value = rec.reference_no || '';
         if (dateInput) dateInput.value = rec.transmittal_date || '';
         if (docNoInput) docNoInput.value = rec.document_number || '';
         if (docNoBadge) docNoBadge.textContent = rec.document_number || rec.id;
@@ -16278,6 +16343,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         const id = document.getElementById('trnEditId')?.value;
         if (!id) return;
 
+        const refNoVal = (document.getElementById('trnEditRefNo')?.value || '').trim();
         const dateVal = document.getElementById('trnEditDate')?.value || '';
         const docNoVal = (document.getElementById('trnEditDocNo')?.value || '').trim();
         const typeVal = document.getElementById('trnEditType')?.value || 'Document for Signature';
@@ -16308,6 +16374,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
         const updatedRecord = {
           ...records[recIndex],
+          reference_no: refNoVal,
           transmittal_date: dateVal,
           document_number: docNoVal,
           document_type: typeVal,
@@ -16339,7 +16406,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         // Persist to Supabase if connected
         try {
           if (typeof supabase !== 'undefined' && supabase) {
-            supabase.from('document_transmittals').update({
+            const coreUpdatePayload = {
               transmittal_date: dateVal,
               document_number: docNoVal,
               document_type: typeVal,
@@ -16350,8 +16417,16 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               recipient: recipientVal,
               sender: senderVal,
               updated_at: new Date().toISOString()
+            };
+            supabase.from('document_transmittals').update({
+              reference_no: refNoVal,
+              ...coreUpdatePayload
             }).eq('id', id).then(({ error }) => {
-              if (error) console.warn('Supabase transmittal update notice:', error);
+              if (error) {
+                supabase.from('document_transmittals').update(coreUpdatePayload).eq('id', id).then(({ error: fbErr }) => {
+                  if (fbErr) console.warn('Supabase transmittal update notice:', fbErr);
+                });
+              }
             });
           }
         } catch (err) {
@@ -16359,6 +16434,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         }
 
         closeUpdateTransmittalModal();
+        refreshTransmittalReferenceField(false);
         updateTransmittalStats();
         filterDocumentTransmittals();
 
@@ -22617,6 +22693,15 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           <div
             style="display:grid; grid-template-columns: 1fr 1fr; gap:14px; background:#f8fafc; padding:18px; border-radius:8px; border:1px solid var(--border); margin-bottom:20px;"
             class="trn-modal-grid">
+            <div style="grid-column: span 2;">
+              <label
+                style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px; text-transform:uppercase;">
+                <i class="fa-solid fa-hashtag" style="color:var(--accent);"></i> Reference No.
+              </label>
+              <input type="text" id="trnEditRefNo" placeholder="e.g. ADM-FS-00001"
+                style="width:100%; padding:8px 10px; border-radius:6px; border:1px solid var(--border); font-size:0.85rem; font-family:monospace; font-weight:800; color:var(--primary); background:white;">
+            </div>
+
             <div>
               <label
                 style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px; text-transform:uppercase;">
