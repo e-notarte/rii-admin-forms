@@ -4420,6 +4420,284 @@
       color: #f1f5f9 !important;
       border-color: #475569 !important;
     }
+
+    /* ============================================================
+       ASSET REGISTRY MODULE STYLES (RESPONSIVE TABLE + NATIVE DIALOG)
+       ============================================================ */
+    .asset-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .asset-stat-card {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+    }
+
+    .asset-stat-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+
+    .asset-stat-val {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--primary);
+      line-height: 1.15;
+    }
+
+    .asset-stat-lbl {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-top: 2px;
+    }
+
+    .asset-filter-bar {
+      display: grid;
+      grid-template-columns: minmax(220px, 1.8fr) repeat(4, minmax(145px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .asset-filter-bar input,
+    .asset-filter-bar select {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.82rem;
+      background: white;
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    .asset-table-wrapper {
+      overflow: auto;
+      max-inline-size: 100%;
+      max-block-size: min(640px, 72vh);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      container-type: inline-size;
+    }
+
+    .asset-table-wrapper:focus-visible {
+      outline: 2px solid #0284c7;
+      outline-offset: 2px;
+    }
+
+    .asset-registry-table {
+      width: 100%;
+      min-width: 1120px;
+      border-collapse: separate;
+      border-spacing: 0;
+      font-size: 0.82rem;
+      --label-1: "Asset No.";
+      --label-2: "Classification & Category";
+      --label-3: "Item Details";
+      --label-4: "Assignee & Dept";
+      --label-5: "Project & Location";
+      --label-6: "Status";
+      --label-7: "Actions";
+    }
+
+    .asset-registry-table caption.sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .asset-registry-table thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 2;
+    }
+
+    .asset-registry-table thead th {
+      background: #1E355F;
+      color: white;
+      padding: 11px 12px;
+      font-weight: 700;
+      text-align: left;
+      white-space: nowrap;
+      border-bottom: 2px solid #0f172a;
+    }
+
+    .asset-registry-table tbody th,
+    .asset-registry-table tbody td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+      background: white;
+      text-align: left;
+      font-weight: normal;
+    }
+
+    .asset-registry-table tbody th {
+      position: sticky;
+      inset-inline-start: 0;
+      z-index: 1;
+      box-shadow: 1px 0 0 var(--border);
+    }
+
+    .asset-registry-table tbody tr:hover th,
+    .asset-registry-table tbody tr:hover td {
+      background: #f8fafc;
+    }
+
+    .asset-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .asset-pill.ok { background: #dcfce7; color: #15803d; }
+    .asset-pill.warn { background: #fef3c7; color: #b45309; }
+    .asset-pill.danger { background: #fee2e2; color: #b91c1c; }
+    .asset-pill.muted { background: #f1f5f9; color: #475569; }
+    .asset-pill.info { background: #e0f2fe; color: #0369a1; }
+
+    dialog.asset-dialog:modal {
+      overscroll-behavior: contain;
+      max-width: 820px;
+      width: min(94vw, 820px);
+    }
+
+    dialog.asset-dialog::backdrop {
+      overflow: hidden;
+      overscroll-behavior: contain;
+    }
+
+    .asset-detail-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px 16px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px;
+      font-size: 0.83rem;
+    }
+
+    .asset-detail-item strong {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .asset-detail-item span {
+      color: var(--primary);
+      font-weight: 600;
+      word-break: break-word;
+    }
+
+    @media (max-width: 1100px) {
+      .asset-filter-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @container (width < 640px) {
+      .asset-registry-table {
+        min-width: 0;
+      }
+      .asset-registry-table,
+      .asset-registry-table thead,
+      .asset-registry-table tbody,
+      .asset-registry-table tr,
+      .asset-registry-table th,
+      .asset-registry-table td {
+        display: block;
+      }
+      .asset-registry-table thead {
+        display: none;
+      }
+      .asset-registry-table tbody tr {
+        margin-block-end: 12px;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+      }
+      .asset-registry-table tbody th {
+        position: sticky;
+        inset-block-start: 0;
+        z-index: 2;
+        background: #f1f5f9;
+        box-shadow: none;
+      }
+      .asset-registry-table tbody td::before {
+        display: block;
+        font-size: 0.68rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        color: var(--text-muted);
+        margin-bottom: 2px;
+      }
+      .asset-registry-table tbody td:nth-child(2)::before { content: var(--label-2); }
+      .asset-registry-table tbody td:nth-child(3)::before { content: var(--label-3); }
+      .asset-registry-table tbody td:nth-child(4)::before { content: var(--label-4); }
+      .asset-registry-table tbody td:nth-child(5)::before { content: var(--label-5); }
+      .asset-registry-table tbody td:nth-child(6)::before { content: var(--label-6); }
+      .asset-registry-table tbody td:nth-child(7)::before { content: var(--label-7); }
+    }
+
+    body.dark-mode .asset-stat-card,
+    body.dark-mode .asset-registry-table tbody th,
+    body.dark-mode .asset-registry-table tbody td {
+      background: var(--bg-surface);
+      border-color: var(--border);
+      color: #f8fafc;
+    }
+
+    body.dark-mode .asset-stat-val,
+    body.dark-mode .asset-detail-item span {
+      color: #f8fafc;
+    }
+
+    body.dark-mode .asset-filter-bar input,
+    body.dark-mode .asset-filter-bar select,
+    body.dark-mode .asset-detail-grid {
+      background: #0f172a;
+      color: #f8fafc;
+      border-color: var(--border);
+    }
+
+    body.dark-mode .asset-registry-table tbody tr:hover th,
+    body.dark-mode .asset-registry-table tbody tr:hover td {
+      background: #1e293b;
+    }
+
   </style>
 </head>
 
@@ -4517,6 +4795,12 @@
           <i class="fa-solid fa-money-bill-wave"></i>
         </span>
         <span class="nav-title">Petty Cash Entry</span>
+      </a>
+      <a href="#" class="nav-link" data-asset-registry onclick="return switchView('view-asset-registry', this)">
+        <span class="nav-icon-wrapper">
+          <i class="fa-solid fa-boxes-packing"></i>
+        </span>
+        <span class="nav-title">Asset Registry</span>
       </a>
     </nav>
 
@@ -7093,6 +7377,153 @@
         </div>
       </div>
 
+
+      <!-- ASSET REGISTRY VIEW (SUPABASE SYNCED - Asset List1.xlsx) -->
+      <div id="view-asset-registry" class="view-section">
+        <div class="page-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h1 style="margin:0;"><i class="fa-solid fa-boxes-packing" style="color:var(--accent);"></i> Asset Registry &amp; Accountability</h1>
+            <p style="margin:4px 0 0; font-size:0.83rem; color:var(--text-muted);" id="assetRegistrySubtitle">
+              Master registry of company assets, assignees, locations, and accountability status synced live via Supabase.
+            </p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn-primary" onclick="openAssetFormDialog()"
+              style="background:#16a34a; font-size:0.82rem; padding:8px 14px; font-weight:700;">
+              <i class="fa-solid fa-plus"></i> Add Asset
+            </button>
+            <button type="button" class="btn-primary" id="btnRefreshAssetCloud" onclick="loadAssetRegistryModule({ force: true, notify: true })"
+              style="background:#4f46e5; font-size:0.82rem; padding:8px 14px; font-weight:700;">
+              <i class="fa-solid fa-cloud-arrow-down"></i> Sync Cloud
+            </button>
+            <button type="button" class="btn-primary" onclick="exportAssetRegistryCSV()"
+              style="background:#0284c7; font-size:0.82rem; padding:8px 14px; font-weight:700;">
+              <i class="fa-solid fa-file-csv"></i> Export CSV
+            </button>
+            <button type="button" class="btn-primary" onclick="exportAssetRegistryJSON()"
+              style="background:#1E355F; font-size:0.82rem; padding:8px 14px; font-weight:700;">
+              <i class="fa-solid fa-file-code"></i> Export JSON
+            </button>
+          </div>
+        </div>
+
+        <!-- Live KPI Summary Cards -->
+        <div class="asset-stats-grid">
+          <div class="asset-stat-card">
+            <div class="asset-stat-icon" style="background:#e0f2fe; color:#0369a1;"><i class="fa-solid fa-cubes"></i></div>
+            <div>
+              <div class="asset-stat-val" id="assetStatTotal">0</div>
+              <div class="asset-stat-lbl">Total Assets</div>
+            </div>
+          </div>
+          <div class="asset-stat-card">
+            <div class="asset-stat-icon" style="background:#dcfce7; color:#15803d;"><i class="fa-solid fa-circle-check"></i></div>
+            <div>
+              <div class="asset-stat-val" id="assetStatOperational" style="color:#15803d;">0</div>
+              <div class="asset-stat-lbl">Operational / Active</div>
+            </div>
+          </div>
+          <div class="asset-stat-card">
+            <div class="asset-stat-icon" style="background:#fef3c7; color:#b45309;"><i class="fa-solid fa-file-circle-exclamation"></i></div>
+            <div>
+              <div class="asset-stat-val" id="assetStatPending" style="color:#b45309;">0</div>
+              <div class="asset-stat-lbl">Pending Docs / Unassigned</div>
+            </div>
+          </div>
+          <div class="asset-stat-card">
+            <div class="asset-stat-icon" style="background:#f1f5f9; color:#475569;"><i class="fa-solid fa-right-left"></i></div>
+            <div>
+              <div class="asset-stat-val" id="assetStatTransferred" style="color:#475569;">0</div>
+              <div class="asset-stat-lbl">Transferred / Cancelled</div>
+            </div>
+          </div>
+          <div class="asset-stat-card">
+            <div class="asset-stat-icon" style="background:#fee2e2; color:#b91c1c;"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+            <div>
+              <div class="asset-stat-val" id="assetStatDefective" style="color:#b91c1c;">0</div>
+              <div class="asset-stat-lbl">Defective / Under Repair</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Master Registry Card -->
+        <div class="data-card" style="padding: 20px;">
+          <!-- Search & Filter Controls -->
+          <div class="asset-filter-bar">
+            <input type="search" id="assetSearchInput"
+              placeholder="Search asset #, accountability #, category, brand, serial, assignee, location..."
+              aria-label="Search assets" oninput="filterAssetRegistry()">
+            <select id="assetFilterClassification" aria-label="Filter by classification" onchange="filterAssetRegistry()">
+              <option value="ALL">All Classifications</option>
+            </select>
+            <select id="assetFilterProject" aria-label="Filter by project" onchange="filterAssetRegistry()">
+              <option value="ALL">All Projects</option>
+            </select>
+            <select id="assetFilterStatus" aria-label="Filter by asset status" onchange="filterAssetRegistry()">
+              <option value="ALL">All Asset Status</option>
+            </select>
+            <select id="assetFilterAcctStatus" aria-label="Filter by accountability status" onchange="filterAssetRegistry()">
+              <option value="ALL">All Accountability</option>
+            </select>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; font-size:0.8rem;">
+            <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600; color:var(--text-main);">
+              <input type="checkbox" id="assetHideArchivedToggle" class="rfp-select-checkbox" onchange="filterAssetRegistry()">
+              Hide Transferred / Cancelled / Archived records
+            </label>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span id="assetCloudSyncBadge" style="font-size:0.76rem; color:var(--text-muted);">Ready</span>
+              <button type="button" onclick="resetAssetRegistryFilters()"
+                style="padding:5px 10px; border:1px solid var(--border); border-radius:6px; background:white; color:#475569; font-size:0.76rem; font-weight:600; cursor:pointer;">
+                <i class="fa-solid fa-filter-circle-xmark"></i> Reset Filters
+              </button>
+            </div>
+          </div>
+
+          <!-- Responsive Accessible Table -->
+          <div tabindex="0" role="region" aria-labelledby="assetRegistryTableCaption" class="asset-table-wrapper">
+            <table class="asset-registry-table">
+              <caption id="assetRegistryTableCaption" class="sr-only">Company Asset Registry and Accountability Records</caption>
+              <thead>
+                <tr>
+                  <th style="width:165px;">Asset No. / Acct. #</th>
+                  <th style="width:190px;">Classification &amp; Category</th>
+                  <th style="min-width:220px;">Brand, Specs &amp; Serial</th>
+                  <th style="width:185px;">Assignee &amp; Dept</th>
+                  <th style="width:195px;">Project &amp; Location</th>
+                  <th style="width:155px;">Status</th>
+                  <th style="width:135px; text-align:center;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="assetRegistryTableBody">
+                <tr>
+                  <td colspan="7" style="text-align:center; padding:34px; color:#64748b;">
+                    <i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i> Loading Asset Registry from Supabase...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Pagination Bar -->
+          <div class="pagination-bar" style="display:flex; justify-content:space-between; align-items:center; padding:12px 4px 2px; border-top:1px solid var(--border); margin-top:12px; flex-wrap:wrap; gap:10px;">
+            <div style="font-size:0.82rem; color:var(--text-muted);" id="assetPaginationInfo">Showing 0 of 0 assets</div>
+            <div class="page-controls" style="display:flex; gap:8px; align-items:center;">
+              <button type="button" class="page-btn" id="assetBtnPrev" onclick="changeAssetRegistryPage(-1)"
+                style="padding:5px 12px; border:1px solid var(--border); border-radius:5px; background:white; cursor:pointer; font-size:0.82rem;">
+                <i class="fa-solid fa-chevron-left"></i> Previous
+              </button>
+              <span id="assetCurrentPageNum" style="font-weight:700; font-size:0.82rem; padding:0 8px; color:var(--primary);">Page 1</span>
+              <button type="button" class="page-btn" id="assetBtnNext" onclick="changeAssetRegistryPage(1)"
+                style="padding:5px 12px; border:1px solid var(--border); border-radius:5px; background:white; cursor:pointer; font-size:0.82rem;">
+                Next <i class="fa-solid fa-chevron-right"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- DOCUMENT TRANSMITTAL MANAGEMENT VIEW -->
       <div id="view-transmittal" class="view-section">
         <!-- INTERACTIVE TRANSMITTAL TEMPLATE ENTRY FORM -->
@@ -8486,6 +8917,11 @@
         pin: null,
         editors: []
       },
+      'view-asset-registry': {
+        name: 'Asset Registry',
+        pin: null,
+        editors: []
+      },
       'view-lessees': {
         name: 'Data Registry',
         pin: '017',
@@ -8684,6 +9120,8 @@
         loadAccountApprovals();
       } else if (viewId === 'view-petty-cash' && typeof loadPettyCashModule === 'function') {
         loadPettyCashModule();
+      } else if (viewId === 'view-asset-registry' && typeof window.loadAssetRegistryModule === 'function') {
+        window.loadAssetRegistryModule();
       } else if (viewId === 'view-lessees' && typeof loadLesseesModule === 'function') {
         loadLesseesModule();
       } else if (viewId === 'view-transmittal' && typeof loadDocumentTransmittals === 'function') {
@@ -21077,6 +21515,684 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       let dashboardRefreshQueued = false;
       let dashboardRealtimeConnected = false;
 
+
+      // ========================================================
+      // ASSET REGISTRY & ACCOUNTABILITY MODULE (SUPABASE SYNC)
+      // On-demand paginated fetch + Realtime updates (Free-Tier friendly)
+      // ========================================================
+      const ASSET_REGISTRY_CACHE_KEY = 'rii_asset_registry_cache_v1';
+      window.allAssetRegistryRecords = [];
+      let assetRegistryFiltered = [];
+      let assetRegistryCurrentPage = 1;
+      const assetRegistryPageSize = 50;
+      let assetRegistryLoadedOnce = false;
+      let assetRegistryLoading = false;
+      window._assetRegistryNeedsSync = false;
+
+      function assetStatusPillClass(val) {
+        const s = String(val || '').toUpperCase();
+        if (s.includes('OPERATIONAL') || s.includes('FUNCTIONAL') || s.includes('USABLE') || s === 'ACTIVE') return 'ok';
+        if (s.includes('PENDING') || s.includes('UNASSIGNED') || s.includes('IDLE') || s.includes('REPAIR')) return 'warn';
+        if (s.includes('DEFECTIVE') || s.includes('SCRAP') || s.includes('NOT RETURN') || s === 'VOID') return 'danger';
+        if (s.includes('TRANSFERRED') || s.includes('CANCELLED') || s.includes('ARCHIVED')) return 'muted';
+        return 'info';
+      }
+
+      async function fetchAllAssetsFromSupabase() {
+        const allRows = [];
+        const batchSize = 1000;
+        for (let from = 0; from < 20000; from += batchSize) {
+          const { data, error } = await supabase
+            .from('asset_registry')
+            .select('*')
+            .order('updated_at', { ascending: false })
+            .order('id', { ascending: true })
+            .range(from, from + batchSize - 1);
+          if (error) return { data: null, error };
+          if (!Array.isArray(data) || data.length === 0) break;
+          allRows.push(...data);
+          if (data.length < batchSize) break;
+        }
+        return { data: allRows, error: null };
+      }
+
+      function populateAssetFilterDropdowns(records) {
+        const fillSelect = (elId, defaultLabel, values) => {
+          const el = document.getElementById(elId);
+          if (!el) return;
+          const prev = el.value || 'ALL';
+          const sorted = Array.from(new Set(values.map(v => String(v || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+          el.innerHTML = `<option value="ALL">${defaultLabel}</option>` + sorted.map(v =>
+            `<option value="${escapeBmHtml(v)}">${escapeBmHtml(v)}</option>`
+          ).join('');
+          if (prev !== 'ALL' && sorted.includes(prev)) el.value = prev;
+        };
+        fillSelect('assetFilterClassification', 'All Classifications', records.map(r => r.classification));
+        fillSelect('assetFilterProject', 'All Projects', records.map(r => r.project));
+        fillSelect('assetFilterStatus', 'All Asset Status', records.map(r => r.asset_status));
+        fillSelect('assetFilterAcctStatus', 'All Accountability', records.map(r => r.accountability_status));
+      }
+
+      function updateAssetRegistryStats() {
+        const list = window.allAssetRegistryRecords || [];
+        let operational = 0, pending = 0, transferred = 0, defective = 0;
+        list.forEach(r => {
+          const st = String(r.asset_status || '').toUpperCase();
+          const ac = String(r.accountability_status || '').toUpperCase();
+          if (st === 'OPERATIONAL' || st === 'FUNCTIONAL' || st === 'USABLE') operational++;
+          if (ac === 'PENDING DOCS' || ac === 'UNASSIGNED') pending++;
+          if (st === 'TRANSFERRED' || ac === 'CANCELLED' || ac === 'ARCHIVED') transferred++;
+          if (st === 'DEFECTIVE' || st === 'UNDER REPAIR' || st === 'NOT RETURN') defective++;
+        });
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setTxt('assetStatTotal', list.length.toLocaleString());
+        setTxt('assetStatOperational', operational.toLocaleString());
+        setTxt('assetStatPending', pending.toLocaleString());
+        setTxt('assetStatTransferred', transferred.toLocaleString());
+        setTxt('assetStatDefective', defective.toLocaleString());
+      }
+
+      window.loadAssetRegistryModule = async function (options = {}) {
+        const { force = false, notify = false } = options || {};
+        if (assetRegistryLoading) return;
+        if (assetRegistryLoadedOnce && !force && !window._assetRegistryNeedsSync && window.allAssetRegistryRecords.length > 0) {
+          renderAssetRegistryTable();
+          return;
+        }
+
+        assetRegistryLoading = true;
+        const badgeEl = document.getElementById('assetCloudSyncBadge');
+        const refreshBtn = document.getElementById('btnRefreshAssetCloud');
+        const origBtnHtml = refreshBtn ? refreshBtn.innerHTML : '';
+        if (badgeEl) badgeEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Syncing with Supabase...';
+        if (refreshBtn && force) {
+          refreshBtn.disabled = true;
+          refreshBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Syncing...';
+        }
+
+        // Fast render from local cache on first open while cloud loads
+        if (!assetRegistryLoadedOnce && window.allAssetRegistryRecords.length === 0) {
+          try {
+            const cached = JSON.parse(localStorage.getItem(ASSET_REGISTRY_CACHE_KEY) || '[]');
+            if (Array.isArray(cached) && cached.length > 0) {
+              window.allAssetRegistryRecords = cached;
+              populateAssetFilterDropdowns(cached);
+              updateAssetRegistryStats();
+              filterAssetRegistry(false);
+            }
+          } catch (_) { }
+        }
+
+        try {
+          const { data, error } = await fetchAllAssetsFromSupabase();
+          if (error) {
+            console.warn('Asset Registry Supabase fetch error:', error);
+            if (badgeEl) badgeEl.innerHTML = '<span style="color:#b45309;"><i class="fa-solid fa-triangle-exclamation"></i> Run supabase_asset_registry.sql in Supabase</span>';
+            if (window.allAssetRegistryRecords.length === 0) {
+              const tbody = document.getElementById('assetRegistryTableBody');
+              if (tbody) {
+                tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px; color:#b45309;">
+                  <i class="fa-solid fa-database" style="font-size:1.6rem; display:block; margin-bottom:8px;"></i>
+                  <strong>Asset Registry table not ready yet:</strong> ${escapeBmHtml(error.message || 'Table not found')}<br>
+                  <span style="font-size:0.78rem; color:#64748b;">Run <code>supabase_asset_registry.sql</code> in Supabase Database SQL Editor, then click <strong>Sync Cloud</strong>.</span>
+                </td></tr>`;
+              }
+            }
+            if (notify && typeof window.showSystemAlert === 'function') {
+              window.showSystemAlert('Asset Sync Notice', `Could not load public.asset_registry: ${error.message || error}. Please run supabase_asset_registry.sql in Supabase Database SQL Editor.`, 'warning');
+            }
+            return;
+          }
+
+          window.allAssetRegistryRecords = Array.isArray(data) ? data : [];
+          assetRegistryLoadedOnce = true;
+          window._assetRegistryNeedsSync = false;
+
+          try {
+            localStorage.setItem(ASSET_REGISTRY_CACHE_KEY, JSON.stringify(window.allAssetRegistryRecords));
+          } catch (_) { /* ignore quota error on large cache */ }
+
+          populateAssetFilterDropdowns(window.allAssetRegistryRecords);
+          updateAssetRegistryStats();
+          filterAssetRegistry(false);
+
+          if (badgeEl) {
+            badgeEl.innerHTML = `<span style="color:#15803d;"><i class="fa-solid fa-cloud-check"></i> Synced (${window.allAssetRegistryRecords.length.toLocaleString()} records)</span>`;
+          }
+          if (notify && typeof window.showSystemAlert === 'function') {
+            window.showSystemAlert('Asset Registry Synced', `Loaded ${window.allAssetRegistryRecords.length.toLocaleString()} asset record(s) from Supabase.`, 'success');
+          }
+        } catch (err) {
+          console.error('Asset Registry load error:', err);
+          if (badgeEl) badgeEl.innerHTML = '<span style="color:#b91c1c;">Sync failed</span>';
+        } finally {
+          assetRegistryLoading = false;
+          if (refreshBtn && force) {
+            refreshBtn.disabled = false;
+            refreshBtn.innerHTML = origBtnHtml;
+          }
+        }
+      };
+
+      window.filterAssetRegistry = function (resetPage = true) {
+        const search = (document.getElementById('assetSearchInput')?.value || '').trim().toLowerCase();
+        const cls = document.getElementById('assetFilterClassification')?.value || 'ALL';
+        const proj = document.getElementById('assetFilterProject')?.value || 'ALL';
+        const status = document.getElementById('assetFilterStatus')?.value || 'ALL';
+        const acctStatus = document.getElementById('assetFilterAcctStatus')?.value || 'ALL';
+        const hideArchived = Boolean(document.getElementById('assetHideArchivedToggle')?.checked);
+
+        const list = window.allAssetRegistryRecords || [];
+        assetRegistryFiltered = list.filter(r => {
+          if (cls !== 'ALL' && String(r.classification || '') !== cls) return false;
+          if (proj !== 'ALL' && String(r.project || '') !== proj) return false;
+          if (status !== 'ALL' && String(r.asset_status || '') !== status) return false;
+          if (acctStatus !== 'ALL' && String(r.accountability_status || '') !== acctStatus) return false;
+          if (hideArchived) {
+            const st = String(r.asset_status || '').toUpperCase();
+            const ac = String(r.accountability_status || '').toUpperCase();
+            const pr = String(r.project || '').toUpperCase();
+            if (st === 'TRANSFERRED' || ac === 'CANCELLED' || ac === 'ARCHIVED' || pr.startsWith('ARCHIVED')) return false;
+          }
+          if (search) {
+            const haystack = [
+              r.asset_number, r.accountability_number, r.classification, r.category,
+              r.brand_maker, r.specifications, r.serial_or_plate_no, r.model_no,
+              r.assignee, r.department, r.key_division, r.project, r.location, r.notes_remarks
+            ].join(' ').toLowerCase();
+            if (!haystack.includes(search)) return false;
+          }
+          return true;
+        });
+
+        if (resetPage) assetRegistryCurrentPage = 1;
+        renderAssetRegistryTable();
+      };
+
+      window.resetAssetRegistryFilters = function () {
+        const ids = ['assetSearchInput', 'assetFilterClassification', 'assetFilterProject', 'assetFilterStatus', 'assetFilterAcctStatus'];
+        ids.forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          el.value = el.tagName === 'SELECT' ? 'ALL' : '';
+        });
+        const chk = document.getElementById('assetHideArchivedToggle');
+        if (chk) chk.checked = false;
+        filterAssetRegistry(true);
+      };
+
+      window.changeAssetRegistryPage = function (delta) {
+        const maxPages = Math.max(1, Math.ceil(assetRegistryFiltered.length / assetRegistryPageSize));
+        assetRegistryCurrentPage = Math.max(1, Math.min(maxPages, assetRegistryCurrentPage + delta));
+        renderAssetRegistryTable();
+      };
+
+      function renderAssetRegistryTable() {
+        const tbody = document.getElementById('assetRegistryTableBody');
+        if (!tbody) return;
+
+        const total = assetRegistryFiltered.length;
+        const maxPages = Math.max(1, Math.ceil(total / assetRegistryPageSize));
+        if (assetRegistryCurrentPage > maxPages) assetRegistryCurrentPage = maxPages;
+
+        const start = (assetRegistryCurrentPage - 1) * assetRegistryPageSize;
+        const end = Math.min(start + assetRegistryPageSize, total);
+        const pageItems = assetRegistryFiltered.slice(start, end);
+
+        const infoEl = document.getElementById('assetPaginationInfo');
+        if (infoEl) {
+          infoEl.textContent = total === 0
+            ? 'Showing 0 of 0 assets'
+            : `Showing ${(start + 1).toLocaleString()} to ${end.toLocaleString()} of ${total.toLocaleString()} assets (Total in registry: ${(window.allAssetRegistryRecords || []).length.toLocaleString()})`;
+        }
+        const pageNumEl = document.getElementById('assetCurrentPageNum');
+        if (pageNumEl) pageNumEl.textContent = `Page ${assetRegistryCurrentPage} of ${maxPages}`;
+        const prevBtn = document.getElementById('assetBtnPrev');
+        if (prevBtn) prevBtn.disabled = (assetRegistryCurrentPage <= 1);
+        const nextBtn = document.getElementById('assetBtnNext');
+        if (nextBtn) nextBtn.disabled = (assetRegistryCurrentPage >= maxPages);
+
+        if (total === 0) {
+          tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:34px; color:#64748b;">
+            <i class="fa-solid fa-box-open" style="font-size:1.8rem; color:#cbd5e1; display:block; margin-bottom:8px;"></i>
+            No assets match your current search or filters.
+          </td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = pageItems.map(r => {
+          const safeId = escapeBmHtml(r.id);
+          const assetNo = escapeBmHtml(r.asset_number || '(No Asset #)');
+          const acctNo = escapeBmHtml(r.accountability_number || '-');
+          const serialLine = (r.serial_or_plate_no && !/^n\/a$/i.test(r.serial_or_plate_no))
+            ? `<div style="font-size:0.73rem; color:var(--text-muted); font-family:monospace;">${escapeBmHtml(r.serial_or_plate_no)}</div>` : '';
+          const brandModel = [r.brand_maker, r.model_no].filter(v => v && !/^n\/a$/i.test(v)).join(' • ');
+
+          return `<tr>
+            <th scope="row">
+              <div style="font-family:monospace; font-weight:800; color:var(--primary); font-size:0.83rem;">${assetNo}</div>
+              <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">${acctNo}</div>
+            </th>
+            <td>
+              <span class="asset-pill info" style="margin-bottom:4px;">${escapeBmHtml(r.classification || 'UNCLASSIFIED')}</span>
+              <div style="font-weight:700; color:var(--text-main); font-size:0.82rem;">${escapeBmHtml(r.category || '-')}</div>
+            </td>
+            <td>
+              ${brandModel ? `<div style="font-weight:700; color:var(--primary); font-size:0.8rem;">${escapeBmHtml(brandModel)}</div>` : ''}
+              <div style="font-size:0.78rem; color:var(--text-main); line-height:1.3;">${escapeBmHtml(r.specifications || '-')}</div>
+              ${serialLine}
+            </td>
+            <td>
+              <div style="font-weight:700; color:var(--text-main); font-size:0.81rem;">${escapeBmHtml(r.assignee || 'Unassigned')}</div>
+              <div style="font-size:0.73rem; color:var(--text-muted);">${escapeBmHtml(r.department || '-')}${r.key_division ? ' • ' + escapeBmHtml(r.key_division) : ''}</div>
+            </td>
+            <td>
+              <div style="font-weight:700; color:var(--primary); font-size:0.79rem;">${escapeBmHtml(r.project || '-')}</div>
+              <div style="font-size:0.73rem; color:var(--text-muted); line-height:1.3;">${escapeBmHtml(r.location || '-')}</div>
+            </td>
+            <td>
+              <div style="display:flex; flex-direction:column; gap:4px; align-items:flex-start;">
+                <span class="asset-pill ${assetStatusPillClass(r.asset_status)}">${escapeBmHtml(r.asset_status || '-')}</span>
+                <span class="asset-pill ${assetStatusPillClass(r.accountability_status)}">${escapeBmHtml(r.accountability_status || '-')}</span>
+              </div>
+            </td>
+            <td style="text-align:center; white-space:nowrap;">
+              <div style="display:inline-flex; gap:5px; align-items:center;">
+                <button type="button" onclick="openAssetDetailDialog('${safeId}')" title="View Details &amp; Print Slip"
+                  style="padding:5px 8px; border:none; border-radius:5px; background:#1E355F; color:white; cursor:pointer; font-size:0.75rem;">
+                  <i class="fa-solid fa-eye"></i>
+                </button>
+                <button type="button" onclick="openAssetFormDialog('${safeId}')" title="Edit Asset"
+                  style="padding:5px 8px; border:none; border-radius:5px; background:#0284c7; color:white; cursor:pointer; font-size:0.75rem;">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                <button type="button" onclick="confirmDeleteAssetRecord('${safeId}')" title="Delete Asset"
+                  style="padding:5px 8px; border:none; border-radius:5px; background:#ef4444; color:white; cursor:pointer; font-size:0.75rem;">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </td>
+          </tr>`;
+        }).join('');
+      }
+
+      function populateAssetFormDatalists() {
+        const list = window.allAssetRegistryRecords || [];
+        const fillList = (id, values) => {
+          const dl = document.getElementById(id);
+          if (!dl) return;
+          const uniq = Array.from(new Set(values.map(v => String(v || '').trim()).filter(Boolean))).sort((a, b) => a.localeCompare(b));
+          dl.innerHTML = uniq.map(v => `<option value="${escapeBmHtml(v)}"></option>`).join('');
+        };
+        const regDepts = (window.DataRegistryHelper && typeof window.DataRegistryHelper.getDepartments === 'function')
+          ? window.DataRegistryHelper.getDepartments().map(d => d.name || d.code) : [];
+        const regCompanies = (window.DataRegistryHelper && typeof window.DataRegistryHelper.getCompanies === 'function')
+          ? window.DataRegistryHelper.getCompanies().map(c => c.name || c.code) : [];
+
+        fillList('assetClassificationList', list.map(r => r.classification));
+        fillList('assetCategoryList', list.map(r => r.category));
+        fillList('assetProjectList', list.map(r => r.project));
+        fillList('assetDeptList', [...regDepts, ...list.map(r => r.department)]);
+        fillList('assetCompanyList', ['R-II BUILDERS, INC.', ...regCompanies, ...list.map(r => r.company)]);
+        fillList('assetLocationList', list.map(r => r.location));
+      }
+
+      window.openAssetFormDialog = function (id = null) {
+        const dialog = document.getElementById('assetRegistryFormDialog');
+        const form = document.getElementById('assetRegistryForm');
+        if (!dialog || !form) return;
+
+        populateAssetFormDatalists();
+        form.reset();
+
+        const rec = id ? (window.allAssetRegistryRecords || []).find(r => String(r.id) === String(id)) : null;
+        const titleEl = document.getElementById('assetFormDialogTitle');
+        if (titleEl) {
+          titleEl.innerHTML = rec
+            ? '<i class="fa-solid fa-pen-to-square" style="color:#0284c7;"></i> Edit Asset Record'
+            : '<i class="fa-solid fa-plus-circle" style="color:#16a34a;"></i> Add New Asset Record';
+        }
+
+        const setV = (elId, val) => { const el = document.getElementById(elId); if (el) el.value = val ?? ''; };
+        setV('assetEditId', rec ? rec.id : '');
+        setV('assetEditNumber', rec ? rec.asset_number : '');
+        setV('assetEditAcctNumber', rec ? rec.accountability_number : '');
+        setV('assetEditAcctStatus', rec ? (rec.accountability_status || 'ACTIVE') : 'ACTIVE');
+        setV('assetEditRecordDate', rec ? (rec.record_date || '') : new Date().toISOString().slice(0, 10));
+        setV('assetEditClassification', rec ? rec.classification : 'OFFICE EQUIPMENT');
+        setV('assetEditCategory', rec ? rec.category : '');
+        setV('assetEditBrand', rec ? rec.brand_maker : '');
+        setV('assetEditModel', rec ? rec.model_no : '');
+        setV('assetEditSerial', rec ? rec.serial_or_plate_no : '');
+        setV('assetEditSpecs', rec ? rec.specifications : '');
+        setV('assetEditAssignee', rec ? rec.assignee : '');
+        setV('assetEditDepartment', rec ? rec.department : 'HRAD');
+        setV('assetEditDivision', rec ? (rec.key_division || 'HEAD OFFICE') : 'HEAD OFFICE');
+        setV('assetEditProject', rec ? rec.project : 'RII MAIN');
+        setV('assetEditLocation', rec ? rec.location : 'MALAKAS ST. DILIMAN, QUEZON CITY');
+        setV('assetEditCompany', rec ? (rec.company || 'R-II BUILDERS, INC.') : 'R-II BUILDERS, INC.');
+        setV('assetEditModeAcq', rec ? (rec.mode_of_acquisition || 'PURCHASED') : 'PURCHASED');
+        setV('assetEditStatus', rec ? (rec.asset_status || 'OPERATIONAL') : 'OPERATIONAL');
+        setV('assetEditVendor', rec ? rec.vendor_donor : '');
+        setV('assetEditPurchaseRef', rec ? rec.purchase_reference : '');
+        setV('assetEditAcqDate', rec ? (rec.acquisition_date || '') : '');
+        setV('assetEditDateAssigned', rec ? (rec.date_assigned || '') : '');
+        setV('assetEditCancelDate', rec ? (rec.cancellation_date || '') : '');
+        setV('assetEditNotes', rec ? rec.notes_remarks : '');
+
+        if (!dialog.open) dialog.showModal();
+      };
+
+      window.closeAssetFormDialog = function () {
+        const dialog = document.getElementById('assetRegistryFormDialog');
+        if (dialog && dialog.open) dialog.close();
+      };
+
+      window.saveAssetRegistryForm = async function (event) {
+        if (event) event.preventDefault();
+        const getV = (id) => (document.getElementById(id)?.value || '').trim();
+        const existingId = getV('assetEditId');
+        const id = existingId || `asset_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+        const nowIso = new Date().toISOString();
+
+        const payload = {
+          id,
+          record_date: getV('assetEditRecordDate') || null,
+          accountability_number: getV('assetEditAcctNumber'),
+          accountability_status: getV('assetEditAcctStatus') || 'ACTIVE',
+          asset_number: getV('assetEditNumber'),
+          classification: getV('assetEditClassification'),
+          category: getV('assetEditCategory'),
+          brand_maker: getV('assetEditBrand'),
+          specifications: getV('assetEditSpecs'),
+          serial_or_plate_no: getV('assetEditSerial'),
+          model_no: getV('assetEditModel'),
+          location: getV('assetEditLocation'),
+          company: getV('assetEditCompany') || 'R-II BUILDERS, INC.',
+          key_division: getV('assetEditDivision') || 'HEAD OFFICE',
+          project: getV('assetEditProject'),
+          mode_of_acquisition: getV('assetEditModeAcq') || 'PURCHASED',
+          assignee: getV('assetEditAssignee'),
+          asset_status: getV('assetEditStatus') || 'OPERATIONAL',
+          department: getV('assetEditDepartment'),
+          vendor_donor: getV('assetEditVendor'),
+          budget_reference: '',
+          purchase_reference: getV('assetEditPurchaseRef'),
+          acquisition_date: getV('assetEditAcqDate') || null,
+          date_assigned: getV('assetEditDateAssigned') || null,
+          notes_remarks: getV('assetEditNotes'),
+          cancellation_date: getV('assetEditCancelDate') || null,
+          updated_at: nowIso
+        };
+
+        if (!payload.asset_number || !payload.category) {
+          if (typeof window.showSystemAlert === 'function') {
+            window.showSystemAlert('Required Fields', 'Asset Number and Category are required.', 'warning');
+          }
+          return;
+        }
+
+        const saveBtn = document.getElementById('btnSaveAssetRecord');
+        const origHtml = saveBtn ? saveBtn.innerHTML : '';
+        if (saveBtn) {
+          saveBtn.disabled = true;
+          saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+        }
+
+        try {
+          const { data, error } = await supabase
+            .from('asset_registry')
+            .upsert([payload], { onConflict: 'id' })
+            .select('*');
+
+          if (error) {
+            if (typeof window.showSystemAlert === 'function') {
+              window.showSystemAlert('Save Failed', `Could not save asset to Supabase: ${error.message || error}`, 'error');
+            }
+            return;
+          }
+
+          const saved = (Array.isArray(data) && data[0]) ? data[0] : payload;
+          const idx = window.allAssetRegistryRecords.findIndex(r => String(r.id) === String(id));
+          if (idx >= 0) window.allAssetRegistryRecords[idx] = saved;
+          else window.allAssetRegistryRecords.unshift(saved);
+
+          try {
+            localStorage.setItem(ASSET_REGISTRY_CACHE_KEY, JSON.stringify(window.allAssetRegistryRecords));
+          } catch (_) { }
+
+          populateAssetFilterDropdowns(window.allAssetRegistryRecords);
+          updateAssetRegistryStats();
+          filterAssetRegistry(false);
+          closeAssetFormDialog();
+
+          if (typeof window.showSystemAlert === 'function') {
+            window.showSystemAlert(
+              existingId ? 'Asset Updated' : 'Asset Added',
+              `Asset "${saved.asset_number}" (${saved.category}) has been saved and synced across all accounts.`,
+              'success'
+            );
+          }
+        } finally {
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = origHtml;
+          }
+        }
+      };
+
+      let currentViewingAssetId = null;
+
+      window.openAssetDetailDialog = function (id) {
+        const rec = (window.allAssetRegistryRecords || []).find(r => String(r.id) === String(id));
+        const dialog = document.getElementById('assetRegistryDetailDialog');
+        const body = document.getElementById('assetDetailDialogBody');
+        if (!rec || !dialog || !body) return;
+
+        currentViewingAssetId = rec.id;
+        const fields = [
+          ['Asset Number', rec.asset_number],
+          ['Accountability No.', rec.accountability_number],
+          ['Asset Status', rec.asset_status],
+          ['Accountability Status', rec.accountability_status],
+          ['Classification', rec.classification],
+          ['Category', rec.category],
+          ['Brand / Maker', rec.brand_maker],
+          ['Model No.', rec.model_no],
+          ['Serial / Plate No.', rec.serial_or_plate_no],
+          ['Mode of Acquisition', rec.mode_of_acquisition],
+          ['Assignee', rec.assignee],
+          ['Department', rec.department],
+          ['Key Division', rec.key_division],
+          ['Project', rec.project],
+          ['Company', rec.company],
+          ['Location', rec.location],
+          ['Record Date', rec.record_date],
+          ['Acquisition Date', rec.acquisition_date],
+          ['Date Assigned', rec.date_assigned],
+          ['Cancellation Date', rec.cancellation_date],
+          ['Vendor / Donor', rec.vendor_donor],
+          ['Purchase Reference', rec.purchase_reference],
+          ['Specifications', rec.specifications],
+          ['Notes & Remarks', rec.notes_remarks]
+        ];
+
+        body.innerHTML = fields.map(([lbl, val]) => `
+          <div class="asset-detail-item" ${(lbl === 'Specifications' || lbl === 'Notes & Remarks') ? 'style="grid-column: span 2;"' : ''}>
+            <strong>${escapeBmHtml(lbl)}</strong>
+            <span>${escapeBmHtml(val || '-')}</span>
+          </div>`).join('');
+
+        if (!dialog.open) dialog.showModal();
+      };
+
+      window.closeAssetDetailDialog = function () {
+        const dialog = document.getElementById('assetRegistryDetailDialog');
+        if (dialog && dialog.open) dialog.close();
+      };
+
+      window.editCurrentViewingAsset = function () {
+        const id = currentViewingAssetId;
+        closeAssetDetailDialog();
+        if (id) openAssetFormDialog(id);
+      };
+
+      window.printAssetAccountabilitySlip = function (id) {
+        const targetId = id || currentViewingAssetId;
+        const r = (window.allAssetRegistryRecords || []).find(x => String(x.id) === String(targetId));
+        if (!r) return;
+
+        const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Asset Accountability Slip - ${escapeBmHtml(r.asset_number)}</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 28px; color: #0f172a; }
+            .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1E355F; padding-bottom: 12px; margin-bottom: 18px; }
+            h1 { margin: 0; font-size: 18px; color: #1E355F; }
+            table { width: 100%; border-collapse: collapse; margin-bottom: 22px; font-size: 12.5px; }
+            th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+            th { background: #f1f5f9; width: 22%; color: #334155; }
+            .sigs { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin-top: 40px; text-align: center; font-size: 12px; }
+            .sig-line { border-top: 1px solid #0f172a; padding-top: 6px; font-weight: 700; margin-top: 38px; }
+            @media print { .no-print { display: none; } body { padding: 0; } }
+          </style></head><body>
+          <div class="no-print" style="margin-bottom:14px;">
+            <button onclick="window.print()" style="padding:8px 16px; background:#16a34a; color:#fff; border:none; border-radius:4px; font-weight:700; cursor:pointer;">Print Slip</button>
+            <button onclick="window.close()" style="padding:8px 14px; background:#64748b; color:#fff; border:none; border-radius:4px; margin-left:8px; cursor:pointer;">Close</button>
+          </div>
+          <div class="hdr">
+            <div><h1>R-II BUILDERS, INC.</h1><div style="font-size:12px; color:#475569;">ASSET ACCOUNTABILITY RECORD SLIP</div></div>
+            <div style="text-align:right;"><strong style="font-family:monospace; font-size:15px; color:#1E355F;">${escapeBmHtml(r.asset_number || '-')}</strong><div style="font-size:11.5px; color:#475569;">${escapeBmHtml(r.accountability_number || 'Unnumbered')}</div></div>
+          </div>
+          <table>
+            <tr><th>Classification</th><td>${escapeBmHtml(r.classification || '-')}</td><th>Category</th><td>${escapeBmHtml(r.category || '-')}</td></tr>
+            <tr><th>Brand / Maker</th><td>${escapeBmHtml(r.brand_maker || '-')}</td><th>Model No.</th><td>${escapeBmHtml(r.model_no || '-')}</td></tr>
+            <tr><th>Serial / Plate No.</th><td>${escapeBmHtml(r.serial_or_plate_no || '-')}</td><th>Mode of Acquisition</th><td>${escapeBmHtml(r.mode_of_acquisition || '-')}</td></tr>
+            <tr><th>Specifications</th><td colspan="3">${escapeBmHtml(r.specifications || '-')}</td></tr>
+            <tr><th>Assignee</th><td><strong>${escapeBmHtml(r.assignee || 'Unassigned')}</strong></td><th>Department</th><td>${escapeBmHtml(r.department || '-')}</td></tr>
+            <tr><th>Project</th><td>${escapeBmHtml(r.project || '-')}</td><th>Key Division</th><td>${escapeBmHtml(r.key_division || '-')}</td></tr>
+            <tr><th>Location</th><td colspan="3">${escapeBmHtml(r.location || '-')}</td></tr>
+            <tr><th>Asset Status</th><td>${escapeBmHtml(r.asset_status || '-')}</td><th>Accountability Status</th><td>${escapeBmHtml(r.accountability_status || '-')}</td></tr>
+            <tr><th>Record Date</th><td>${escapeBmHtml(r.record_date || '-')}</td><th>Date Assigned</th><td>${escapeBmHtml(r.date_assigned || '-')}</td></tr>
+            <tr><th>Notes &amp; Remarks</th><td colspan="3">${escapeBmHtml(r.notes_remarks || '-')}</td></tr>
+          </table>
+          <div class="sigs">
+            <div><div>Received &amp; Accounted By:</div><div class="sig-line">${escapeBmHtml(r.assignee || 'Assignee Signature')}</div></div>
+            <div><div>Verified By (HRAD / Admin):</div><div class="sig-line">${escapeBmHtml(sessionStorage.getItem('userFullName') || 'Authorized Admin Representative')}</div></div>
+          </div>
+          </body></html>`;
+
+        const win = window.open('', '_blank', 'width=900,height=680');
+        if (win) {
+          win.document.open();
+          win.document.write(html);
+          win.document.close();
+          win.focus();
+          setTimeout(() => { try { win.print(); } catch (_) { } }, 350);
+        }
+      };
+
+      window.confirmDeleteAssetRecord = function (id) {
+        const rec = (window.allAssetRegistryRecords || []).find(r => String(r.id) === String(id));
+        if (!rec) return;
+        const doDelete = async () => {
+          const { error } = await supabase.from('asset_registry').delete().eq('id', rec.id);
+          if (error) {
+            if (typeof window.showSystemAlert === 'function') {
+              window.showSystemAlert('Delete Failed', `Could not delete asset: ${error.message || error}`, 'error');
+            }
+            return;
+          }
+          window.allAssetRegistryRecords = window.allAssetRegistryRecords.filter(r => String(r.id) !== String(rec.id));
+          try {
+            localStorage.setItem(ASSET_REGISTRY_CACHE_KEY, JSON.stringify(window.allAssetRegistryRecords));
+          } catch (_) { }
+          updateAssetRegistryStats();
+          filterAssetRegistry(false);
+          if (typeof window.showSystemAlert === 'function') {
+            window.showSystemAlert('Asset Deleted', `Asset "${rec.asset_number}" was removed from Supabase.`, 'success');
+          }
+        };
+        if (typeof showAdminConfirmModal === 'function') {
+          showAdminConfirmModal({
+            title: 'Delete Asset Record',
+            message: `Are you sure you want to permanently delete asset "${rec.asset_number}" (${rec.category}) assigned to ${rec.assignee || 'Unassigned'}?`,
+            confirmText: 'Yes, Delete',
+            confirmColor: '#ef4444',
+            icon: 'fa-trash-can',
+            iconColor: '#ef4444',
+            iconBg: '#fee2e2',
+            onConfirm: doDelete
+          });
+        } else if (confirm(`Delete asset "${rec.asset_number}"?`)) {
+          doDelete();
+        }
+      };
+
+      window.exportAssetRegistryCSV = function () {
+        const rows = assetRegistryFiltered.length > 0 ? assetRegistryFiltered : (window.allAssetRegistryRecords || []);
+        if (rows.length === 0) {
+          if (typeof window.showSystemAlert === 'function') window.showSystemAlert('Nothing to Export', 'No asset records available to export.', 'info');
+          return;
+        }
+        const headers = ['Date','Accountability Number','Accountability Status','Asset Number','Classification','Category','Brand | Maker','Specifications','Serial No. / Plate No.','Model No.','Location','Company','Key Division','Project','Mode of Acquisition','Assignee','Assets Status','Department','Vendor / Donor','Purchase Reference','Acquisition Date','Date Assigned','Notes & Remarks','Cancellation Date'];
+        const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const csvLines = [headers.join(',')];
+        rows.forEach(r => {
+          csvLines.push([
+            r.record_date, r.accountability_number, r.accountability_status, r.asset_number,
+            r.classification, r.category, r.brand_maker, r.specifications, r.serial_or_plate_no,
+            r.model_no, r.location, r.company, r.key_division, r.project, r.mode_of_acquisition,
+            r.assignee, r.asset_status, r.department, r.vendor_donor, r.purchase_reference,
+            r.acquisition_date, r.date_assigned, r.notes_remarks, r.cancellation_date
+          ].map(esc).join(','));
+        });
+        const blob = new Blob([csvLines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Asset_Registry_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      };
+
+      window.exportAssetRegistryJSON = function () {
+        const rows = window.allAssetRegistryRecords || [];
+        if (rows.length === 0) {
+          if (typeof window.showSystemAlert === 'function') window.showSystemAlert('Nothing to Export', 'No asset records available to export.', 'info');
+          return;
+        }
+        const payload = {
+          exported_at: new Date().toISOString(),
+          total_records: rows.length,
+          items: rows
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `Asset_Registry_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      };
+
+      // Light-dismiss fallback for <dialog closedby="any"> where browser lacks native closedBy
+      if (typeof HTMLDialogElement !== 'undefined' && !('closedBy' in HTMLDialogElement.prototype)) {
+        const isOutsideDialog = (e, dialog) => {
+          const r = dialog.getBoundingClientRect();
+          return e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom;
+        };
+        document.addEventListener('DOMContentLoaded', () => {
+          for (const dialog of document.querySelectorAll('dialog.asset-dialog[closedby="any"]')) {
+            let pressedOutside = false;
+            dialog.addEventListener('pointerdown', (e) => { pressedOutside = isOutsideDialog(e, dialog); });
+            dialog.addEventListener('pointerup', (e) => { if (pressedOutside && isOutsideDialog(e, dialog)) dialog.close(); });
+          }
+        });
+      }
+
       function isUserActivelyEditingUi() {
         if (document.querySelector('dialog[open], .veh-passport-modal-backdrop.open, .dispatch-modal-backdrop.open')) {
           return true;
@@ -21113,6 +22229,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               tasks.push(loadCompanyVehicles());
             } else if (activeViewId === 'view-trip-tickets' && typeof loadTripTicketRegistry === 'function') {
               tasks.push(loadTripTicketRegistry());
+            } else if (activeViewId === 'view-asset-registry' && typeof window.loadAssetRegistryModule === 'function') {
+              tasks.push(window.loadAssetRegistryModule({ force: true, silent: true }));
             } else if (activeViewId === 'view-lessees' && typeof syncDirectoryRegisterFromSupabase === 'function') {
               tasks.push(syncDirectoryRegisterFromSupabase());
             } else if (['view-transmittal', 'view-rfp-docs', 'view-prf-docs', 'view-liquidation-docs'].includes(activeViewId)) {
@@ -21171,6 +22289,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           'admin_budget_expenses',
           'document_transmittals',
           'paid_rfp_transmittals',
+          'asset_registry',
           'data_registry',
           'profiles'
         ];
@@ -21187,6 +22306,14 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               }
               if (table === 'driver_monthly_lto' && typeof window.syncDriverLtoViolationsFromSupabase === 'function') {
                 window.syncDriverLtoViolationsFromSupabase({ pushLocal: false, silent: true });
+                return;
+              }
+              if (table === 'asset_registry') {
+                if (document.getElementById('view-asset-registry')?.classList.contains('active') && typeof window.loadAssetRegistryModule === 'function') {
+                  window.loadAssetRegistryModule({ force: true });
+                } else {
+                  window._assetRegistryNeedsSync = true;
+                }
                 return;
               }
               scheduleDashboardRefresh();
@@ -23169,6 +24296,219 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             </button>
           </div>
         </form>
+      </div>
+    </dialog>
+
+    <!-- 8.10. Asset Registry - Add / Edit Asset Native Dialog -->
+    <dialog id="assetRegistryFormDialog" class="rfp-update-dialog asset-dialog" closedby="any" aria-labelledby="assetFormDialogTitle">
+      <div class="rfp-dialog-inner">
+        <form id="assetRegistryForm" onsubmit="saveAssetRegistryForm(event)">
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid var(--primary); padding-bottom:14px; margin-bottom:16px;">
+            <div>
+              <h1 id="assetFormDialogTitle" style="margin:0; font-size:1.22rem; color:var(--primary); font-weight:800; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-boxes-packing" style="color:#16a34a;"></i> Add New Asset Record
+              </h1>
+              <p style="margin:4px 0 0; font-size:0.8rem; color:var(--text-muted);">
+                Changes save directly to <code>public.asset_registry</code> and sync across all accounts in real time.
+              </p>
+            </div>
+            <button type="button" onclick="closeAssetFormDialog()" aria-label="Close asset form"
+              style="background:none; border:none; font-size:1.3rem; color:var(--text-muted); cursor:pointer; padding:4px 8px;">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+
+          <input type="hidden" id="assetEditId">
+
+          <div class="rfp-dialog-grid">
+            <div class="rfp-dialog-field">
+              <label for="assetEditNumber">Asset Number *</label>
+              <input type="text" id="assetEditNumber" required autofocus placeholder="e.g. RII-110001-084" style="font-family:monospace; font-weight:700;">
+            </div>
+            <div class="rfp-dialog-field">
+              <label for="assetEditAcctNumber">Accountability Number</label>
+              <input type="text" id="assetEditAcctNumber" placeholder="e.g. ADMIN-00326">
+            </div>
+
+            <div class="rfp-dialog-field">
+              <label for="assetEditClassification">Classification</label>
+              <input type="text" id="assetEditClassification" list="assetClassificationList" placeholder="e.g. OFFICE EQUIPMENT">
+              <datalist id="assetClassificationList"></datalist>
+            </div>
+            <div class="rfp-dialog-field">
+              <label for="assetEditCategory">Category *</label>
+              <input type="text" id="assetEditCategory" list="assetCategoryList" required placeholder="e.g. MONITOR / LAPTOP / OFFICE CHAIR">
+              <datalist id="assetCategoryList"></datalist>
+            </div>
+
+            <div class="rfp-dialog-field">
+              <label for="assetEditBrand">Brand / Maker</label>
+              <input type="text" id="assetEditBrand" placeholder="e.g. AOC, LENOVO, HP">
+            </div>
+            <div class="rfp-dialog-field">
+              <label for="assetEditModel">Model No.</label>
+              <input type="text" id="assetEditModel" placeholder="e.g. ThinkPad E14">
+            </div>
+
+            <div class="rfp-dialog-field">
+              <label for="assetEditSerial">Serial No. / Plate No.</label>
+              <input type="text" id="assetEditSerial" placeholder="e.g. S|N: ABC123456">
+            </div>
+            <div class="rfp-dialog-field">
+              <label for="assetEditModeAcq">Mode of Acquisition</label>
+              <select id="assetEditModeAcq">
+                <option value="PURCHASED">PURCHASED</option>
+                <option value="TRANSFER FROM OTHER LOCATION">TRANSFER FROM OTHER LOCATION</option>
+                <option value="OWNED BY THIRD PARTY">OWNED BY THIRD PARTY</option>
+                <option value="FABRICATED">FABRICATED</option>
+                <option value="EMPLOYEE PERSONAL">EMPLOYEE PERSONAL</option>
+              </select>
+            </div>
+
+            <div class="rfp-dialog-field rfp-dialog-span2" style="grid-column: span 2;">
+              <label for="assetEditSpecs">Specifications</label>
+              <input type="text" id="assetEditSpecs" placeholder="Dimensions, color, technical specifications...">
+            </div>
+
+            <div class="rfp-dialog-field">
+              <label for="assetEditAssignee">Assignee</label>
+              <input type="text" id="assetEditAssignee" placeholder="Employee full name or C/O Admin">
+            </div>
+            <div class="rfp-dialog-field">
+              <label for="assetEditDepartment">Department</label>
+              <input type="text" id="assetEditDepartment" list="assetDeptList" placeholder="e.g. HRAD, OPERATIONS">
+              <datalist id="assetDeptList"></datalist>
+            </div>
+
+            <div class="rfp-dialog-field">
+              <label for="assetEditDivision">Key Division</label>
+              <select id="assetEditDivision">
+                <option value="HEAD OFFICE">HEAD OFFICE</option>
+                <option value="OPERATIONS">OPERATIONS</option>
+                <option value="CENTRAL WAREHOUSE">CENTRAL WAREHOUSE</option>
+              </select>
+            </div>
+            <div class="rfp-dialog-field">
+              <label for="assetEditProject">Project</label>
+              <input type="text" id="assetEditProject" list="assetProjectList" placeholder="e.g. RII MAIN, 180MLD, QCESNP2">
+              <datalist id="assetProjectList"></datalist>
+            </div>
+
+            <div class="rfp-dialog-field">
+              <label for="assetEditCompany">Company</label>
+              <input type="text" id="assetEditCompany" list="assetCompanyList" placeholder="R-II BUILDERS, INC.">
+              <datalist id="assetCompanyList"></datalist>
+            </div>
+            <div class="rfp-dialog-field">
+              <label for="assetEditLocation">Location</label>
+              <input type="text" id="assetEditLocation" list="assetLocationList" placeholder="MALAKAS ST. DILIMAN, QUEZON CITY">
+              <datalist id="assetLocationList"></datalist>
+            </div>
+
+            <div class="rfp-dialog-field">
+              <label for="assetEditStatus">Asset Status</label>
+              <select id="assetEditStatus">
+                <option value="OPERATIONAL">OPERATIONAL</option>
+                <option value="FUNCTIONAL">FUNCTIONAL</option>
+                <option value="USABLE">USABLE</option>
+                <option value="IDLE / IN STORAGE">IDLE / IN STORAGE</option>
+                <option value="UNDER REPAIR">UNDER REPAIR</option>
+                <option value="DEFECTIVE">DEFECTIVE</option>
+                <option value="TRANSFERRED">TRANSFERRED</option>
+                <option value="SCRAP">SCRAP</option>
+                <option value="NOT APPLICABLE">NOT APPLICABLE</option>
+              </select>
+            </div>
+            <div class="rfp-dialog-field">
+              <label for="assetEditAcctStatus">Accountability Status</label>
+              <select id="assetEditAcctStatus">
+                <option value="ACTIVE">ACTIVE</option>
+                <option value="PENDING DOCS">PENDING DOCS</option>
+                <option value="UNASSIGNED">UNASSIGNED</option>
+                <option value="CANCELLED">CANCELLED</option>
+                <option value="ARCHIVED">ARCHIVED</option>
+                <option value="NOT APPLICABLE">NOT APPLICABLE</option>
+                <option value="VOID">VOID</option>
+              </select>
+            </div>
+
+            <div class="rfp-dialog-field">
+              <label for="assetEditRecordDate">Record Date</label>
+              <input type="date" id="assetEditRecordDate">
+            </div>
+            <div class="rfp-dialog-field">
+              <label for="assetEditDateAssigned">Date Assigned</label>
+              <input type="date" id="assetEditDateAssigned">
+            </div>
+
+            <div class="rfp-dialog-field">
+              <label for="assetEditVendor">Vendor / Donor</label>
+              <input type="text" id="assetEditVendor" placeholder="Optional supplier name">
+            </div>
+            <div class="rfp-dialog-field">
+              <label for="assetEditPurchaseRef">Purchase / RR Reference</label>
+              <input type="text" id="assetEditPurchaseRef" placeholder="e.g. RR-29559 / PO #">
+            </div>
+
+            <div class="rfp-dialog-field">
+              <label for="assetEditAcqDate">Acquisition Date</label>
+              <input type="date" id="assetEditAcqDate">
+            </div>
+            <div class="rfp-dialog-field">
+              <label for="assetEditCancelDate">Cancellation Date</label>
+              <input type="date" id="assetEditCancelDate">
+            </div>
+
+            <div class="rfp-dialog-field rfp-dialog-span2" style="grid-column: span 2;">
+              <label for="assetEditNotes">Notes &amp; Remarks</label>
+              <textarea id="assetEditNotes" rows="2" placeholder="Transfer notes, audit remarks..."></textarea>
+            </div>
+          </div>
+
+          <div style="display:flex; justify-content:flex-end; gap:10px; border-top:1px dashed #cbd5e1; padding-top:16px;">
+            <button type="button" class="btn-secondary" onclick="closeAssetFormDialog()" style="padding:9px 18px; font-size:0.85rem;">Cancel</button>
+            <button type="submit" id="btnSaveAssetRecord" class="btn-primary" style="padding:9px 24px; font-size:0.85rem; background:#16a34a; font-weight:700;">
+              <i class="fa-solid fa-floppy-disk"></i> Save Asset Record
+            </button>
+          </div>
+        </form>
+      </div>
+    </dialog>
+
+    <!-- 8.11. Asset Registry - View Details & Print Slip Native Dialog -->
+    <dialog id="assetRegistryDetailDialog" class="rfp-update-dialog asset-dialog" closedby="any" aria-labelledby="assetDetailDialogTitle">
+      <div class="rfp-dialog-inner">
+        <div style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid var(--primary); padding-bottom:14px; margin-bottom:16px;">
+          <div>
+            <h1 id="assetDetailDialogTitle" style="margin:0; font-size:1.2rem; color:var(--primary); font-weight:800; display:flex; align-items:center; gap:8px;">
+              <i class="fa-solid fa-id-card" style="color:var(--accent);"></i> Asset Accountability Details
+            </h1>
+            <p style="margin:4px 0 0; font-size:0.8rem; color:var(--text-muted);">
+              Full specification, location, and custody audit record.
+            </p>
+          </div>
+          <button type="button" onclick="closeAssetDetailDialog()" aria-label="Close asset details"
+            style="background:none; border:none; font-size:1.3rem; color:var(--text-muted); cursor:pointer; padding:4px 8px;">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <div id="assetDetailDialogBody" class="asset-detail-grid" style="margin-bottom:18px;"></div>
+
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-top:1px dashed #cbd5e1; padding-top:14px; flex-wrap:wrap;">
+          <button type="button" class="btn-primary" onclick="printAssetAccountabilitySlip()"
+            style="padding:9px 18px; font-size:0.84rem; background:#1E355F; font-weight:700;">
+            <i class="fa-solid fa-print"></i> Print Accountability Slip
+          </button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn-primary" onclick="editCurrentViewingAsset()"
+              style="padding:9px 18px; font-size:0.84rem; background:#0284c7; font-weight:700;">
+              <i class="fa-solid fa-pen-to-square"></i> Edit Asset
+            </button>
+            <button type="button" class="btn-secondary" onclick="closeAssetDetailDialog()" autofocus
+              style="padding:9px 18px; font-size:0.84rem;">Close</button>
+          </div>
+        </div>
       </div>
     </dialog>
 
