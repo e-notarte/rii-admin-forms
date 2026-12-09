@@ -7174,7 +7174,7 @@
                 <label
                   style="font-size:0.88rem; font-weight:700; color:var(--primary); display:flex; align-items:center; gap:6px;">
                   <i class="fa-solid fa-list-check" style="color:var(--accent);"></i> Documents for Executive Signature
-                  (Type, Doc #, Payee, Dept, Particulars, Amount)
+                  (Type, Doc #, Payee, Dept, Particulars, Month/Year Period, Amount)
                 </label>
                 <button type="button" class="btn-primary" onclick="addTransmittalLineItem()"
                   style="font-size:0.75rem; padding:6px 14px; background:#10b981;">
@@ -7191,7 +7191,8 @@
                       <th style="width: 140px;">Doc Number <span style="color:#ef4444;">*</span></th>
                       <th style="width: 180px;">Payee / Vendor</th>
                       <th style="width: 130px;">Project | Dept <span style="color:#ef4444;">*</span></th>
-                      <th style="min-width: 260px;">Description / Particulars <span style="color:#ef4444;">*</span></th>
+                      <th style="min-width: 240px;">Description / Particulars <span style="color:#ef4444;">*</span></th>
+                      <th style="width: 150px;">Month / Year Period</th>
                       <th style="width: 135px; text-align:right;">Amount (₱)</th>
                       <th style="width: 45px; text-align: center;"></th>
                     </tr>
@@ -7242,6 +7243,10 @@
                         <input type="text" class="trn-item-desc"
                           placeholder="Details / particulars of document submitted..." required
                           style="width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:4px; font-size:0.8rem;">
+                      </td>
+                      <td>
+                        <input type="month" class="trn-item-period" aria-label="Month / Year Period"
+                          style="width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:4px; font-size:0.8rem; font-weight:600; color:var(--primary); background:white;">
                       </td>
                       <td>
                         <input type="number" class="trn-item-amt" step="0.01" min="0" placeholder="0.00"
@@ -7370,14 +7375,15 @@
                   <th style="width:170px;">Type of Document</th>
                   <th style="width:180px;">Payee / Vendor</th>
                   <th style="width:120px;">Project | Dept</th>
-                  <th style="min-width:260px;">Description &amp; Particulars</th>
+                  <th style="min-width:240px;">Description &amp; Particulars</th>
+                  <th style="width:130px;">Month / Year Period</th>
                   <th style="text-align:right; width:125px;">Amount</th>
                   <th style="text-align:center; width:165px;">Actions</th>
                 </tr>
               </thead>
               <tbody id="transmittalTableBody">
                 <tr>
-                  <td colspan="10" style="text-align:center; padding:30px; color:#64748b;">
+                  <td colspan="11" style="text-align:center; padding:30px; color:#64748b;">
                     <i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i> Loading executive document
                     transmittals...
                   </td>
@@ -14976,6 +14982,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           <input type="text" class="trn-item-desc" placeholder="Details of document submitted..." required style="width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:4px; font-size:0.8rem;">
         </td>
         <td>
+          <input type="month" class="trn-item-period" aria-label="Month / Year Period" style="width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:4px; font-size:0.8rem; font-weight:600; color:var(--primary); background:white;">
+        </td>
+        <td>
           <input type="number" class="trn-item-amt" step="0.01" min="0" placeholder="0.00" oninput="calcTransmittalTotals()" style="width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:4px; font-size:0.82rem; font-weight:700; text-align:right; color:#15803d;">
         </td>
         <td style="text-align: center;">
@@ -15047,6 +15056,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             </td>
             <td>
               <input type="text" class="trn-item-desc" placeholder="Details / particulars of document submitted..." required style="width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:4px; font-size:0.8rem;">
+            </td>
+            <td>
+              <input type="month" class="trn-item-period" aria-label="Month / Year Period" style="width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:4px; font-size:0.8rem; font-weight:600; color:var(--primary); background:white;">
             </td>
             <td>
               <input type="number" class="trn-item-amt" step="0.01" min="0" placeholder="0.00" oninput="calcTransmittalTotals()" style="width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:4px; font-size:0.82rem; font-weight:700; text-align:right; color:#15803d;">
@@ -15297,6 +15309,22 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         }
       }
 
+      function formatTransmittalPeriod(periodVal, useLongMonth = false) {
+        const raw = String(periodVal || '').trim();
+        if (!raw) return '';
+        const match = raw.match(/^(\d{4})-(\d{2})$/);
+        if (match) {
+          const year = match[1];
+          const mIdx = parseInt(match[2], 10) - 1;
+          const shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+          const longMonths = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+          if (mIdx >= 0 && mIdx < 12) {
+            return `${(useLongMonth ? longMonths : shortMonths)[mIdx]} ${year}`;
+          }
+        }
+        return raw;
+      }
+
       window.filterDocumentTransmittals = function (resetPage = true) {
         const searchTerm = (document.getElementById('trnSearchInput')?.value || '').trim().toLowerCase();
         const typeFilter = document.getElementById('trnDocTypeFilter')?.value || 'ALL';
@@ -15311,7 +15339,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
           let matchesSearch = true;
           if (searchTerm) {
-            const str = `${r.reference_no || ''} ${r.document_number || ''} ${r.payee || ''} ${r.department || ''} ${r.description || ''} ${r.document_type || ''}`.toLowerCase();
+            const periodSearch = `${r.period_month || ''} ${formatTransmittalPeriod(r.period_month)} ${formatTransmittalPeriod(r.period_month, true)}`;
+            const str = `${r.reference_no || ''} ${r.document_number || ''} ${r.payee || ''} ${r.department || ''} ${r.description || ''} ${periodSearch} ${r.document_type || ''}`.toLowerCase();
             matchesSearch = str.includes(searchTerm);
           }
           return matchesDate && matchesType && matchesDept && matchesSearch;
@@ -15357,7 +15386,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         if (total === 0) {
           tbody.innerHTML = `
           <tr>
-            <td colspan="10" style="text-align:center; padding:35px 20px; color:#64748b;">
+            <td colspan="11" style="text-align:center; padding:35px 20px; color:#64748b;">
               <i class="fa-solid fa-folder-open" style="font-size:2rem; color:#cbd5e1; display:block; margin-bottom:10px;"></i>
               No document transmittals match your selected filter criteria.
             </td>
@@ -15418,8 +15447,13 @@ This serves as your official electronic copy of the posted Requisition & Issue S
                 ${escapeDispatchHtml(r.department)}
               </span>
             </td>
-            <td style="font-size:0.82rem; max-width:320px; line-height:1.35;">
+            <td style="font-size:0.82rem; max-width:300px; line-height:1.35;">
               ${escapeDispatchHtml(r.description)}
+            </td>
+            <td style="white-space:nowrap; font-size:0.8rem;">
+              ${r.period_month
+                ? `<span style="display:inline-block; font-weight:700; color:#0369a1; background:#e0f2fe; border:1px solid #bae6fd; padding:2px 7px; border-radius:4px;">${escapeDispatchHtml(formatTransmittalPeriod(r.period_month))}</span>`
+                : `<span style="color:#94a3b8;">-</span>`}
             </td>
             <td style="text-align:right; font-weight:700; font-size:0.88rem; color:${r.amount > 0 ? '#15803d' : '#94a3b8'}; white-space:nowrap;">
               ${r.amount > 0 ? formatPHP(r.amount) : '-'}
@@ -15581,6 +15615,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           const descInput = lastRow.querySelector('.trn-item-desc');
           if (descInput) descInput.value = rec.description || '';
 
+          const periodInput = lastRow.querySelector('.trn-item-period');
+          if (periodInput) periodInput.value = rec.period_month || '';
+
           const amtInput = lastRow.querySelector('.trn-item-amt');
           if (amtInput) amtInput.value = (parseFloat(rec.amount) || 0) > 0 ? Number(rec.amount) : '';
         });
@@ -15615,6 +15652,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           payee: (r.payee && r.payee !== '-') ? r.payee : '',
           dept: r.department || 'ADMIN',
           desc: r.description || '',
+          period: formatTransmittalPeriod(r.period_month),
           amt: parseFloat(r.amount) || 0
         }));
 
@@ -15659,6 +15697,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           const docNoText = (it.docNo && it.docNo !== 'FOR-SIGNATURE') ? it.docNo : (it.docNo || '');
           const dateText = it.date || formatTransmittalSheetDate(it.rawDate);
 
+          const periodText = it.period || formatTransmittalPeriod(it.period_month || '');
+
           rowsHtml += `
           <tr>
             <td style="border: 1px dotted #555; padding: 7px 8px; vertical-align: top; font-size: 10.5pt; font-family: Arial, sans-serif;">${escapeDispatchHtml(dateText)}</td>
@@ -15666,6 +15706,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             <td style="border: 1px dotted #555; padding: 7px 8px; vertical-align: top; font-size: 10.5pt; font-family: Arial, sans-serif;">${escapeDispatchHtml(payeeText)}</td>
             <td style="border: 1px dotted #555; padding: 7px 8px; vertical-align: top; font-size: 10.5pt; font-family: Arial, sans-serif;">${escapeDispatchHtml(it.dept || '')}</td>
             <td style="border: 1px dotted #555; padding: 7px 8px; vertical-align: top; font-size: 10.5pt; font-family: Arial, sans-serif; white-space: pre-line; line-height: 1.35;">${escapeDispatchHtml(it.desc || '')}</td>
+            <td style="border: 1px dotted #555; padding: 7px 8px; vertical-align: top; font-size: 10.5pt; font-family: Arial, sans-serif; white-space: nowrap;">${escapeDispatchHtml(periodText)}</td>
             <td style="border: 1px dotted #555; padding: 7px 8px; vertical-align: top; text-align: right; font-size: 10.5pt; font-family: Arial, sans-serif;">${formattedAmt}</td>
           </tr>
         `;
@@ -15677,6 +15718,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           rowsHtml += `
           <tr>
             <td style="border: 1px dotted #555; height: 38px;">&nbsp;</td>
+            <td style="border: 1px dotted #555;">&nbsp;</td>
             <td style="border: 1px dotted #555;">&nbsp;</td>
             <td style="border: 1px dotted #555;">&nbsp;</td>
             <td style="border: 1px dotted #555;">&nbsp;</td>
@@ -15768,26 +15810,27 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
   <table class="excel-table">
     <colgroup>
+      <col style="width: 13%;">
       <col style="width: 14%;">
-      <col style="width: 16%;">
-      <col style="width: 16%;">
-      <col style="width: 14%;">
-      <col style="width: 28%;">
+      <col style="width: 15%;">
       <col style="width: 12%;">
+      <col style="width: 24%;">
+      <col style="width: 11%;">
+      <col style="width: 11%;">
     </colgroup>
     <thead>
       <tr>
-        <th colspan="6" class="yellow-header">Summary of for Signature per Department</th>
+        <th colspan="7" class="yellow-header">Summary of for Signature per Department</th>
       </tr>
       <tr>
         <td class="meta-cell" style="font-weight: bold; padding-left: 12px;">TO:</td>
-        <td class="meta-cell" colspan="3" style="font-weight: bold;">${escapeDispatchHtml(data.to || 'Office of the President')}</td>
+        <td class="meta-cell" colspan="4" style="font-weight: bold;">${escapeDispatchHtml(data.to || 'Office of the President')}</td>
         <td class="meta-cell" style="font-weight: bold; text-align: right;">REF. NO.:</td>
         <td class="meta-cell" style="font-weight: bold; font-family: monospace;">${escapeDispatchHtml(data.referenceNo || '')}</td>
       </tr>
       <tr>
         <td class="meta-cell" style="font-weight: bold; padding-left: 12px;">FROM :</td>
-        <td class="meta-cell" colspan="5" style="font-weight: bold;">${escapeDispatchHtml(data.from || 'HRAD')}</td>
+        <td class="meta-cell" colspan="6" style="font-weight: bold;">${escapeDispatchHtml(data.from || 'HRAD')}</td>
       </tr>
       <tr>
         <th class="col-header">Date</th>
@@ -15795,6 +15838,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         <th class="col-header">Payee</th>
         <th class="col-header">Project | Department</th>
         <th class="col-header">Description</th>
+        <th class="col-header">Month / Year Period</th>
         <th class="col-header amt">Amount</th>
       </tr>
     </thead>
@@ -15850,6 +15894,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           const payee = (r.querySelector('.trn-item-payee')?.value || '').trim();
           const dept = r.querySelector('.trn-item-dept')?.value || 'ADMIN';
           const desc = (r.querySelector('.trn-item-desc')?.value || '').trim();
+          const periodVal = (r.querySelector('.trn-item-period')?.value || '').trim();
           const amtStr = (r.querySelector('.trn-item-amt')?.value || '').trim();
           const amt = parseFloat(amtStr) || 0;
 
@@ -15862,6 +15907,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               payee: payee,
               dept: dept,
               desc: desc,
+              period: formatTransmittalPeriod(periodVal),
+              period_month: periodVal,
               amt: amt
             });
 
@@ -15874,6 +15921,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               payee: payee || '-',
               department: dept,
               description: desc,
+              period_month: periodVal,
               amount: amt,
               document_type: docType || 'Document for Signature',
               recipient: toVal,
@@ -15961,6 +16009,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           payee: String(r.payee || '-').trim(),
           department: String(r.department || 'ADMIN').trim(),
           description: String(r.description || '').trim(),
+          period_month: String(r.period_month || '').trim(),
           amount: parseFloat(r.amount) || 0,
           document_type: String(r.document_type || 'Document for Signature').trim(),
           recipient: String(r.recipient || 'Office of the President').trim(),
@@ -15983,13 +16032,17 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           const chunk = rows.slice(i, i + batchSize).map(normalizeTransmittalForSupabase);
           let { error } = await supabase.from('document_transmittals').upsert(chunk, { onConflict: 'id' });
           if (error) {
-            // Try keeping reference_no while stripping RFP extended columns first, then strip all optional columns if needed
-            const withRefChunk = chunk.map(({ expense_account, rfp_status, paid_transmittal_no, paid_transmitted_at, ...rest }) => rest);
-            let fallbackRes = await supabase.from('document_transmittals').upsert(withRefChunk, { onConflict: 'id' });
+            // Try stripping period_month if column isn't created yet, then RFP extended columns, then reference_no
+            const withoutPeriodChunk = chunk.map(({ period_month, ...rest }) => rest);
+            let fallbackRes = await supabase.from('document_transmittals').upsert(withoutPeriodChunk, { onConflict: 'id' });
             if (fallbackRes.error) {
-              const coreChunk = withRefChunk.map(({ reference_no, ...core }) => core);
-              fallbackRes = await supabase.from('document_transmittals').upsert(coreChunk, { onConflict: 'id' });
-              if (fallbackRes.error) return { synced, error: fallbackRes.error };
+              const withRefChunk = withoutPeriodChunk.map(({ expense_account, rfp_status, paid_transmittal_no, paid_transmitted_at, ...rest }) => rest);
+              fallbackRes = await supabase.from('document_transmittals').upsert(withRefChunk, { onConflict: 'id' });
+              if (fallbackRes.error) {
+                const coreChunk = withRefChunk.map(({ reference_no, ...core }) => core);
+                fallbackRes = await supabase.from('document_transmittals').upsert(coreChunk, { onConflict: 'id' });
+                if (fallbackRes.error) return { synced, error: fallbackRes.error };
+              }
             }
           }
           synced += chunk.length;
@@ -16208,9 +16261,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           return;
         }
 
-        let csv = 'Reference No.,Date,Document Number,Type of Document,Payee,Project / Department,Description,Amount,Recipient,Sender,Status\n';
+        let csv = 'Reference No.,Date,Document Number,Type of Document,Payee,Project / Department,Description,Month / Year Period,Amount,Recipient,Sender,Status\n';
         records.forEach(r => {
-          csv += `"${(r.reference_no || '').replace(/"/g, '""')}","${r.transmittal_date}","${r.document_number}","${r.document_type || ''}","${(r.payee || '').replace(/"/g, '""')}","${r.department || ''}","${(r.description || '').replace(/"/g, '""')}","${r.amount || 0}","${r.recipient || ''}","${r.sender || ''}","${r.status || ''}"\n`;
+          csv += `"${(r.reference_no || '').replace(/"/g, '""')}","${r.transmittal_date}","${r.document_number}","${r.document_type || ''}","${(r.payee || '').replace(/"/g, '""')}","${r.department || ''}","${(r.description || '').replace(/"/g, '""')}","${formatTransmittalPeriod(r.period_month)}","${r.amount || 0}","${r.recipient || ''}","${r.sender || ''}","${r.status || ''}"\n`;
         });
 
         const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -16243,6 +16296,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             payee: record.payee === '-' ? '' : (record.payee || ''),
             dept: record.department || '',
             desc: record.description || '',
+            period: formatTransmittalPeriod(record.period_month),
             amt: parseFloat(record.amount) || 0
           }]
         });
@@ -16269,6 +16323,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         const payeeInput = document.getElementById('trnEditPayee');
         const deptSelect = document.getElementById('trnEditDept');
         const descInput = document.getElementById('trnEditDesc');
+        const periodInput = document.getElementById('trnEditPeriod');
         const amtInput = document.getElementById('trnEditAmount');
         const recipientInput = document.getElementById('trnEditRecipient');
         const senderInput = document.getElementById('trnEditSender');
@@ -16280,6 +16335,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         if (docNoBadge) docNoBadge.textContent = rec.document_number || rec.id;
         if (payeeInput) payeeInput.value = (rec.payee && rec.payee !== '-') ? rec.payee : '';
         if (descInput) descInput.value = rec.description || '';
+        if (periodInput) periodInput.value = rec.period_month || '';
         if (amtInput) amtInput.value = rec.amount != null ? Number(rec.amount) : 0;
         if (recipientInput) recipientInput.value = rec.recipient || 'Office of the President';
         if (senderInput) senderInput.value = rec.sender || 'HRAD';
@@ -16350,6 +16406,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         const payeeVal = (document.getElementById('trnEditPayee')?.value || '').trim() || '-';
         const deptVal = (document.getElementById('trnEditDept')?.value || 'ADMIN').trim();
         const descVal = (document.getElementById('trnEditDesc')?.value || '').trim();
+        const periodVal = (document.getElementById('trnEditPeriod')?.value || '').trim();
         const amtVal = parseFloat(document.getElementById('trnEditAmount')?.value) || 0;
         const recipientVal = (document.getElementById('trnEditRecipient')?.value || '').trim() || 'Office of the President';
         const senderVal = (document.getElementById('trnEditSender')?.value || '').trim() || 'HRAD';
@@ -16381,6 +16438,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           payee: payeeVal,
           department: deptVal,
           description: descVal,
+          period_month: periodVal,
           amount: amtVal,
           recipient: recipientVal,
           sender: senderVal,
@@ -16420,11 +16478,19 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             };
             supabase.from('document_transmittals').update({
               reference_no: refNoVal,
+              period_month: periodVal,
               ...coreUpdatePayload
             }).eq('id', id).then(({ error }) => {
               if (error) {
-                supabase.from('document_transmittals').update(coreUpdatePayload).eq('id', id).then(({ error: fbErr }) => {
-                  if (fbErr) console.warn('Supabase transmittal update notice:', fbErr);
+                supabase.from('document_transmittals').update({
+                  reference_no: refNoVal,
+                  ...coreUpdatePayload
+                }).eq('id', id).then(({ error: fbErr1 }) => {
+                  if (fbErr1) {
+                    supabase.from('document_transmittals').update(coreUpdatePayload).eq('id', id).then(({ error: fbErr2 }) => {
+                      if (fbErr2) console.warn('Supabase transmittal update notice:', fbErr2);
+                    });
+                  }
                 });
               }
             });
@@ -22778,14 +22844,24 @@ This serves as your official electronic copy of the posted Requisition & Issue S
                 style="width:100%; padding:8px 10px; border-radius:6px; border:1px solid var(--border); font-size:0.85rem; font-weight:700; text-align:right; color:#15803d; background:white;">
             </div>
 
-            <div style="grid-column: span 2;">
-              <label
-                style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px; text-transform:uppercase;">
-                <i class="fa-solid fa-align-left" style="color:var(--accent);"></i> Description &amp; Particulars *
-              </label>
-              <textarea id="trnEditDesc" required rows="3"
-                placeholder="Details and particulars of the document submitted..."
-                style="width:100%; padding:8px 10px; border-radius:6px; border:1px solid var(--border); font-size:0.85rem; resize:vertical; font-family:inherit; line-height:1.4; background:white;"></textarea>
+            <div style="grid-column: span 2; display:grid; grid-template-columns: 1fr 190px; gap:12px; align-items:start;">
+              <div>
+                <label
+                  style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px; text-transform:uppercase;">
+                  <i class="fa-solid fa-align-left" style="color:var(--accent);"></i> Description &amp; Particulars *
+                </label>
+                <textarea id="trnEditDesc" required rows="3"
+                  placeholder="Details and particulars of the document submitted..."
+                  style="width:100%; padding:8px 10px; border-radius:6px; border:1px solid var(--border); font-size:0.85rem; resize:vertical; font-family:inherit; line-height:1.4; background:white;"></textarea>
+              </div>
+              <div>
+                <label for="trnEditPeriod"
+                  style="display:block; font-size:0.78rem; font-weight:700; color:#334155; margin-bottom:4px; text-transform:uppercase;">
+                  <i class="fa-regular fa-calendar" style="color:var(--accent);"></i> Month / Year Period
+                </label>
+                <input type="month" id="trnEditPeriod"
+                  style="width:100%; padding:8px 10px; border-radius:6px; border:1px solid var(--border); font-size:0.85rem; font-weight:600; color:var(--primary); background:white;">
+              </div>
             </div>
 
             <div>
