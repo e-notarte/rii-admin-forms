@@ -21806,8 +21806,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         : allReports.filter(report => reportTouchesFleetMonth(report, monthYear));
 
       if (visibleReports.length === 0) {
-        const hint = !showAll
-          ? `No breakdown reports recorded for ${escapeVehHtml(monthLabel)}.`
+        const otherMonthsCount = allReports.length;
+        const hint = (!showAll && otherMonthsCount > 0)
+          ? `No breakdown reports recorded for ${escapeVehHtml(monthLabel)} (${otherMonthsCount} report${otherMonthsCount === 1 ? ' exists' : 's exist'} in other months — check "Show all months" or switch the Monitoring month above).`
           : 'No breakdown reports recorded.';
         tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:22px; color:var(--text-muted);">${hint}</td></tr>`;
       } else {
