@@ -22948,12 +22948,16 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         }
       };
 
+      let ltoRenewalSaving = false;
+      let lastLtoRenewalSubmitKey = '';
+      let lastLtoRenewalSubmitAt = 0;
+
       window.saveLtoRenewalRecord = async function (event) {
         if (event) event.preventDefault();
+        if (ltoRenewalSaving) return;
+
         const getV = (id) => (document.getElementById(id)?.value || '').trim();
         const existingId = getV('ltoRenEditId');
-        const id = existingId || `lto_ren_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-
         const plateNo = getV('ltoRenPlateNo').toUpperCase();
         const ltoOrNo = getV('ltoRenOrNo');
         const renewalDate = getV('ltoRenDate');
@@ -22964,85 +22968,136 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           return;
         }
 
-        const record = normalizeLtoRenewalForSupabase({
-          id,
-          plate_no: plateNo,
-          vehicle_name: getV('ltoRenVehicleName'),
-          asset_code: getV('ltoRenAssetCode'),
-          assignee_name: getV('ltoRenAssignee'),
-          department_project: getV('ltoRenDeptProject'),
-          lto_or_no: ltoOrNo,
-          lto_cr_no: getV('ltoRenCrNo'),
-          renewal_month: getV('ltoRenMonth') || getLtoRenewalMonthFromPlate(plateNo),
-          renewal_date: renewalDate,
-          expiry_date: getV('ltoRenExpiryDate') || null,
-          mvuc_fee: parseFloat(getV('ltoRenMvucFee')) || 0,
-          insurance_fee: parseFloat(getV('ltoRenInsuranceFee')) || 0,
-          emission_fee: parseFloat(getV('ltoRenEmissionFee')) || 0,
-          other_fees: parseFloat(getV('ltoRenOtherFees')) || 0,
-          total_amount: window.calcLtoRenewalTotal(),
-          lto_branch: getV('ltoRenBranch'),
-          processed_by: getV('ltoRenProcessedBy'),
-          rfp_reference: getV('ltoRenRfpRef'),
-          status: getV('ltoRenStatus') || 'Renewed',
-          remarks: getV('ltoRenRemarks'),
-          updated_at: new Date().toISOString()
-        });
-
-        // 1. Update local state & cache immediately
-        const idx = window.allLtoRenewalRecords.findIndex(r => String(r.id) === String(id));
-        if (idx >= 0) window.allLtoRenewalRecords[idx] = record;
-        else window.allLtoRenewalRecords.unshift(record);
-        try { localStorage.setItem(LTO_RENEWALS_CACHE_KEY, JSON.stringify(window.allLtoRenewalRecords)); } catch (_) { }
-
-        // 2. Sync to Supabase
-        let syncErr = null;
-        try {
-          const { error } = await supabase.from('lto_or_renewals').upsert([record], { onConflict: 'id' });
-          if (error) syncErr = error;
-        } catch (err) {
-          syncErr = err;
+        const normPlate = plateNo.replace(/\s|-/g, '').toUpperCase();
+        const normOr = ltoOrNo.replace(/\s+/g, '').toUpperCase();
+        const submitKey = `${existingId || 'NEW'}|${normPlate}|${normOr}|${renewalDate}`;
+        const nowMs = Date.now();
+        if (submitKey === lastLtoRenewalSubmitKey && (nowMs - lastLtoRenewalSubmitAt) < 5000) {
+          return;
         }
 
-        // 3. Optionally update matching vehicle's LTO CR/OR & Renewal Month in List of Company Vehicles
-        const shouldUpdateVeh = Boolean(document.getElementById('ltoRenUpdateVehicleToggle')?.checked);
-        if (shouldUpdateVeh && Array.isArray(allCompanyVehicles) && allCompanyVehicles.length > 0) {
-          const cleanP = plateNo.replace(/\s|-/g, '').toUpperCase();
-          const vehMatch = allCompanyVehicles.find(v => String(v.plate_no || '').replace(/\s|-/g, '').toUpperCase() === cleanP);
-          if (vehMatch) {
-            const combinedCrOr = [record.lto_cr_no ? 'CR: ' + record.lto_cr_no : '', 'OR: ' + record.lto_or_no].filter(Boolean).join(' / ');
-            vehMatch.cr_or_no = combinedCrOr;
-            if (record.renewal_month) vehMatch.renewal_month = record.renewal_month;
-            if (vehMatch.id) {
-              supabase.from('company_vehicles').update({
-                cr_or_no: combinedCrOr,
-                renewal_month: vehMatch.renewal_month
-              }).eq('id', vehMatch.id).then(({ error: vErr }) => {
-                if (vErr) console.warn('Company vehicle LTO sync notice:', vErr);
-              });
+        // Prevent duplicate recording of the same Plate No. + LTO OR No. when adding a new log
+        if (!existingId) {
+          const duplicate = (window.allLtoRenewalRecords || []).find(r => {
+            const rPlate = String(r.plate_no || '').replace(/\s|-/g, '').toUpperCase();
+            const rOr = String(r.lto_or_no || '').replace(/\s+/g, '').toUpperCase();
+            return rPlate === normPlate && rOr === normOr;
+          });
+          if (duplicate) {
+            if (typeof window.showSystemAlert === 'function') {
+              window.showSystemAlert(
+                'Duplicate Entry Prevented',
+                `LTO OR "${ltoOrNo}" for plate "${plateNo}" is already recorded (Renewal Date: ${duplicate.renewal_date || '-'}). Use the Edit button on the existing log if you need to update it.`,
+                'warning'
+              );
             }
-            if (typeof filterCompanyVehicles === 'function') filterCompanyVehicles();
+            return;
           }
         }
 
-        populateLtoRenewalYearFilter(window.allLtoRenewalRecords);
-        updateLtoRenewalsStats();
-        filterLtoRenewals();
-        window.resetLtoRenewalForm();
+        ltoRenewalSaving = true;
+        lastLtoRenewalSubmitKey = submitKey;
+        lastLtoRenewalSubmitAt = nowMs;
 
-        if (typeof window.showSystemAlert === 'function') {
-          if (syncErr) {
-            window.showSystemAlert(
-              'Saved Locally — Cloud Sync Notice',
-              `Logged LTO OR Renewal for ${plateNo} (${ltoOrNo}) locally. Run supabase_lto_or_renewals.sql in Supabase Database SQL Editor, then click "Sync to Cloud". (${syncErr.message || syncErr})`,
-              'warning'
-            );
-          } else {
-            window.showSystemAlert(
-              existingId ? 'LTO Renewal Updated' : 'LTO OR Renewal Logged',
-              `Saved LTO OR "${ltoOrNo}" for ${plateNo} and synced across all accounts & PCs.`,
-              'success'
-            );
+        const saveBtn = document.getElementById('btnSaveLtoRenewal');
+        const origBtnHtml = saveBtn ? saveBtn.innerHTML : '';
+        if (saveBtn) {
+          saveBtn.disabled = true;
+          saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+        }
+
+        try {
+          const id = existingId || `lto_ren_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+
+          const record = normalizeLtoRenewalForSupabase({
+            id,
+            plate_no: plateNo,
+            vehicle_name: getV('ltoRenVehicleName'),
+            asset_code: getV('ltoRenAssetCode'),
+            assignee_name: getV('ltoRenAssignee'),
+            department_project: getV('ltoRenDeptProject'),
+            lto_or_no: ltoOrNo,
+            lto_cr_no: getV('ltoRenCrNo'),
+            renewal_month: getV('ltoRenMonth') || getLtoRenewalMonthFromPlate(plateNo),
+            renewal_date: renewalDate,
+            expiry_date: getV('ltoRenExpiryDate') || null,
+            mvuc_fee: parseFloat(getV('ltoRenMvucFee')) || 0,
+            insurance_fee: parseFloat(getV('ltoRenInsuranceFee')) || 0,
+            emission_fee: parseFloat(getV('ltoRenEmissionFee')) || 0,
+            other_fees: parseFloat(getV('ltoRenOtherFees')) || 0,
+            total_amount: window.calcLtoRenewalTotal(),
+            lto_branch: getV('ltoRenBranch'),
+            processed_by: getV('ltoRenProcessedBy'),
+            rfp_reference: getV('ltoRenRfpRef'),
+            status: getV('ltoRenStatus') || 'Renewed',
+            remarks: getV('ltoRenRemarks'),
+            updated_at: new Date().toISOString()
+          });
+
+          // 1. Update local state & cache immediately
+          const idx = window.allLtoRenewalRecords.findIndex(r => String(r.id) === String(id));
+          if (idx >= 0) window.allLtoRenewalRecords[idx] = record;
+          else window.allLtoRenewalRecords.unshift(record);
+          try { localStorage.setItem(LTO_RENEWALS_CACHE_KEY, JSON.stringify(window.allLtoRenewalRecords)); } catch (_) { }
+
+          // 2. Sync to Supabase
+          let syncErr = null;
+          try {
+            const { error } = await supabase.from('lto_or_renewals').upsert([record], { onConflict: 'id' });
+            if (error) syncErr = error;
+          } catch (err) {
+            syncErr = err;
+          }
+
+          // 3. Optionally update matching vehicle's LTO CR/OR & Renewal Month in List of Company Vehicles
+          const shouldUpdateVeh = Boolean(document.getElementById('ltoRenUpdateVehicleToggle')?.checked);
+          if (shouldUpdateVeh && Array.isArray(allCompanyVehicles) && allCompanyVehicles.length > 0) {
+            const cleanP = plateNo.replace(/\s|-/g, '').toUpperCase();
+            const vehMatch = allCompanyVehicles.find(v => String(v.plate_no || '').replace(/\s|-/g, '').toUpperCase() === cleanP);
+            if (vehMatch) {
+              const combinedCrOr = [record.lto_cr_no ? 'CR: ' + record.lto_cr_no : '', 'OR: ' + record.lto_or_no].filter(Boolean).join(' / ');
+              vehMatch.cr_or_no = combinedCrOr;
+              if (record.renewal_month) vehMatch.renewal_month = record.renewal_month;
+              if (vehMatch.id) {
+                supabase.from('company_vehicles').update({
+                  cr_or_no: combinedCrOr,
+                  renewal_month: vehMatch.renewal_month
+                }).eq('id', vehMatch.id).then(({ error: vErr }) => {
+                  if (vErr) console.warn('Company vehicle LTO sync notice:', vErr);
+                });
+              }
+              if (typeof filterCompanyVehicles === 'function') filterCompanyVehicles();
+            }
+          }
+
+          populateLtoRenewalYearFilter(window.allLtoRenewalRecords);
+          updateLtoRenewalsStats();
+          filterLtoRenewals();
+          window.resetLtoRenewalForm();
+
+          if (typeof window.showSystemAlert === 'function') {
+            if (syncErr) {
+              window.showSystemAlert(
+                'Saved Locally — Cloud Sync Notice',
+                `Logged LTO OR Renewal for ${plateNo} (${ltoOrNo}) locally. Run supabase_lto_or_renewals.sql in Supabase Database SQL Editor, then click "Sync to Cloud". (${syncErr.message || syncErr})`,
+                'warning'
+              );
+            } else {
+              window.showSystemAlert(
+                existingId ? 'LTO Renewal Updated' : 'LTO OR Renewal Logged',
+                `Saved LTO OR "${ltoOrNo}" for ${plateNo} and synced across all accounts & PCs.`,
+                'success'
+              );
+            }
+          }
+        } finally {
+          ltoRenewalSaving = false;
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            const stillEditing = Boolean(document.getElementById('ltoRenEditId')?.value);
+            saveBtn.innerHTML = stillEditing
+              ? (origBtnHtml || '<i class="fa-solid fa-check"></i> Update LTO OR Renewal Log')
+              : '<i class="fa-solid fa-floppy-disk"></i> Save LTO OR Renewal Log';
           }
         }
       };
