@@ -7181,6 +7181,11 @@
               title="Sync LTO OR Renewal logs with Supabase">
               <i class="fa-solid fa-cloud-arrow-up"></i> Sync to Cloud
             </button>
+            <button type="button" class="btn-primary" onclick="printLtoRenewalsKpiPdf()"
+              style="background:#d97706; font-size:0.82rem; padding:8px 14px; font-weight:700;"
+              title="Print or Save as PDF for KPI Attachment">
+              <i class="fa-solid fa-file-pdf"></i> Print KPI Attachment (PDF)
+            </button>
             <button type="button" class="btn-primary" onclick="exportLtoRenewalsCSV()"
               style="background:#0284c7; font-size:0.82rem; padding:8px 13px; font-weight:700;">
               <i class="fa-solid fa-file-csv"></i> Export CSV
@@ -23593,6 +23598,229 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       if (win) {
         win.document.open(); win.document.write(html); win.document.close(); win.focus();
         setTimeout(() => { try { win.print(); } catch (_) { } }, 350);
+      }
+    };
+
+    window.printLtoRenewalsKpiPdf = function () {
+      const rows = (Array.isArray(ltoRenewalsFiltered) && ltoRenewalsFiltered.length > 0)
+        ? ltoRenewalsFiltered
+        : (window.allLtoRenewalRecords || []);
+      if (rows.length === 0) {
+        if (typeof window.showSystemAlert === 'function') {
+          window.showSystemAlert('Nothing to Print', 'No LTO OR renewal logs match your current filter to include in the KPI Attachment.', 'info');
+        }
+        return;
+      }
+
+      const fmtMoney = (v) => '₱ ' + (parseFloat(v) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const monthF = document.getElementById('ltoRenFilterMonth')?.value || 'ALL';
+      const statusF = document.getElementById('ltoRenFilterStatus')?.value || 'ALL';
+      const yearF = document.getElementById('ltoRenFilterYear')?.value || 'ALL';
+      const searchF = (document.getElementById('ltoRenSearchInput')?.value || '').trim();
+
+      const scopeParts = [];
+      if (monthF !== 'ALL') scopeParts.push(`Renewal Month: ${monthF}`);
+      if (yearF !== 'ALL') scopeParts.push(`Year: ${yearF}`);
+      if (statusF !== 'ALL') scopeParts.push(`Status: ${statusF}`);
+      if (searchF) scopeParts.push(`Search: "${searchF}"`);
+      const scopeLabel = scopeParts.length ? scopeParts.join(' • ') : 'All Recorded LTO OR Renewals';
+
+      let sumMvuc = 0, sumIns = 0, sumEmi = 0, sumOther = 0, sumGrand = 0;
+      let renewedCount = 0, pendingCount = 0;
+
+      const rowsHtml = rows.map((r, i) => {
+        const mvuc = parseFloat(r.mvuc_fee) || 0;
+        const ins = parseFloat(r.insurance_fee) || 0;
+        const emi = parseFloat(r.emission_fee) || 0;
+        const oth = parseFloat(r.other_fees) || 0;
+        const tot = parseFloat(r.total_amount) || (mvuc + ins + emi + oth);
+        sumMvuc += mvuc; sumIns += ins; sumEmi += emi; sumOther += oth; sumGrand += tot;
+
+        const stLower = String(r.status || '').toLowerCase();
+        if (stLower === 'renewed') renewedCount++;
+        else pendingCount++;
+
+        const stColor = stLower === 'renewed' ? '#15803d' : (stLower.includes('expired') || stLower.includes('overdue') ? '#b91c1c' : '#b45309');
+        const stBg = stLower === 'renewed' ? '#dcfce7' : (stLower.includes('expired') || stLower.includes('overdue') ? '#fee2e2' : '#fef3c7');
+
+        return `<tr>
+          <td style="text-align:center; font-weight:700;">${i + 1}</td>
+          <td>
+            <div style="font-family:monospace; font-weight:800; color:#1E355F;">${escapeBmHtml(r.plate_no || '-')}</div>
+            <div style="font-size:9.5px; color:#334155;">${escapeBmHtml(r.vehicle_name || '-')}</div>
+            ${r.asset_code ? `<div style="font-size:8.5px; color:#64748b; font-family:monospace;">${escapeBmHtml(r.asset_code)}</div>` : ''}
+          </td>
+          <td>
+            <div style="font-family:monospace; font-weight:700; color:#0369a1;">OR: ${escapeBmHtml(r.lto_or_no || '-')}</div>
+            ${r.lto_cr_no ? `<div style="font-family:monospace; font-size:9px; color:#475569;">CR: ${escapeBmHtml(r.lto_cr_no)}</div>` : ''}
+          </td>
+          <td style="text-align:center; font-weight:700;">${escapeBmHtml(r.renewal_month || '-')}</td>
+          <td style="white-space:nowrap; font-family:monospace; font-weight:700;">${escapeBmHtml(formatLtoShortDate(r.renewal_date))}</td>
+          <td style="white-space:nowrap; font-family:monospace;">${escapeBmHtml(formatLtoShortDate(r.expiry_date))}</td>
+          <td>
+            <div style="font-weight:700;">${escapeBmHtml(r.assignee_name || '-')}</div>
+            <div style="font-size:9px; color:#475569;">${escapeBmHtml(r.department_project || '-')}</div>
+            ${r.rfp_reference ? `<div style="font-size:8.5px; color:#4f46e5; font-weight:700;">Ref: ${escapeBmHtml(r.rfp_reference)}</div>` : ''}
+          </td>
+          <td style="text-align:right; white-space:nowrap;">${mvuc > 0 ? fmtMoney(mvuc) : '-'}</td>
+          <td style="text-align:right; white-space:nowrap;">${ins > 0 ? fmtMoney(ins) : '-'}</td>
+          <td style="text-align:right; white-space:nowrap;">${emi > 0 ? fmtMoney(emi) : '-'}</td>
+          <td style="text-align:right; white-space:nowrap;">${oth > 0 ? fmtMoney(oth) : '-'}</td>
+          <td style="text-align:right; white-space:nowrap; font-weight:800; color:#15803d;">${fmtMoney(tot)}</td>
+          <td>
+            <div style="font-weight:600;">${escapeBmHtml(r.lto_branch || '-')}</div>
+            <div style="font-size:9px; color:#475569;">By: ${escapeBmHtml(r.processed_by || '-')}</div>
+            ${r.remarks ? `<div style="font-size:8.5px; color:#64748b; font-style:italic;">${escapeBmHtml(r.remarks)}</div>` : ''}
+          </td>
+          <td style="text-align:center;">
+            <span style="display:inline-block; padding:2px 6px; border-radius:999px; font-size:9px; font-weight:800; background:${stBg}; color:${stColor};">${escapeBmHtml(r.status || 'Renewed')}</span>
+          </td>
+        </tr>`;
+      }).join('');
+
+      const compliancePct = rows.length > 0 ? Math.round((renewedCount / rows.length) * 100) : 0;
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const generatedDate = formatLtoShortDate(todayIso);
+      const preparedBy = sessionStorage.getItem('userFullName') || 'Fleet Management / Admin Staff';
+      const logoUrl = new URL('RII_Logo.png', window.location.href).href;
+
+      const html = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>KPI Attachment - LTO OR Renewals (${generatedDate})</title>
+  <style>
+    @page { size: landscape; margin: 10mm 11mm; }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; margin: 0; padding: 18px; color: #0f172a; background: #fff; font-size: 10.5px; }
+    .no-print { margin-bottom: 14px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; }
+    .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 2.5px solid #1E355F; padding-bottom: 10px; margin-bottom: 12px; }
+    .hdr-left { display: flex; align-items: center; gap: 12px; }
+    .hdr-left img { height: 46px; }
+    .hdr-title { margin: 0; font-size: 17px; font-weight: 800; color: #1E355F; letter-spacing: 0.4px; }
+    .hdr-sub { margin: 2px 0 0; font-size: 10.5px; color: #475569; }
+    .badge { display: inline-block; background: #fcae16; color: #1E355F; font-weight: 800; font-size: 10px; padding: 4px 10px; border-radius: 4px; letter-spacing: 0.5px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .kpi-strip { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 12px; }
+    .kpi-box { border: 1px solid #cbd5e1; border-radius: 6px; padding: 8px 12px; background: #f8fafc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .kpi-box .lbl { font-size: 9px; font-weight: 700; text-transform: uppercase; color: #64748b; }
+    .kpi-box .val { font-size: 15px; font-weight: 800; color: #1E355F; margin-top: 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 9.8px; }
+    thead th { background: #1E355F !important; color: #fff !important; padding: 6px 6px; border: 1px solid #1E355F; text-align: left; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tbody td { padding: 5px 6px; border: 1px solid #cbd5e1; vertical-align: top; }
+    tbody tr:nth-child(even) { background: #f8fafc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tfoot td { padding: 7px 6px; border: 1px solid #1E355F; background: #eef2ff !important; font-weight: 800; color: #1E355F; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .sigs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 26px; page-break-inside: avoid; font-size: 10.5px; }
+    .sig-box { text-align: center; }
+    .sig-role { color: #64748b; font-size: 9.5px; margin-bottom: 34px; text-align: left; }
+    .sig-name { border-top: 1px solid #0f172a; padding-top: 5px; font-weight: 800; color: #0f172a; text-transform: uppercase; }
+    .sig-title { font-size: 9px; color: #475569; margin-top: 2px; }
+    @media print { body { padding: 0; } .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <button onclick="window.print()" style="padding:8px 18px; background:#d97706; color:#fff; border:none; border-radius:5px; font-weight:800; cursor:pointer; font-size:13px;">Print / Save as PDF</button>
+    <button onclick="window.close()" style="padding:8px 14px; background:#64748b; color:#fff; border:none; border-radius:5px; font-weight:700; cursor:pointer; font-size:13px;">Close</button>
+    <span style="color:#475569; font-size:12px;">Tip: In the print dialog, choose <strong>Save as PDF</strong> (Landscape) to attach directly to your KPI report.</span>
+  </div>
+
+  <div class="hdr">
+    <div class="hdr-left">
+      <img src="${logoUrl}" alt="R-II Builders Logo" onerror="this.style.display='none'">
+      <div>
+        <h1 class="hdr-title">R-II BUILDERS, INC.</h1>
+        <p class="hdr-sub">Administrative Services — Fleet Management Division</p>
+        <p class="hdr-sub"><strong>Scope:</strong> ${escapeBmHtml(scopeLabel)}</p>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <div class="badge">KPI ATTACHMENT — LTO OR RENEWALS LOG</div>
+      <div style="margin-top:5px; font-size:10.5px; color:#334155;">Date Generated: <strong style="font-family:monospace;">${generatedDate}</strong></div>
+      <div style="font-size:10px; color:#64748b;">Total Records Included: <strong>${rows.length.toLocaleString()}</strong></div>
+    </div>
+  </div>
+
+  <div class="kpi-strip">
+    <div class="kpi-box">
+      <div class="lbl">Total Units Logged</div>
+      <div class="val">${rows.length.toLocaleString()} Unit${rows.length === 1 ? '' : 's'}</div>
+    </div>
+    <div class="kpi-box">
+      <div class="lbl">Renewed / Compliance Rate</div>
+      <div class="val" style="color:#15803d;">${renewedCount.toLocaleString()} / ${rows.length.toLocaleString()} (${compliancePct}%)</div>
+    </div>
+    <div class="kpi-box">
+      <div class="lbl">For Renewal / In Process / Overdue</div>
+      <div class="val" style="color:${pendingCount > 0 ? '#b45309' : '#15803d'};">${pendingCount.toLocaleString()}</div>
+    </div>
+    <div class="kpi-box">
+      <div class="lbl">Total Renewal Spend</div>
+      <div class="val" style="color:#6d28d9;">${fmtMoney(sumGrand)}</div>
+    </div>
+  </div>
+
+  <table>
+    <thead>
+      <tr>
+        <th style="width:26px; text-align:center;">#</th>
+        <th style="width:115px;">Plate No. &amp; Vehicle</th>
+        <th style="width:125px;">LTO OR / CR No.</th>
+        <th style="width:45px; text-align:center;">Month</th>
+        <th style="width:74px;">Renewed</th>
+        <th style="width:74px;">Expiry</th>
+        <th style="width:125px;">Custodian / Dept</th>
+        <th style="width:74px; text-align:right;">MVUC</th>
+        <th style="width:74px; text-align:right;">CTPL</th>
+        <th style="width:74px; text-align:right;">PMVIC</th>
+        <th style="width:68px; text-align:right;">Other</th>
+        <th style="width:82px; text-align:right;">Total (₱)</th>
+        <th>Branch / Processed By</th>
+        <th style="width:68px; text-align:center;">Status</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${rowsHtml}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="7" style="text-align:right;">GRAND TOTAL (${rows.length.toLocaleString()} UNIT${rows.length === 1 ? '' : 'S'}):</td>
+        <td style="text-align:right; white-space:nowrap;">${fmtMoney(sumMvuc)}</td>
+        <td style="text-align:right; white-space:nowrap;">${fmtMoney(sumIns)}</td>
+        <td style="text-align:right; white-space:nowrap;">${fmtMoney(sumEmi)}</td>
+        <td style="text-align:right; white-space:nowrap;">${fmtMoney(sumOther)}</td>
+        <td style="text-align:right; white-space:nowrap; color:#15803d; font-size:11px;">${fmtMoney(sumGrand)}</td>
+        <td colspan="2"></td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <div class="sigs">
+    <div class="sig-box">
+      <div class="sig-role">Prepared By:</div>
+      <div class="sig-name">${escapeBmHtml(preparedBy)}</div>
+      <div class="sig-title">Fleet Management / Admin Staff</div>
+    </div>
+    <div class="sig-box">
+      <div class="sig-role">Reviewed &amp; Verified By:</div>
+      <div class="sig-name">CLARISA P. LASAM</div>
+      <div class="sig-title">Admin Supervisor — HRAD</div>
+    </div>
+    <div class="sig-box">
+      <div class="sig-role">Noted / Approved By:</div>
+      <div class="sig-name">DEPARTMENT HEAD / MANAGEMENT</div>
+      <div class="sig-title">Administrative Services Department</div>
+    </div>
+  </div>
+</body>
+</html>`;
+
+      const win = window.open('', '_blank', 'width=1200,height=780');
+      if (win) {
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+        win.focus();
+        setTimeout(() => { try { win.print(); } catch (_) { } }, 450);
       }
     };
 
