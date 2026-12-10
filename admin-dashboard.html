@@ -21940,7 +21940,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     tbody td { padding: 6px 8px; border: 1px solid #cbd5e1; vertical-align: top; }
     tbody tr:nth-child(even) { background: #f8fafc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     tfoot td { padding: 7px 8px; border: 1px solid #1E355F; background: #eef2ff !important; font-weight: 800; color: #1E355F; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .sigs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 26px; page-break-inside: avoid; font-size: 10.5px; }
+    .sigs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 60px; max-width: 720px; margin: 28px auto 0; page-break-inside: avoid; font-size: 10.5px; }
     .sig-box { text-align: center; }
     .sig-role { color: #64748b; font-size: 9.5px; margin-bottom: 34px; text-align: left; }
     .sig-name { border-top: 1px solid #0f172a; padding-top: 5px; font-weight: 800; color: #0f172a; text-transform: uppercase; }
@@ -21967,7 +21967,6 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     <div style="text-align:right;">
       <div class="badge">KPI ATTACHMENT — FLEET AVAILABILITY &amp; DISPATCH KPI</div>
       <div style="margin-top:5px; font-size:11.5px; color:#1E355F;">Monitoring Month: <strong>${escapeVehHtml(monthLabel)}</strong></div>
-      <div style="font-size:10px; color:#64748b;">Date Generated: <strong style="font-family:monospace;">${generatedDate}</strong></div>
     </div>
   </div>
 
@@ -22052,11 +22051,6 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       <div class="sig-role">Reviewed &amp; Verified By:</div>
       <div class="sig-name">CLARISA P. LASAM</div>
       <div class="sig-title">Admin Supervisor — HRAD</div>
-    </div>
-    <div class="sig-box">
-      <div class="sig-role">Noted / Approved By:</div>
-      <div class="sig-name">DEPARTMENT HEAD / MANAGEMENT</div>
-      <div class="sig-title">Administrative Services Department</div>
     </div>
   </div>
 </body>
@@ -24146,7 +24140,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     tbody td { padding: 5px 6px; border: 1px solid #cbd5e1; vertical-align: top; }
     tbody tr:nth-child(even) { background: #f8fafc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     tfoot td { padding: 7px 6px; border: 1px solid #1E355F; background: #eef2ff !important; font-weight: 800; color: #1E355F; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-    .sigs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 26px; page-break-inside: avoid; font-size: 10.5px; }
+    .sigs { display: grid; grid-template-columns: repeat(2, 1fr); gap: 60px; max-width: 720px; margin: 28px auto 0; page-break-inside: avoid; font-size: 10.5px; }
     .sig-box { text-align: center; }
     .sig-role { color: #64748b; font-size: 9.5px; margin-bottom: 34px; text-align: left; }
     .sig-name { border-top: 1px solid #0f172a; padding-top: 5px; font-weight: 800; color: #0f172a; text-transform: uppercase; }
@@ -24172,8 +24166,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     </div>
     <div style="text-align:right;">
       <div class="badge">KPI ATTACHMENT — LTO OR RENEWALS LOG</div>
-      <div style="margin-top:5px; font-size:10.5px; color:#334155;">Date Generated: <strong style="font-family:monospace;">${generatedDate}</strong></div>
-      <div style="font-size:10px; color:#64748b;">Total Records Included: <strong>${rows.length.toLocaleString()}</strong></div>
+      <div style="margin-top:5px; font-size:10px; color:#64748b;">Total Records Included: <strong>${rows.length.toLocaleString()}</strong></div>
     </div>
   </div>
 
@@ -24241,11 +24234,6 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       <div class="sig-role">Reviewed &amp; Verified By:</div>
       <div class="sig-name">CLARISA P. LASAM</div>
       <div class="sig-title">Admin Supervisor — HRAD</div>
-    </div>
-    <div class="sig-box">
-      <div class="sig-role">Noted / Approved By:</div>
-      <div class="sig-name">DEPARTMENT HEAD / MANAGEMENT</div>
-      <div class="sig-title">Administrative Services Department</div>
     </div>
   </div>
 </body>
