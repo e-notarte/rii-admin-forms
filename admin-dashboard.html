@@ -21864,7 +21864,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
       const todayIso = new Date().toISOString().slice(0, 10);
       const generatedDate = formatFleetReportDate(todayIso);
-      const preparedBy = sessionStorage.getItem('userFullName') || 'Fleet Management / Admin Staff';
+      const preparedBy = 'EMMANUEL NOTARTE';
       const logoUrl = new URL('RII_Logo.png', window.location.href).href;
 
       const unitRowsHtml = (downtime.per_unit || []).map((u, idx) => `
@@ -24119,7 +24119,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       const compliancePct = rows.length > 0 ? Math.round((renewedCount / rows.length) * 100) : 0;
       const todayIso = new Date().toISOString().slice(0, 10);
       const generatedDate = formatLtoShortDate(todayIso);
-      const preparedBy = sessionStorage.getItem('userFullName') || 'Fleet Management / Admin Staff';
+      const preparedBy = 'EMMANUEL NOTARTE';
       const logoUrl = new URL('RII_Logo.png', window.location.href).href;
 
       const html = `<!DOCTYPE html>
