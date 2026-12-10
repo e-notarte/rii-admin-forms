@@ -6752,14 +6752,21 @@
                 touched counts once per vehicle, including the return-to-service weekday.
               </p>
             </div>
-            <label
-              style="display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid var(--accent); border-radius:8px; background:rgba(245,158,11,0.12); color:var(--primary); font-size:0.82rem; font-weight:700;">
-              <span style="display:flex; align-items:center; gap:6px; white-space:nowrap;">
-                <i class="fa-regular fa-calendar-days" style="color:var(--accent);"></i> Monitoring month
-              </span>
-              <input type="month" id="fleetKpiMonth" onchange="loadFleetMonthlyKpi()"
-                style="width:155px; padding:7px 10px; border:2px solid var(--accent); border-radius:6px; background:var(--bg-surface); color:var(--text-main); font:inherit; font-weight:600; box-shadow:0 0 0 2px rgba(245,158,11,0.12);">
-            </label>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <label
+                style="display:flex; align-items:center; gap:10px; padding:8px 10px; border:1px solid var(--accent); border-radius:8px; background:rgba(245,158,11,0.12); color:var(--primary); font-size:0.82rem; font-weight:700;">
+                <span style="display:flex; align-items:center; gap:6px; white-space:nowrap;">
+                  <i class="fa-regular fa-calendar-days" style="color:var(--accent);"></i> Monitoring month
+                </span>
+                <input type="month" id="fleetKpiMonth" onchange="loadFleetMonthlyKpi()"
+                  style="width:155px; padding:7px 10px; border:2px solid var(--accent); border-radius:6px; background:var(--bg-surface); color:var(--text-main); font:inherit; font-weight:600; box-shadow:0 0 0 2px rgba(245,158,11,0.12);">
+              </label>
+              <button type="button" class="btn-primary" onclick="printFleetAvailabilityKpiPdf()"
+                style="padding:10px 15px; font-size:0.82rem; font-weight:700; background:#d97706; white-space:nowrap;"
+                title="Print or Save Fleet Availability KPI & Breakdown Reports as PDF Attachment">
+                <i class="fa-solid fa-file-pdf"></i> Print KPI Attachment (PDF)
+              </button>
+            </div>
           </div>
 
           <div id="fleetKpiSummary"
@@ -21493,6 +21500,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         }
       });
 
+      const perUnit = [];
       let totalMaintenanceDays = 0;
       let totalOutOfServiceDays = 0;
       let totalOperationalDays = 0;
@@ -21506,13 +21514,24 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         totalMaintenanceDays += maintenanceDays;
         totalOutOfServiceDays += outOfServiceDays;
         totalOperationalDays += operationalDays;
+        perUnit.push({
+          id: unit.id,
+          name: unit.name,
+          plate: unit.plate,
+          weekdays,
+          maintenance_days: maintenanceDays,
+          out_of_service_days: outOfServiceDays,
+          operational_days: operationalDays,
+          availability: weekdays ? (operationalDays / weekdays) * 100 : 0
+        });
       });
 
       return {
         maintenance_days: totalMaintenanceDays,
         out_of_service_days: totalOutOfServiceDays,
         operational_days: totalOperationalDays,
-        report_count: monthReportCount
+        report_count: monthReportCount,
+        per_unit: perUnit
       };
     }
 
@@ -21789,7 +21808,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       if (visibleReports.length === 0) {
         const otherMonthsCount = allReports.length;
         const hint = (!showAll && otherMonthsCount > 0)
-          ? `No breakdown reports recorded for ${escapeVehHtml(monthLabel)} (${otherMonthsCount} report${otherMonthsCount === 1 ? '' : 's'} exist in other months — check "Show all months" or switch the Monitoring month above).`
+          ? `No breakdown reports recorded for ${escapeVehHtml(monthLabel)} (${otherMonthsCount} report${otherMonthsCount === 1 ? ' exists' : 's exist'} in other months — check "Show all months" or switch the Monitoring month above).`
           : 'No breakdown reports recorded.';
         tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:22px; color:var(--text-muted);">${hint}</td></tr>`;
       } else {
@@ -21820,6 +21839,237 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         message.textContent = showAll
           ? `Showing all ${visibleReports.length} shared breakdown report${visibleReports.length === 1 ? '' : 's'}.`
           : `Showing ${visibleReports.length} breakdown report${visibleReports.length === 1 ? '' : 's'} for ${monthLabel} (${allReports.length} total across all months).`;
+      }
+    };
+
+    window.printFleetAvailabilityKpiPdf = function () {
+      const monthInput = document.getElementById('fleetKpiMonth');
+      const monthYear = monthInput?.value || new Date().toISOString().slice(0, 7);
+      const monthLabel = formatFleetMonthLabel(monthYear);
+      const weekdays = getFleetKpiWeekdays(monthYear);
+      const maxUnitDays = weekdays * fleetKpiUnits.length;
+
+      const downtime = calculateFleetMonthlyDowntime(monthYear, fleetBreakdownReports);
+      const operationalDays = downtime.operational_days;
+      const maintenanceDays = downtime.maintenance_days;
+      const outOfServiceDays = downtime.out_of_service_days;
+      const availability = maxUnitDays ? (operationalDays / maxUnitDays) * 100 : 0;
+      const targetMet = availability >= 95;
+
+      const trips = fleetMonthlyKpiSaved ? Number(fleetMonthlyKpiRecord.total_trips) : 0;
+      const tripsPerUnitDay = operationalDays ? (trips / operationalDays).toFixed(2) : '0.00';
+
+      const monthReports = (Array.isArray(fleetBreakdownReports) ? fleetBreakdownReports : [])
+        .filter(report => reportTouchesFleetMonth(report, monthYear));
+
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const generatedDate = formatFleetReportDate(todayIso);
+      const preparedBy = sessionStorage.getItem('userFullName') || 'Fleet Management / Admin Staff';
+      const logoUrl = new URL('RII_Logo.png', window.location.href).href;
+
+      const unitRowsHtml = (downtime.per_unit || []).map((u, idx) => `
+        <tr>
+          <td style="text-align:center; font-weight:700;">${idx + 1}</td>
+          <td style="font-weight:700; color:#1E355F;">${escapeVehHtml(u.name)}</td>
+          <td style="font-family:monospace; font-weight:800; color:#0369a1;">${escapeVehHtml(u.plate)}</td>
+          <td style="text-align:center;">${u.weekdays}</td>
+          <td style="text-align:center; font-weight:700; color:#059669;">${u.operational_days}</td>
+          <td style="text-align:center; font-weight:700; color:${u.maintenance_days > 0 ? '#d97706' : '#64748b'};">${u.maintenance_days}</td>
+          <td style="text-align:center; font-weight:700; color:${u.out_of_service_days > 0 ? '#dc2626' : '#64748b'};">${u.out_of_service_days}</td>
+          <td style="text-align:center; font-weight:800; color:${u.availability >= 95 ? '#059669' : '#dc2626'};">${u.availability.toFixed(1)}%</td>
+        </tr>`).join('');
+
+      const breakdownHtml = monthReports.length === 0
+        ? `<div style="padding:14px 16px; border:1px solid #bbf7d0; background:#f0fdf4; color:#166534; border-radius:6px; font-weight:700; text-align:center; -webkit-print-color-adjust:exact; print-color-adjust:exact;">
+            Zero breakdown or downtime incidents recorded for ${escapeVehHtml(monthLabel)} (${availability.toFixed(1)}% Fleet Availability).
+          </div>`
+        : `<table>
+            <thead>
+              <tr>
+                <th style="width:28px; text-align:center;">#</th>
+                <th style="width:88px;">Date Reported</th>
+                <th style="width:160px;">Vehicle</th>
+                <th style="width:110px; text-align:center;">Downtime Category</th>
+                <th>Reason / Details</th>
+                <th style="width:140px;">Breakdown Date/Time</th>
+                <th style="width:140px;">Return-to-Service</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${monthReports.map((r, i) => {
+                const isMaint = r.downtime_category === 'MAINTENANCE';
+                const badgeBg = isMaint ? '#fef3c7' : '#fee2e2';
+                const badgeCol = isMaint ? '#b45309' : '#b91c1c';
+                return `<tr>
+                  <td style="text-align:center; font-weight:700;">${i + 1}</td>
+                  <td style="font-family:monospace; font-weight:700; white-space:nowrap;">${escapeVehHtml(formatFleetReportDate(r.reported_date))}</td>
+                  <td style="font-weight:700; color:#1E355F;">${escapeVehHtml(getFleetBreakdownVehicleLabel(r.vehicle_id))}</td>
+                  <td style="text-align:center;"><span style="display:inline-block; padding:2px 8px; border-radius:999px; font-size:9.5px; font-weight:800; background:${badgeBg}; color:${badgeCol}; -webkit-print-color-adjust:exact; print-color-adjust:exact;">${isMaint ? 'For maintenance' : 'Out of service'}</span></td>
+                  <td style="white-space:pre-wrap;">${escapeVehHtml(r.reason_details || '-')}</td>
+                  <td style="white-space:nowrap;">${escapeVehHtml(formatFleetReportDateTime(r.breakdown_at))}</td>
+                  <td style="white-space:nowrap;">${escapeVehHtml(formatFleetReportDateTime(r.returned_to_service_at))}</td>
+                </tr>`;
+              }).join('')}
+            </tbody>
+          </table>`;
+
+      const html = `<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>KPI Attachment - Fleet Availability &amp; Dispatch (${monthLabel})</title>
+  <style>
+    @page { size: landscape; margin: 10mm 12mm; }
+    * { box-sizing: border-box; }
+    body { font-family: Arial, "Helvetica Neue", Helvetica, sans-serif; margin: 0; padding: 18px; color: #0f172a; background: #fff; font-size: 11px; }
+    .no-print { margin-bottom: 14px; display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 6px; }
+    .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 2.5px solid #1E355F; padding-bottom: 10px; margin-bottom: 14px; }
+    .hdr-left { display: flex; align-items: center; gap: 12px; }
+    .hdr-left img { height: 48px; }
+    .hdr-title { margin: 0; font-size: 18px; font-weight: 800; color: #1E355F; letter-spacing: 0.4px; }
+    .hdr-sub { margin: 2px 0 0; font-size: 10.5px; color: #475569; }
+    .badge { display: inline-block; background: #fcae16; color: #1E355F; font-weight: 800; font-size: 10px; padding: 4px 10px; border-radius: 4px; letter-spacing: 0.5px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .section-title { margin: 14px 0 8px; font-size: 12px; font-weight: 800; color: #1E355F; text-transform: uppercase; letter-spacing: 0.4px; border-left: 4px solid #fcae16; padding-left: 8px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-bottom: 14px; }
+    .kpi-card { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; background: #f8fafc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .kpi-card.highlight { border: 1.5px solid ${targetMet ? '#16a34a' : '#dc2626'}; background: ${targetMet ? '#f0fdf4' : '#fef2f2'}; }
+    .kpi-lbl { font-size: 9px; font-weight: 700; color: #64748b; }
+    .kpi-val { font-size: 17px; font-weight: 800; color: #1E355F; margin-top: 4px; line-height: 1.1; }
+    .kpi-sub { font-size: 9px; color: #475569; margin-top: 4px; line-height: 1.3; }
+    table { width: 100%; border-collapse: collapse; font-size: 10.2px; }
+    thead th { background: #1E355F !important; color: #fff !important; padding: 7px 8px; border: 1px solid #1E355F; text-align: left; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tbody td { padding: 6px 8px; border: 1px solid #cbd5e1; vertical-align: top; }
+    tbody tr:nth-child(even) { background: #f8fafc; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    tfoot td { padding: 7px 8px; border: 1px solid #1E355F; background: #eef2ff !important; font-weight: 800; color: #1E355F; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .sigs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; margin-top: 26px; page-break-inside: avoid; font-size: 10.5px; }
+    .sig-box { text-align: center; }
+    .sig-role { color: #64748b; font-size: 9.5px; margin-bottom: 34px; text-align: left; }
+    .sig-name { border-top: 1px solid #0f172a; padding-top: 5px; font-weight: 800; color: #0f172a; text-transform: uppercase; }
+    .sig-title { font-size: 9px; color: #475569; margin-top: 2px; }
+    @media print { body { padding: 0; } .no-print { display: none !important; } }
+  </style>
+</head>
+<body>
+  <div class="no-print">
+    <button onclick="window.print()" style="padding:8px 18px; background:#d97706; color:#fff; border:none; border-radius:5px; font-weight:800; cursor:pointer; font-size:13px;">Print / Save as PDF</button>
+    <button onclick="window.close()" style="padding:8px 14px; background:#64748b; color:#fff; border:none; border-radius:5px; font-weight:700; cursor:pointer; font-size:13px;">Close</button>
+    <span style="color:#475569; font-size:12px;">Tip: In the print dialog, choose <strong>Save as PDF</strong> (Landscape) to attach directly to your KPI submission.</span>
+  </div>
+
+  <div class="hdr">
+    <div class="hdr-left">
+      <img src="${logoUrl}" alt="R-II Builders Logo" onerror="this.style.display='none'">
+      <div>
+        <h1 class="hdr-title">R-II BUILDERS, INC.</h1>
+        <p class="hdr-sub">Administrative Services — Fleet Management Division</p>
+        <p class="hdr-sub">Target: Maintain at least 95% fleet availability &bull; Trips sourced from Driver's Trip Ticket Registry</p>
+      </div>
+    </div>
+    <div style="text-align:right;">
+      <div class="badge">KPI ATTACHMENT — FLEET AVAILABILITY &amp; DISPATCH KPI</div>
+      <div style="margin-top:5px; font-size:11.5px; color:#1E355F;">Monitoring Month: <strong>${escapeVehHtml(monthLabel)}</strong></div>
+      <div style="font-size:10px; color:#64748b;">Date Generated: <strong style="font-family:monospace;">${generatedDate}</strong></div>
+    </div>
+  </div>
+
+  <div class="section-title">1. Fleet Availability &amp; Dispatch KPI Summary (${escapeVehHtml(monthLabel)})</div>
+  <div class="kpi-grid">
+    <div class="kpi-card highlight">
+      <div class="kpi-lbl">Availability (Target 95%)</div>
+      <div class="kpi-val" style="color:${targetMet ? '#059669' : '#dc2626'};">${availability.toFixed(1)}%</div>
+      <div class="kpi-sub" style="font-weight:700; color:${targetMet ? '#059669' : '#dc2626'};">${targetMet ? 'Target Met' : 'Below 95% Target'}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">Operating Weekdays</div>
+      <div class="kpi-val">${weekdays}</div>
+      <div class="kpi-sub">Monday–Friday</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">Operational</div>
+      <div class="kpi-val" style="color:#059669;">${operationalDays}</div>
+      <div class="kpi-sub">vehicle-days</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">For Maintenance</div>
+      <div class="kpi-val" style="color:#d97706;">${maintenanceDays}</div>
+      <div class="kpi-sub">vehicle-days</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">Out of Service</div>
+      <div class="kpi-val" style="color:#dc2626;">${outOfServiceDays}</div>
+      <div class="kpi-sub">vehicle-days</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">Available Unit-Days</div>
+      <div class="kpi-val">${operationalDays}</div>
+      <div class="kpi-sub">of ${maxUnitDays} possible</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-lbl">Trips This Month</div>
+      <div class="kpi-val">${trips.toLocaleString()}</div>
+      <div class="kpi-sub">${tripsPerUnitDay} trips / operational unit-day</div>
+    </div>
+  </div>
+
+  <div class="section-title">2. Per-Unit Availability Breakdown (Admin Fleet Units)</div>
+  <table>
+    <thead>
+      <tr>
+        <th style="width:32px; text-align:center;">#</th>
+        <th>Admin Fleet Unit</th>
+        <th style="width:120px;">Plate No.</th>
+        <th style="width:120px; text-align:center;">Operating Weekdays</th>
+        <th style="width:120px; text-align:center;">Operational Days</th>
+        <th style="width:120px; text-align:center;">For Maintenance</th>
+        <th style="width:120px; text-align:center;">Out of Service</th>
+        <th style="width:110px; text-align:center;">Availability %</th>
+      </tr>
+    </thead>
+    <tbody>
+      ${unitRowsHtml}
+    </tbody>
+    <tfoot>
+      <tr>
+        <td colspan="3" style="text-align:right;">FLEET TOTAL / OVERALL:</td>
+        <td style="text-align:center;">${maxUnitDays} unit-days</td>
+        <td style="text-align:center; color:#059669;">${operationalDays}</td>
+        <td style="text-align:center; color:#d97706;">${maintenanceDays}</td>
+        <td style="text-align:center; color:#dc2626;">${outOfServiceDays}</td>
+        <td style="text-align:center; color:${targetMet ? '#059669' : '#dc2626'};">${availability.toFixed(1)}%</td>
+      </tr>
+    </tfoot>
+  </table>
+
+  <div class="section-title">3. Vehicle Breakdown &amp; Downtime Reports (${escapeVehHtml(monthLabel)})</div>
+  ${breakdownHtml}
+
+  <div class="sigs">
+    <div class="sig-box">
+      <div class="sig-role">Prepared By:</div>
+      <div class="sig-name">${escapeVehHtml(preparedBy)}</div>
+      <div class="sig-title">Fleet Management / Admin Staff</div>
+    </div>
+    <div class="sig-box">
+      <div class="sig-role">Reviewed &amp; Verified By:</div>
+      <div class="sig-name">CLARISA P. LASAM</div>
+      <div class="sig-title">Admin Supervisor — HRAD</div>
+    </div>
+    <div class="sig-box">
+      <div class="sig-role">Noted / Approved By:</div>
+      <div class="sig-name">DEPARTMENT HEAD / MANAGEMENT</div>
+      <div class="sig-title">Administrative Services Department</div>
+    </div>
+  </div>
+</body>
+</html>`;
+
+      const win = window.open('', '_blank', 'width=1200,height=780');
+      if (win) {
+        win.document.open();
+        win.document.write(html);
+        win.document.close();
+        win.focus();
+        setTimeout(() => { try { win.print(); } catch (_) { } }, 450);
       }
     };
 
