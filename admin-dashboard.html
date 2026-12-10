@@ -4698,6 +4698,98 @@
       background: #1e293b;
     }
 
+    /* ============================================================
+       LTO OR RENEWALS LOG PANEL STYLES
+       ============================================================ */
+    .lto-ren-form-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .lto-ren-field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: #334155;
+      text-transform: uppercase;
+      letter-spacing: 0.25px;
+    }
+
+    .lto-ren-field input,
+    .lto-ren-field select,
+    .lto-ren-field textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.83rem;
+      font-family: inherit;
+      background: white;
+      color: var(--text-main);
+      box-sizing: border-box;
+    }
+
+    .lto-ren-field input:focus,
+    .lto-ren-field select:focus,
+    .lto-ren-field textarea:focus {
+      outline: none;
+      border-color: #0284c7;
+      box-shadow: 0 0 0 2px rgba(2, 132, 199, 0.14);
+    }
+
+    .lto-ren-filter-bar {
+      display: grid;
+      grid-template-columns: minmax(220px, 2fr) repeat(3, minmax(140px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+
+    .lto-ren-filter-bar input,
+    .lto-ren-filter-bar select {
+      width: 100%;
+      padding: 8px 11px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.82rem;
+      background: white;
+      color: var(--text-main);
+      font-family: inherit;
+    }
+
+    @media (max-width: 1120px) {
+      .lto-ren-form-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .lto-ren-filter-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .lto-ren-form-grid,
+      .lto-ren-filter-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    body.dark-mode .lto-ren-field {
+      color: #cbd5e1;
+    }
+
+    body.dark-mode .lto-ren-field input,
+    body.dark-mode .lto-ren-field select,
+    body.dark-mode .lto-ren-field textarea,
+    body.dark-mode .lto-ren-filter-bar input,
+    body.dark-mode .lto-ren-filter-bar select {
+      background: #0f172a;
+      color: #f8fafc;
+      border-color: var(--border);
+    }
+
   </style>
 </head>
 
@@ -4916,6 +5008,12 @@
           <i class="fa-solid fa-file-lines"></i>
         </span>
         <span class="nav-title">Driver's Trip Ticket Registry</span>
+      </a>
+      <a href="#" class="nav-link" data-lto-renewals onclick="return switchView('view-lto-renewals', this)">
+        <span class="nav-icon-wrapper">
+          <i class="fa-solid fa-file-shield"></i>
+        </span>
+        <span class="nav-title">LTO OR Renewals</span>
       </a>
     </nav>
 
@@ -6952,6 +7050,304 @@
       </div>
 
 
+
+      <!-- LTO OR RENEWALS LOG VIEW -->
+      <div id="view-lto-renewals" class="view-section">
+        <div class="page-header" style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
+          <div>
+            <h1 style="margin:0;"><i class="fa-solid fa-file-shield" style="color:var(--accent);"></i> LTO OR Renewals Log</h1>
+            <p style="margin:4px 0 0; font-size:0.83rem; color:var(--text-muted);">
+              Track company vehicle LTO Official Receipt (OR) &amp; CR renewals, registration fees, emission/CTPL costs, expiry dates, and processing history across all accounts.
+            </p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" class="btn-primary" onclick="openLtoRenewalForm()"
+              style="background:#16a34a; font-size:0.82rem; padding:8px 14px; font-weight:700;">
+              <i class="fa-solid fa-plus"></i> Log LTO OR Renewal
+            </button>
+            <button type="button" class="btn-primary" id="btnSyncLtoRenewalsCloud" onclick="syncLocalLtoRenewalsToSupabase(true)"
+              style="background:#4f46e5; font-size:0.82rem; padding:8px 13px; font-weight:700;"
+              title="Sync LTO OR Renewal logs with Supabase">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Sync to Cloud
+            </button>
+            <button type="button" class="btn-primary" onclick="exportLtoRenewalsCSV()"
+              style="background:#0284c7; font-size:0.82rem; padding:8px 13px; font-weight:700;">
+              <i class="fa-solid fa-file-csv"></i> Export CSV
+            </button>
+            <button type="button" class="btn-primary" onclick="exportLtoRenewalsJSON()"
+              style="background:#1E355F; font-size:0.82rem; padding:8px 13px; font-weight:700;">
+              <i class="fa-solid fa-file-code"></i> Export JSON
+            </button>
+            <button type="button" class="btn-primary" onclick="document.getElementById('ltoRenewalImportJsonInput')?.click()"
+              style="background:#0f766e; font-size:0.82rem; padding:8px 13px; font-weight:700;">
+              <i class="fa-solid fa-file-import"></i> Import JSON
+            </button>
+            <input type="file" id="ltoRenewalImportJsonInput" accept=".json,application/json" style="display:none;"
+              onchange="importLtoRenewalsJSON(event)">
+          </div>
+        </div>
+
+        <!-- Live Summary KPI Cards -->
+        <div class="asset-stats-grid">
+          <div class="asset-stat-card">
+            <div class="asset-stat-icon" style="background:#e0f2fe; color:#0369a1;"><i class="fa-solid fa-file-circle-check"></i></div>
+            <div>
+              <div class="asset-stat-val" id="ltoRenStatTotal">0</div>
+              <div class="asset-stat-lbl">Total Renewal Logs</div>
+            </div>
+          </div>
+          <div class="asset-stat-card">
+            <div class="asset-stat-icon" style="background:#dcfce7; color:#15803d;"><i class="fa-solid fa-circle-check"></i></div>
+            <div>
+              <div class="asset-stat-val" id="ltoRenStatRenewed" style="color:#15803d;">0</div>
+              <div class="asset-stat-lbl">Renewed (Active)</div>
+            </div>
+          </div>
+          <div class="asset-stat-card">
+            <div class="asset-stat-icon" style="background:#fef3c7; color:#b45309;"><i class="fa-solid fa-clock-rotate-left"></i></div>
+            <div>
+              <div class="asset-stat-val" id="ltoRenStatExpiring" style="color:#b45309;">0</div>
+              <div class="asset-stat-lbl">Due ≤ 30 Days / Overdue</div>
+            </div>
+          </div>
+          <div class="asset-stat-card">
+            <div class="asset-stat-icon" style="background:#ede9fe; color:#6d28d9;"><i class="fa-solid fa-peso-sign"></i></div>
+            <div>
+              <div class="asset-stat-val" id="ltoRenStatSpend" style="color:#6d28d9;">₱ 0.00</div>
+              <div class="asset-stat-lbl">Total Renewal Spend</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Inline Entry / Edit Form Card -->
+        <div class="data-card" id="ltoRenewalFormCard" style="margin-bottom:20px; padding:22px; border:2px solid #e2e8f0;">
+          <div style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--primary); padding-bottom:12px; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
+            <div>
+              <h3 id="ltoRenewalFormTitle" style="margin:0; font-size:1.08rem; color:var(--primary); font-weight:800; display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-pen-to-square" style="color:var(--accent);"></i> Record LTO OR Renewal Entry
+              </h3>
+              <span style="font-size:0.76rem; color:var(--text-muted);">Select a registered company vehicle to auto-fill plate, model, custodian, and renewal month, or type manually.</span>
+            </div>
+            <button type="button" id="btnResetLtoRenewalForm" onclick="resetLtoRenewalForm()"
+              style="padding:6px 12px; border:1px solid var(--border); border-radius:6px; background:white; color:#475569; font-size:0.78rem; font-weight:700; cursor:pointer;">
+              <i class="fa-solid fa-rotate-left"></i> Clear Form
+            </button>
+          </div>
+
+          <form id="ltoRenewalForm" onsubmit="saveLtoRenewalRecord(event)">
+            <input type="hidden" id="ltoRenEditId">
+
+            <div class="lto-ren-form-grid">
+              <!-- Row 1: Vehicle lookup & identity -->
+              <label class="lto-ren-field" style="grid-column: span 2;">
+                <span><i class="fa-solid fa-car" style="color:var(--accent);"></i> Quick Pick Company Vehicle</span>
+                <select id="ltoRenVehicleSelect" onchange="onLtoRenewalVehiclePicked(this.value)">
+                  <option value="">-- Select Registered Vehicle (or type manually below) --</option>
+                </select>
+              </label>
+
+              <label class="lto-ren-field">
+                <span><i class="fa-solid fa-id-badge" style="color:var(--accent);"></i> Plate No. *</span>
+                <input type="text" id="ltoRenPlateNo" required placeholder="e.g. NHM-3386"
+                  oninput="autoSuggestLtoRenewalMonthFromPlate(this.value)"
+                  style="font-family:monospace; font-weight:800; text-transform:uppercase; color:var(--primary);">
+              </label>
+
+              <label class="lto-ren-field">
+                <span><i class="fa-solid fa-barcode" style="color:var(--accent);"></i> Asset Code</span>
+                <input type="text" id="ltoRenAssetCode" placeholder="e.g. RII-202024-01">
+              </label>
+
+              <!-- Row 2: Vehicle model, Custodian, Dept, Renewal Month -->
+              <label class="lto-ren-field">
+                <span>Vehicle Make / Model</span>
+                <input type="text" id="ltoRenVehicleName" placeholder="e.g. TOYOTA INNOVA">
+              </label>
+
+              <label class="lto-ren-field">
+                <span>Custodian / Assignee</span>
+                <input type="text" id="ltoRenAssignee" placeholder="Assigned custodian or driver">
+              </label>
+
+              <label class="lto-ren-field">
+                <span>Project / Department</span>
+                <input type="text" id="ltoRenDeptProject" list="ltoRenDeptList" placeholder="e.g. HEAD OFFICE / 180MLD">
+                <datalist id="ltoRenDeptList"></datalist>
+              </label>
+
+              <label class="lto-ren-field">
+                <span>LTO Renewal Month</span>
+                <select id="ltoRenMonth">
+                  <option value="">-- Select Month --</option>
+                  <option value="JAN">JAN (Ending 1)</option>
+                  <option value="FEB">FEB (Ending 2)</option>
+                  <option value="MAR">MAR (Ending 3)</option>
+                  <option value="APR">APR (Ending 4)</option>
+                  <option value="MAY">MAY (Ending 5)</option>
+                  <option value="JUN">JUN (Ending 6)</option>
+                  <option value="JUL">JUL (Ending 7)</option>
+                  <option value="AUG">AUG (Ending 8)</option>
+                  <option value="SEP">SEP (Ending 9)</option>
+                  <option value="OCT">OCT (Ending 0)</option>
+                  <option value="NOV">NOV</option>
+                  <option value="DEC">DEC</option>
+                </select>
+              </label>
+
+              <!-- Row 3: Official Receipt & Dates -->
+              <label class="lto-ren-field">
+                <span><i class="fa-solid fa-receipt" style="color:#0284c7;"></i> LTO OR No. *</span>
+                <input type="text" id="ltoRenOrNo" required placeholder="e.g. OR-2026-1234567"
+                  style="font-family:monospace; font-weight:700; color:#0369a1;">
+              </label>
+
+              <label class="lto-ren-field">
+                <span>LTO CR No.</span>
+                <input type="text" id="ltoRenCrNo" placeholder="e.g. CR-45829103" style="font-family:monospace;">
+              </label>
+
+              <label class="lto-ren-field">
+                <span><i class="fa-regular fa-calendar-check" style="color:#16a34a;"></i> Renewal Date *</span>
+                <input type="date" id="ltoRenDate" required onchange="onLtoRenewalDateChanged(this.value)">
+              </label>
+
+              <label class="lto-ren-field">
+                <span><i class="fa-regular fa-calendar-xmark" style="color:#ef4444;"></i> Next Expiry Date</span>
+                <input type="date" id="ltoRenExpiryDate">
+              </label>
+
+              <!-- Row 4: Fee Breakdown & Auto Total -->
+              <label class="lto-ren-field">
+                <span>LTO MVUC / Reg Fee (₱)</span>
+                <input type="number" id="ltoRenMvucFee" min="0" step="0.01" placeholder="0.00" oninput="calcLtoRenewalTotal()" style="text-align:right;">
+              </label>
+
+              <label class="lto-ren-field">
+                <span>CTPL / Insurance (₱)</span>
+                <input type="number" id="ltoRenInsuranceFee" min="0" step="0.01" placeholder="0.00" oninput="calcLtoRenewalTotal()" style="text-align:right;">
+              </label>
+
+              <label class="lto-ren-field">
+                <span>PMVIC / Emission (₱)</span>
+                <input type="number" id="ltoRenEmissionFee" min="0" step="0.01" placeholder="0.00" oninput="calcLtoRenewalTotal()" style="text-align:right;">
+              </label>
+
+              <label class="lto-ren-field">
+                <span>Other / Penalty Fees (₱)</span>
+                <input type="number" id="ltoRenOtherFees" min="0" step="0.01" placeholder="0.00" oninput="calcLtoRenewalTotal()" style="text-align:right;">
+              </label>
+
+              <!-- Row 5: Branch, Processed By, RFP Ref, Status -->
+              <label class="lto-ren-field">
+                <span>LTO Branch / Office</span>
+                <input type="text" id="ltoRenBranch" placeholder="e.g. LTO Quezon City / East Ave">
+              </label>
+
+              <label class="lto-ren-field">
+                <span>Processed By (Liaison / Staff)</span>
+                <input type="text" id="ltoRenProcessedBy" placeholder="e.g. Mark Edgar Tomagan">
+              </label>
+
+              <label class="lto-ren-field">
+                <span>RFP / Payment Ref #</span>
+                <input type="text" id="ltoRenRfpRef" placeholder="e.g. RFP - 37940">
+              </label>
+
+              <label class="lto-ren-field">
+                <span>Renewal Status *</span>
+                <select id="ltoRenStatus" required style="font-weight:700;">
+                  <option value="Renewed">Renewed</option>
+                  <option value="In Process">In Process</option>
+                  <option value="For Renewal">For Renewal</option>
+                  <option value="Expired / Overdue">Expired / Overdue</option>
+                </select>
+              </label>
+
+              <!-- Row 6: Remarks -->
+              <label class="lto-ren-field" style="grid-column: span 4;">
+                <span>Remarks / Notes</span>
+                <input type="text" id="ltoRenRemarks" placeholder="Optional details (e.g., MV inspection passed, original OR filed at HRAD)...">
+              </label>
+            </div>
+
+            <!-- Footer Total & Submit Bar -->
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-top:16px; padding-top:14px; border-top:1px dashed var(--border);">
+              <label style="display:inline-flex; align-items:center; gap:7px; font-size:0.8rem; font-weight:600; color:var(--text-main); cursor:pointer;">
+                <input type="checkbox" id="ltoRenUpdateVehicleToggle" class="rfp-select-checkbox" checked>
+                Also update LTO CR/OR No. &amp; Renewal Month in <strong>List of Company Vehicles</strong>
+              </label>
+
+              <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+                <div class="rr-total-box" style="padding:8px 14px;">
+                  <span class="lbl" style="font-size:0.74rem;">Total Renewal Cost:</span>
+                  <span class="val" id="ltoRenTotalDisplay" style="font-size:1.15rem;">₱ 0.00</span>
+                </div>
+                <button type="submit" id="btnSaveLtoRenewal" class="btn-primary"
+                  style="padding:10px 22px; font-size:0.85rem; font-weight:700; background:#16a34a;">
+                  <i class="fa-solid fa-floppy-disk"></i> Save LTO OR Renewal Log
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- Master LTO OR Renewals Log Table Card -->
+        <div class="data-card" style="padding:22px;">
+          <div class="lto-ren-filter-bar">
+            <input type="search" id="ltoRenSearchInput" aria-label="Search LTO OR renewals"
+              placeholder="Search plate #, vehicle, LTO OR/CR #, assignee, branch, RFP #..."
+              oninput="filterLtoRenewals()">
+            <select id="ltoRenFilterMonth" aria-label="Filter by renewal month" onchange="filterLtoRenewals()">
+              <option value="ALL">All Renewal Months</option>
+              <option value="JAN">JAN</option><option value="FEB">FEB</option><option value="MAR">MAR</option>
+              <option value="APR">APR</option><option value="MAY">MAY</option><option value="JUN">JUN</option>
+              <option value="JUL">JUL</option><option value="AUG">AUG</option><option value="SEP">SEP</option>
+              <option value="OCT">OCT</option><option value="NOV">NOV</option><option value="DEC">DEC</option>
+            </select>
+            <select id="ltoRenFilterStatus" aria-label="Filter by status" onchange="filterLtoRenewals()">
+              <option value="ALL">All Statuses</option>
+              <option value="Renewed">Renewed</option>
+              <option value="In Process">In Process</option>
+              <option value="For Renewal">For Renewal</option>
+              <option value="Expired / Overdue">Expired / Overdue</option>
+            </select>
+            <select id="ltoRenFilterYear" aria-label="Filter by renewal year" onchange="filterLtoRenewals()">
+              <option value="ALL">All Years</option>
+            </select>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px; font-size:0.8rem;">
+            <span id="ltoRenResultCount" style="font-weight:700; color:var(--primary);">Showing 0 renewal log(s)</span>
+            <span id="ltoRenCloudStatusBadge" style="font-size:0.76rem; color:var(--text-muted);">Ready</span>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="ltoRenewalsTableCaption" class="asset-table-wrapper">
+            <table class="asset-registry-table" style="min-width:1150px;">
+              <caption id="ltoRenewalsTableCaption" class="sr-only">LTO Official Receipt and Vehicle Registration Renewal Logs</caption>
+              <thead>
+                <tr>
+                  <th style="width:155px;">Plate No. &amp; Vehicle</th>
+                  <th style="width:165px;">LTO OR / CR No.</th>
+                  <th style="width:165px;">Renewal &amp; Expiry</th>
+                  <th style="width:170px;">Custodian &amp; Dept</th>
+                  <th style="width:160px; text-align:right;">Fees &amp; Total (₱)</th>
+                  <th style="min-width:175px;">Branch / Processed By</th>
+                  <th style="width:125px; text-align:center;">Status</th>
+                  <th style="width:130px; text-align:center;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ltoRenewalsTableBody">
+                <tr>
+                  <td colspan="8" style="text-align:center; padding:32px; color:#64748b;">
+                    <i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i> Loading LTO OR renewal logs...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <!-- DATA REGISTRY VIEW -->
       <div id="view-lessees" class="view-section">
         <!-- Header Banner -->
@@ -8912,6 +9308,11 @@
         pin: '016',
         editors: ['System Admin', 'Clarisa P. Lasam', 'Emmanuel Notarte', 'Marlyn A. Bergantin']
       },
+      'view-lto-renewals': {
+        name: 'LTO OR Renewals',
+        pin: '016',
+        editors: ['System Admin', 'Clarisa P. Lasam', 'Emmanuel Notarte', 'Marlyn A. Bergantin', 'Mark Edgar Tomagan']
+      },
       'view-petty-cash': {
         name: 'Petty Cash Entry',
         pin: null,
@@ -9136,6 +9537,8 @@
         loadCompanyVehicles();
       } else if (viewId === 'view-trip-tickets' && typeof loadTripTicketRegistry === 'function') {
         loadTripTicketRegistry();
+      } else if (viewId === 'view-lto-renewals' && typeof window.loadLtoRenewalsModule === 'function') {
+        window.loadLtoRenewalsModule();
       }
 
       return false;
@@ -22193,6 +22596,741 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         });
       }
 
+
+      // ========================================================
+      // LTO OR RENEWALS LOG ENGINE (SUPABASE + REALTIME SYNC)
+      // ========================================================
+      const LTO_RENEWALS_CACHE_KEY = 'rii_lto_or_renewals_cache_v1';
+      const LTO_RENEWALS_DELETED_KEY = 'rii_lto_or_renewals_deleted_v1';
+      window.allLtoRenewalRecords = [];
+      let ltoRenewalsFiltered = [];
+      let ltoRenewalsLoading = false;
+
+      function getLtoRenewalMonthFromPlate(plate) {
+        const digits = String(plate || '').replace(/\D/g, '');
+        if (!digits) return '';
+        const last = digits[digits.length - 1];
+        const map = { '1': 'JAN', '2': 'FEB', '3': 'MAR', '4': 'APR', '5': 'MAY', '6': 'JUN', '7': 'JUL', '8': 'AUG', '9': 'SEP', '0': 'OCT' };
+        return map[last] || '';
+      }
+
+      window.autoSuggestLtoRenewalMonthFromPlate = function (plate) {
+        const monthSel = document.getElementById('ltoRenMonth');
+        if (monthSel && !monthSel.value) {
+          const suggested = getLtoRenewalMonthFromPlate(plate);
+          if (suggested) monthSel.value = suggested;
+        }
+      };
+
+      window.onLtoRenewalDateChanged = function (dateStr) {
+        const expEl = document.getElementById('ltoRenExpiryDate');
+        if (!expEl || !dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
+        const [y, m, d] = dateStr.split('-').map(Number);
+        const nextYr = new Date(Date.UTC(y + 1, m - 1, d));
+        if (!isNaN(nextYr.getTime())) {
+          expEl.value = nextYr.toISOString().slice(0, 10);
+        }
+      };
+
+      window.calcLtoRenewalTotal = function () {
+        const num = (id) => parseFloat(document.getElementById(id)?.value || '0') || 0;
+        const total = num('ltoRenMvucFee') + num('ltoRenInsuranceFee') + num('ltoRenEmissionFee') + num('ltoRenOtherFees');
+        const disp = document.getElementById('ltoRenTotalDisplay');
+        if (disp) disp.textContent = '₱ ' + total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        return total;
+      };
+
+      function populateLtoRenewalVehicleDropdown() {
+        const sel = document.getElementById('ltoRenVehicleSelect');
+        if (!sel) return;
+        const prev = sel.value;
+        const vehicles = Array.isArray(allCompanyVehicles) && allCompanyVehicles.length > 0
+          ? allCompanyVehicles
+          : (Array.isArray(window.companyVehiclesData?.vehicles) ? window.companyVehiclesData.vehicles : []);
+        const opts = vehicles
+          .slice()
+          .sort((a, b) => String(a.plate_no || '').localeCompare(String(b.plate_no || '')))
+          .map(v => {
+            const key = escapeBmHtml(v.id || v.plate_no || '');
+            const label = [v.plate_no || 'NO PLATE', v.brand_make || '', v.model_description || '', v.assignee_name ? '(' + v.assignee_name + ')' : ''].filter(Boolean).join(' • ');
+            return `<option value="${key}">${escapeBmHtml(label)}</option>`;
+          }).join('');
+        sel.innerHTML = '<option value="">-- Select Registered Vehicle (or type manually below) --</option>' + opts;
+        if (prev) sel.value = prev;
+
+        // Populate department / project datalist from Data Registry + company vehicles
+        const dl = document.getElementById('ltoRenDeptList');
+        if (dl) {
+          const regDepts = (window.DataRegistryHelper && typeof window.DataRegistryHelper.getDepartments === 'function')
+            ? window.DataRegistryHelper.getDepartments().map(d => d.name || d.code) : [];
+          const vehProjs = vehicles.map(v => v.department_project).filter(Boolean);
+          const uniq = Array.from(new Set([...regDepts, ...vehProjs])).sort((a, b) => a.localeCompare(b));
+          dl.innerHTML = uniq.map(v => `<option value="${escapeBmHtml(v)}"></option>`).join('');
+        }
+      }
+
+      window.onLtoRenewalVehiclePicked = function (vehKey) {
+        if (!vehKey) return;
+        const vehicles = Array.isArray(allCompanyVehicles) && allCompanyVehicles.length > 0
+          ? allCompanyVehicles
+          : (Array.isArray(window.companyVehiclesData?.vehicles) ? window.companyVehiclesData.vehicles : []);
+        const v = vehicles.find(x => String(x.id || x.plate_no || '') === String(vehKey));
+        if (!v) return;
+
+        const setV = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+        setV('ltoRenPlateNo', (v.plate_no || '').toUpperCase());
+        setV('ltoRenAssetCode', v.asset_code || '');
+        setV('ltoRenVehicleName', [v.brand_make, v.model_description].filter(Boolean).join(' ').trim());
+        setV('ltoRenAssignee', v.assignee_name || v.company_user || '');
+        setV('ltoRenDeptProject', v.department_project || v.division || '');
+        if (v.cr_or_no && !/^n\/a$/i.test(v.cr_or_no)) {
+          setV('ltoRenCrNo', v.cr_or_no);
+        }
+        const rm = String(v.renewal_month || '').trim().toUpperCase().slice(0, 3);
+        const monthSel = document.getElementById('ltoRenMonth');
+        if (monthSel) {
+          const derived = rm && /^[A-Z]{3}$/.test(rm) ? rm : getLtoRenewalMonthFromPlate(v.plate_no);
+          if (derived) monthSel.value = derived;
+        }
+      };
+
+      window.resetLtoRenewalForm = function () {
+        const form = document.getElementById('ltoRenewalForm');
+        if (form) form.reset();
+        const editId = document.getElementById('ltoRenEditId');
+        if (editId) editId.value = '';
+        const titleEl = document.getElementById('ltoRenewalFormTitle');
+        if (titleEl) titleEl.innerHTML = '<i class="fa-solid fa-pen-to-square" style="color:var(--accent);"></i> Record LTO OR Renewal Entry';
+        const btn = document.getElementById('btnSaveLtoRenewal');
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-floppy-disk"></i> Save LTO OR Renewal Log';
+
+        const today = new Date().toISOString().slice(0, 10);
+        const dateEl = document.getElementById('ltoRenDate');
+        if (dateEl) {
+          dateEl.value = today;
+          window.onLtoRenewalDateChanged(today);
+        }
+        const procEl = document.getElementById('ltoRenProcessedBy');
+        if (procEl && !procEl.value) {
+          procEl.value = sessionStorage.getItem('userFullName') || '';
+        }
+        const updChk = document.getElementById('ltoRenUpdateVehicleToggle');
+        if (updChk) updChk.checked = true;
+        window.calcLtoRenewalTotal();
+      };
+
+      window.openLtoRenewalForm = function (id = null) {
+        populateLtoRenewalVehicleDropdown();
+        const card = document.getElementById('ltoRenewalFormCard');
+        if (!id) {
+          window.resetLtoRenewalForm();
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          document.getElementById('ltoRenPlateNo')?.focus();
+          return;
+        }
+
+        const rec = (window.allLtoRenewalRecords || []).find(r => String(r.id) === String(id));
+        if (!rec) return;
+
+        const setV = (elId, val) => { const el = document.getElementById(elId); if (el) el.value = val ?? ''; };
+        setV('ltoRenEditId', rec.id);
+        setV('ltoRenVehicleSelect', '');
+        setV('ltoRenPlateNo', rec.plate_no || '');
+        setV('ltoRenAssetCode', rec.asset_code || '');
+        setV('ltoRenVehicleName', rec.vehicle_name || '');
+        setV('ltoRenAssignee', rec.assignee_name || '');
+        setV('ltoRenDeptProject', rec.department_project || '');
+        setV('ltoRenMonth', rec.renewal_month || '');
+        setV('ltoRenOrNo', rec.lto_or_no || '');
+        setV('ltoRenCrNo', rec.lto_cr_no || '');
+        setV('ltoRenDate', rec.renewal_date || '');
+        setV('ltoRenExpiryDate', rec.expiry_date || '');
+        setV('ltoRenMvucFee', rec.mvuc_fee || '');
+        setV('ltoRenInsuranceFee', rec.insurance_fee || '');
+        setV('ltoRenEmissionFee', rec.emission_fee || '');
+        setV('ltoRenOtherFees', rec.other_fees || '');
+        setV('ltoRenBranch', rec.lto_branch || '');
+        setV('ltoRenProcessedBy', rec.processed_by || '');
+        setV('ltoRenRfpRef', rec.rfp_reference || '');
+        setV('ltoRenStatus', rec.status || 'Renewed');
+        setV('ltoRenRemarks', rec.remarks || '');
+        window.calcLtoRenewalTotal();
+
+        const titleEl = document.getElementById('ltoRenewalFormTitle');
+        if (titleEl) titleEl.innerHTML = `<i class="fa-solid fa-pen-to-square" style="color:#0284c7;"></i> Editing LTO OR Renewal &bull; ${escapeBmHtml(rec.plate_no)}`;
+        const btn = document.getElementById('btnSaveLtoRenewal');
+        if (btn) btn.innerHTML = '<i class="fa-solid fa-check"></i> Update LTO OR Renewal Log';
+
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      };
+
+      function normalizeLtoRenewalForSupabase(r) {
+        const nowIso = new Date().toISOString();
+        const mvuc = parseFloat(r.mvuc_fee) || 0;
+        const ins = parseFloat(r.insurance_fee) || 0;
+        const emi = parseFloat(r.emission_fee) || 0;
+        const oth = parseFloat(r.other_fees) || 0;
+        const tot = parseFloat(r.total_amount) || (mvuc + ins + emi + oth);
+        const safeRenDate = (r.renewal_date && /^\d{4}-\d{2}-\d{2}/.test(String(r.renewal_date)))
+          ? String(r.renewal_date).slice(0, 10)
+          : nowIso.slice(0, 10);
+        const safeExpDate = (r.expiry_date && /^\d{4}-\d{2}-\d{2}/.test(String(r.expiry_date)))
+          ? String(r.expiry_date).slice(0, 10)
+          : null;
+
+        return {
+          id: String(r.id || `lto_ren_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`),
+          plate_no: String(r.plate_no || '').trim().toUpperCase(),
+          vehicle_name: String(r.vehicle_name || '').trim(),
+          asset_code: String(r.asset_code || '').trim(),
+          assignee_name: String(r.assignee_name || '').trim(),
+          department_project: String(r.department_project || '').trim(),
+          lto_or_no: String(r.lto_or_no || '').trim(),
+          lto_cr_no: String(r.lto_cr_no || '').trim(),
+          renewal_month: String(r.renewal_month || '').trim().toUpperCase(),
+          renewal_date: safeRenDate,
+          expiry_date: safeExpDate,
+          mvuc_fee: mvuc,
+          insurance_fee: ins,
+          emission_fee: emi,
+          other_fees: oth,
+          total_amount: tot,
+          lto_branch: String(r.lto_branch || '').trim(),
+          processed_by: String(r.processed_by || '').trim(),
+          rfp_reference: String(r.rfp_reference || '').trim(),
+          status: String(r.status || 'Renewed').trim(),
+          remarks: String(r.remarks || '').trim(),
+          created_at: r.created_at || nowIso,
+          updated_at: r.updated_at || nowIso
+        };
+      }
+
+      async function fetchAllLtoRenewalsFromSupabase() {
+        const allRows = [];
+        const batchSize = 1000;
+        for (let from = 0; from < 10000; from += batchSize) {
+          const { data, error } = await supabase
+            .from('lto_or_renewals')
+            .select('*')
+            .order('renewal_date', { ascending: false })
+            .order('created_at', { ascending: false })
+            .range(from, from + batchSize - 1);
+          if (error) return { data: null, error };
+          if (!Array.isArray(data) || data.length === 0) break;
+          allRows.push(...data);
+          if (data.length < batchSize) break;
+        }
+        return { data: allRows, error: null };
+      }
+
+      function populateLtoRenewalYearFilter(records) {
+        const sel = document.getElementById('ltoRenFilterYear');
+        if (!sel) return;
+        const prev = sel.value || 'ALL';
+        const years = Array.from(new Set(
+          records.map(r => String(r.renewal_date || '').slice(0, 4)).filter(y => /^\d{4}$/.test(y))
+        )).sort((a, b) => b.localeCompare(a));
+        sel.innerHTML = '<option value="ALL">All Years</option>' + years.map(y => `<option value="${y}">${y}</option>`).join('');
+        if (prev !== 'ALL' && years.includes(prev)) sel.value = prev;
+      }
+
+      function getLtoExpiryDaysLeft(expiryStr) {
+        if (!expiryStr || !/^\d{4}-\d{2}-\d{2}/.test(expiryStr)) return null;
+        const today = new Date();
+        const todayUtc = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
+        const [y, m, d] = expiryStr.slice(0, 10).split('-').map(Number);
+        const expUtc = Date.UTC(y, m - 1, d);
+        return Math.round((expUtc - todayUtc) / 86400000);
+      }
+
+      function updateLtoRenewalsStats() {
+        const list = window.allLtoRenewalRecords || [];
+        let renewed = 0, expiring = 0, totalSpend = 0;
+        list.forEach(r => {
+          const st = String(r.status || '').toLowerCase();
+          if (st === 'renewed') renewed++;
+          const daysLeft = getLtoExpiryDaysLeft(r.expiry_date);
+          if (st.includes('expired') || st.includes('overdue') || st.includes('for renewal') || (daysLeft !== null && daysLeft <= 30)) {
+            expiring++;
+          }
+          totalSpend += parseFloat(r.total_amount) || 0;
+        });
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setTxt('ltoRenStatTotal', list.length.toLocaleString());
+        setTxt('ltoRenStatRenewed', renewed.toLocaleString());
+        setTxt('ltoRenStatExpiring', expiring.toLocaleString());
+        setTxt('ltoRenStatSpend', '₱ ' + totalSpend.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+      }
+
+      window.loadLtoRenewalsModule = async function () {
+        populateLtoRenewalVehicleDropdown();
+        const dateEl = document.getElementById('ltoRenDate');
+        if (dateEl && !dateEl.value) {
+          const today = new Date().toISOString().slice(0, 10);
+          dateEl.value = today;
+          window.onLtoRenewalDateChanged(today);
+        }
+        const procEl = document.getElementById('ltoRenProcessedBy');
+        if (procEl && !procEl.value) procEl.value = sessionStorage.getItem('userFullName') || '';
+
+        if (ltoRenewalsLoading) return;
+        ltoRenewalsLoading = true;
+        const badge = document.getElementById('ltoRenCloudStatusBadge');
+
+        let localCache = [];
+        let deletedIds = [];
+        try {
+          localCache = JSON.parse(localStorage.getItem(LTO_RENEWALS_CACHE_KEY) || '[]');
+          deletedIds = JSON.parse(localStorage.getItem(LTO_RENEWALS_DELETED_KEY) || '[]');
+          if (!Array.isArray(localCache)) localCache = [];
+          if (!Array.isArray(deletedIds)) deletedIds = [];
+        } catch (_) {
+          localCache = [];
+          deletedIds = [];
+        }
+
+        const deletedSet = new Set(deletedIds.map(String));
+        const sortFn = (arr) => arr.sort((a, b) => {
+          const da = new Date(b.renewal_date || 0).getTime() - new Date(a.renewal_date || 0).getTime();
+          if (da !== 0) return da;
+          return new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime();
+        });
+
+        // Show local cache immediately
+        const map = new Map();
+        localCache.forEach(r => { if (r && r.id && !deletedSet.has(String(r.id))) map.set(String(r.id), r); });
+        window.allLtoRenewalRecords = sortFn(Array.from(map.values()));
+        populateLtoRenewalYearFilter(window.allLtoRenewalRecords);
+        updateLtoRenewalsStats();
+        filterLtoRenewals();
+
+        try {
+          const { data, error } = await fetchAllLtoRenewalsFromSupabase();
+          if (error) {
+            console.warn('LTO OR Renewals Supabase fetch notice:', error);
+            if (badge) badge.innerHTML = '<span style="color:#b45309;"><i class="fa-solid fa-triangle-exclamation"></i> Local cache only — run supabase_lto_or_renewals.sql in Supabase</span>';
+            return;
+          }
+
+          const remoteIds = new Set((data || []).map(r => String(r.id)));
+          const unsyncedLocal = localCache.filter(r => r && r.id && !deletedSet.has(String(r.id)) && !remoteIds.has(String(r.id)));
+          if (unsyncedLocal.length > 0) {
+            const payload = unsyncedLocal.map(normalizeLtoRenewalForSupabase);
+            supabase.from('lto_or_renewals').upsert(payload, { onConflict: 'id' }).then(({ error: bfErr }) => {
+              if (bfErr) console.warn('LTO OR Renewals backfill notice:', bfErr);
+            });
+          }
+
+          (data || []).forEach(r => {
+            if (!r || !r.id || deletedSet.has(String(r.id))) return;
+            const localRec = map.get(String(r.id));
+            if (localRec) {
+              const localTs = new Date(localRec.updated_at || 0).getTime();
+              const remoteTs = new Date(r.updated_at || 0).getTime();
+              map.set(String(r.id), localTs > remoteTs ? localRec : r);
+            } else {
+              map.set(String(r.id), r);
+            }
+          });
+
+          window.allLtoRenewalRecords = sortFn(Array.from(map.values()));
+          try { localStorage.setItem(LTO_RENEWALS_CACHE_KEY, JSON.stringify(window.allLtoRenewalRecords)); } catch (_) { }
+
+          populateLtoRenewalYearFilter(window.allLtoRenewalRecords);
+          updateLtoRenewalsStats();
+          filterLtoRenewals();
+
+          if (badge) {
+            badge.innerHTML = `<span style="color:#15803d;"><i class="fa-solid fa-cloud-check"></i> Synced (${window.allLtoRenewalRecords.length.toLocaleString()} logs)</span>`;
+          }
+        } finally {
+          ltoRenewalsLoading = false;
+        }
+      };
+
+      window.saveLtoRenewalRecord = async function (event) {
+        if (event) event.preventDefault();
+        const getV = (id) => (document.getElementById(id)?.value || '').trim();
+        const existingId = getV('ltoRenEditId');
+        const id = existingId || `lto_ren_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+
+        const plateNo = getV('ltoRenPlateNo').toUpperCase();
+        const ltoOrNo = getV('ltoRenOrNo');
+        const renewalDate = getV('ltoRenDate');
+        if (!plateNo || !ltoOrNo || !renewalDate) {
+          if (typeof window.showSystemAlert === 'function') {
+            window.showSystemAlert('Required Fields', 'Plate No., LTO OR No., and Renewal Date are required.', 'warning');
+          }
+          return;
+        }
+
+        const record = normalizeLtoRenewalForSupabase({
+          id,
+          plate_no: plateNo,
+          vehicle_name: getV('ltoRenVehicleName'),
+          asset_code: getV('ltoRenAssetCode'),
+          assignee_name: getV('ltoRenAssignee'),
+          department_project: getV('ltoRenDeptProject'),
+          lto_or_no: ltoOrNo,
+          lto_cr_no: getV('ltoRenCrNo'),
+          renewal_month: getV('ltoRenMonth') || getLtoRenewalMonthFromPlate(plateNo),
+          renewal_date: renewalDate,
+          expiry_date: getV('ltoRenExpiryDate') || null,
+          mvuc_fee: parseFloat(getV('ltoRenMvucFee')) || 0,
+          insurance_fee: parseFloat(getV('ltoRenInsuranceFee')) || 0,
+          emission_fee: parseFloat(getV('ltoRenEmissionFee')) || 0,
+          other_fees: parseFloat(getV('ltoRenOtherFees')) || 0,
+          total_amount: window.calcLtoRenewalTotal(),
+          lto_branch: getV('ltoRenBranch'),
+          processed_by: getV('ltoRenProcessedBy'),
+          rfp_reference: getV('ltoRenRfpRef'),
+          status: getV('ltoRenStatus') || 'Renewed',
+          remarks: getV('ltoRenRemarks'),
+          updated_at: new Date().toISOString()
+        });
+
+        // 1. Update local state & cache immediately
+        const idx = window.allLtoRenewalRecords.findIndex(r => String(r.id) === String(id));
+        if (idx >= 0) window.allLtoRenewalRecords[idx] = record;
+        else window.allLtoRenewalRecords.unshift(record);
+        try { localStorage.setItem(LTO_RENEWALS_CACHE_KEY, JSON.stringify(window.allLtoRenewalRecords)); } catch (_) { }
+
+        // 2. Sync to Supabase
+        let syncErr = null;
+        try {
+          const { error } = await supabase.from('lto_or_renewals').upsert([record], { onConflict: 'id' });
+          if (error) syncErr = error;
+        } catch (err) {
+          syncErr = err;
+        }
+
+        // 3. Optionally update matching vehicle's LTO CR/OR & Renewal Month in List of Company Vehicles
+        const shouldUpdateVeh = Boolean(document.getElementById('ltoRenUpdateVehicleToggle')?.checked);
+        if (shouldUpdateVeh && Array.isArray(allCompanyVehicles) && allCompanyVehicles.length > 0) {
+          const cleanP = plateNo.replace(/\s|-/g, '').toUpperCase();
+          const vehMatch = allCompanyVehicles.find(v => String(v.plate_no || '').replace(/\s|-/g, '').toUpperCase() === cleanP);
+          if (vehMatch) {
+            const combinedCrOr = [record.lto_cr_no ? 'CR: ' + record.lto_cr_no : '', 'OR: ' + record.lto_or_no].filter(Boolean).join(' / ');
+            vehMatch.cr_or_no = combinedCrOr;
+            if (record.renewal_month) vehMatch.renewal_month = record.renewal_month;
+            if (vehMatch.id) {
+              supabase.from('company_vehicles').update({
+                cr_or_no: combinedCrOr,
+                renewal_month: vehMatch.renewal_month
+              }).eq('id', vehMatch.id).then(({ error: vErr }) => {
+                if (vErr) console.warn('Company vehicle LTO sync notice:', vErr);
+              });
+            }
+            if (typeof filterCompanyVehicles === 'function') filterCompanyVehicles();
+          }
+        }
+
+        populateLtoRenewalYearFilter(window.allLtoRenewalRecords);
+        updateLtoRenewalsStats();
+        filterLtoRenewals();
+        window.resetLtoRenewalForm();
+
+        if (typeof window.showSystemAlert === 'function') {
+          if (syncErr) {
+            window.showSystemAlert(
+              'Saved Locally — Cloud Sync Notice',
+              `Logged LTO OR Renewal for ${plateNo} (${ltoOrNo}) locally. Run supabase_lto_or_renewals.sql in Supabase Database SQL Editor, then click "Sync to Cloud". (${syncErr.message || syncErr})`,
+              'warning'
+            );
+          } else {
+            window.showSystemAlert(
+              existingId ? 'LTO Renewal Updated' : 'LTO OR Renewal Logged',
+              `Saved LTO OR "${ltoOrNo}" for ${plateNo} and synced across all accounts & PCs.`,
+              'success'
+            );
+          }
+        }
+      };
+
+      window.filterLtoRenewals = function () {
+        const search = (document.getElementById('ltoRenSearchInput')?.value || '').trim().toLowerCase();
+        const monthF = document.getElementById('ltoRenFilterMonth')?.value || 'ALL';
+        const statusF = document.getElementById('ltoRenFilterStatus')?.value || 'ALL';
+        const yearF = document.getElementById('ltoRenFilterYear')?.value || 'ALL';
+
+        const list = window.allLtoRenewalRecords || [];
+        ltoRenewalsFiltered = list.filter(r => {
+          if (monthF !== 'ALL' && String(r.renewal_month || '').toUpperCase() !== monthF) return false;
+          if (statusF !== 'ALL' && String(r.status || '') !== statusF) return false;
+          if (yearF !== 'ALL' && !String(r.renewal_date || '').startsWith(yearF)) return false;
+          if (search) {
+            const hay = [
+              r.plate_no, r.vehicle_name, r.asset_code, r.lto_or_no, r.lto_cr_no,
+              r.assignee_name, r.department_project, r.lto_branch, r.processed_by,
+              r.rfp_reference, r.remarks, r.renewal_month
+            ].join(' ').toLowerCase();
+            if (!hay.includes(search)) return false;
+          }
+          return true;
+        });
+
+        renderLtoRenewalsTable();
+      };
+
+      function renderLtoRenewalsTable() {
+        const tbody = document.getElementById('ltoRenewalsTableBody');
+        const countEl = document.getElementById('ltoRenResultCount');
+        if (countEl) {
+          const sumFiltered = ltoRenewalsFiltered.reduce((s, r) => s + (parseFloat(r.total_amount) || 0), 0);
+          countEl.textContent = `Showing ${ltoRenewalsFiltered.length.toLocaleString()} of ${(window.allLtoRenewalRecords || []).length.toLocaleString()} renewal log(s) • Subtotal: ₱ ${sumFiltered.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        }
+        if (!tbody) return;
+
+        if (ltoRenewalsFiltered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:34px; color:#64748b;">
+            <i class="fa-solid fa-file-shield" style="font-size:1.8rem; color:#cbd5e1; display:block; margin-bottom:8px;"></i>
+            No LTO OR renewal logs recorded yet. Use the form above to record your first LTO OR renewal.
+          </td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = ltoRenewalsFiltered.map(r => {
+          const safeId = escapeBmHtml(r.id);
+          const daysLeft = getLtoExpiryDaysLeft(r.expiry_date);
+          let expBadge = '';
+          if (daysLeft !== null) {
+            if (daysLeft < 0) expBadge = `<span class="asset-pill danger" style="margin-top:3px;">Overdue ${Math.abs(daysLeft)}d</span>`;
+            else if (daysLeft <= 30) expBadge = `<span class="asset-pill warn" style="margin-top:3px;">Due in ${daysLeft}d</span>`;
+            else expBadge = `<span class="asset-pill ok" style="margin-top:3px;">Valid (${daysLeft}d left)</span>`;
+          }
+
+          const stLower = String(r.status || '').toLowerCase();
+          const stClass = stLower === 'renewed' ? 'ok' : (stLower.includes('expired') || stLower.includes('overdue') ? 'danger' : 'warn');
+
+          const feeParts = [];
+          if (parseFloat(r.mvuc_fee) > 0) feeParts.push(`MVUC: ₱${Number(r.mvuc_fee).toLocaleString('en-US', { minimumFractionDigits: 2 })}`);
+          if (parseFloat(r.insurance_fee) > 0) feeParts.push(`CTPL: ₱${Number(r.insurance_fee).toLocaleString('en-US', { minimumFractionDigits: 2 })}`);
+          if (parseFloat(r.emission_fee) > 0) feeParts.push(`PMVIC: ₱${Number(r.emission_fee).toLocaleString('en-US', { minimumFractionDigits: 2 })}`);
+          if (parseFloat(r.other_fees) > 0) feeParts.push(`Other: ₱${Number(r.other_fees).toLocaleString('en-US', { minimumFractionDigits: 2 })}`);
+
+          return `<tr>
+            <th scope="row">
+              <div style="font-family:monospace; font-weight:800; color:var(--primary); font-size:0.86rem;">${escapeBmHtml(r.plate_no)}</div>
+              <div style="font-size:0.75rem; color:var(--text-main); font-weight:600;">${escapeBmHtml(r.vehicle_name || '-')}</div>
+              ${r.asset_code ? `<div style="font-size:0.71rem; color:var(--text-muted); font-family:monospace;">${escapeBmHtml(r.asset_code)}</div>` : ''}
+            </th>
+            <td>
+              <div style="font-family:monospace; font-weight:800; color:#0369a1; font-size:0.82rem;">OR: ${escapeBmHtml(r.lto_or_no || '-')}</div>
+              ${r.lto_cr_no ? `<div style="font-family:monospace; font-size:0.74rem; color:var(--text-muted);">CR: ${escapeBmHtml(r.lto_cr_no)}</div>` : ''}
+              ${r.renewal_month ? `<span class="asset-pill info" style="margin-top:3px;">Month: ${escapeBmHtml(r.renewal_month)}</span>` : ''}
+            </td>
+            <td style="white-space:nowrap;">
+              <div style="font-size:0.8rem; font-weight:700; color:var(--text-main);">Renewed: ${escapeBmHtml(r.renewal_date || '-')}</div>
+              <div style="font-size:0.75rem; color:var(--text-muted);">Expires: ${escapeBmHtml(r.expiry_date || '-')}</div>
+              ${expBadge}
+            </td>
+            <td>
+              <div style="font-weight:700; color:var(--text-main); font-size:0.81rem;">${escapeBmHtml(r.assignee_name || '-')}</div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">${escapeBmHtml(r.department_project || '-')}</div>
+              ${r.rfp_reference ? `<div style="font-size:0.72rem; color:#4f46e5; font-weight:600; margin-top:2px;">Ref: ${escapeBmHtml(r.rfp_reference)}</div>` : ''}
+            </td>
+            <td style="text-align:right;">
+              <div style="font-weight:800; color:#15803d; font-size:0.88rem; white-space:nowrap;">₱ ${(parseFloat(r.total_amount) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+              ${feeParts.length ? `<div style="font-size:0.7rem; color:var(--text-muted); line-height:1.35; margin-top:2px;">${feeParts.join('<br>')}</div>` : ''}
+            </td>
+            <td>
+              <div style="font-size:0.8rem; font-weight:600; color:var(--text-main);">${escapeBmHtml(r.lto_branch || '-')}</div>
+              <div style="font-size:0.74rem; color:var(--text-muted);">By: ${escapeBmHtml(r.processed_by || '-')}</div>
+              ${r.remarks ? `<div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px; font-style:italic;">${escapeBmHtml(r.remarks)}</div>` : ''}
+            </td>
+            <td style="text-align:center;">
+              <span class="asset-pill ${stClass}">${escapeBmHtml(r.status || 'Renewed')}</span>
+            </td>
+            <td style="text-align:center; white-space:nowrap;">
+              <div style="display:inline-flex; gap:5px; align-items:center;">
+                <button type="button" onclick="printLtoRenewalSlip('${safeId}')" title="Print LTO Renewal Log Slip"
+                  style="padding:5px 8px; border:none; border-radius:5px; background:#1E355F; color:white; cursor:pointer; font-size:0.75rem;">
+                  <i class="fa-solid fa-print"></i>
+                </button>
+                <button type="button" onclick="openLtoRenewalForm('${safeId}')" title="Edit Renewal Log"
+                  style="padding:5px 8px; border:none; border-radius:5px; background:#0284c7; color:white; cursor:pointer; font-size:0.75rem;">
+                  <i class="fa-solid fa-pen-to-square"></i>
+                </button>
+                <button type="button" onclick="confirmDeleteLtoRenewal('${safeId}')" title="Delete Renewal Log"
+                  style="padding:5px 8px; border:none; border-radius:5px; background:#ef4444; color:white; cursor:pointer; font-size:0.75rem;">
+                  <i class="fa-solid fa-trash-can"></i>
+                </button>
+              </div>
+            </td>
+          </tr>`;
+        }).join('');
+      }
+
+      window.printLtoRenewalSlip = function (id) {
+        const r = (window.allLtoRenewalRecords || []).find(x => String(x.id) === String(id));
+        if (!r) return;
+        const fmt = (v) => '₱ ' + (parseFloat(v) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>LTO OR Renewal Log - ${escapeBmHtml(r.plate_no)}</title>
+          <style>
+            body { font-family: Arial, sans-serif; padding: 28px; color: #0f172a; }
+            .hdr { display: flex; justify-content: space-between; align-items: center; border-bottom: 2px solid #1E355F; padding-bottom: 12px; margin-bottom: 18px; }
+            h1 { margin: 0; font-size: 18px; color: #1E355F; }
+            table { width: 100%; border-collapse: collapse; margin-bottom: 18px; font-size: 12.5px; }
+            th, td { border: 1px solid #cbd5e1; padding: 8px 10px; text-align: left; }
+            th { background: #f1f5f9; width: 22%; color: #334155; }
+            @media print { .no-print { display: none; } body { padding: 0; } }
+          </style></head><body>
+          <div class="no-print" style="margin-bottom:14px;">
+            <button onclick="window.print()" style="padding:8px 16px; background:#16a34a; color:#fff; border:none; border-radius:4px; font-weight:700; cursor:pointer;">Print Log</button>
+            <button onclick="window.close()" style="padding:8px 14px; background:#64748b; color:#fff; border:none; border-radius:4px; margin-left:8px; cursor:pointer;">Close</button>
+          </div>
+          <div class="hdr">
+            <div><h1>R-II BUILDERS, INC.</h1><div style="font-size:12px; color:#475569;">LTO OFFICIAL RECEIPT (OR) RENEWAL LOG</div></div>
+            <div style="text-align:right;"><strong style="font-family:monospace; font-size:16px; color:#1E355F;">${escapeBmHtml(r.plate_no)}</strong><div style="font-size:12px; color:#0369a1; font-weight:700;">OR: ${escapeBmHtml(r.lto_or_no)}</div></div>
+          </div>
+          <table>
+            <tr><th>Vehicle</th><td>${escapeBmHtml(r.vehicle_name || '-')}</td><th>Asset Code</th><td>${escapeBmHtml(r.asset_code || '-')}</td></tr>
+            <tr><th>Custodian / Assignee</th><td>${escapeBmHtml(r.assignee_name || '-')}</td><th>Project / Dept</th><td>${escapeBmHtml(r.department_project || '-')}</td></tr>
+            <tr><th>LTO OR No.</th><td><strong>${escapeBmHtml(r.lto_or_no || '-')}</strong></td><th>LTO CR No.</th><td>${escapeBmHtml(r.lto_cr_no || '-')}</td></tr>
+            <tr><th>Renewal Date</th><td>${escapeBmHtml(r.renewal_date || '-')}</td><th>Next Expiry Date</th><td>${escapeBmHtml(r.expiry_date || '-')}</td></tr>
+            <tr><th>Renewal Month</th><td>${escapeBmHtml(r.renewal_month || '-')}</td><th>Status</th><td><strong>${escapeBmHtml(r.status || '-')}</strong></td></tr>
+            <tr><th>LTO Branch</th><td>${escapeBmHtml(r.lto_branch || '-')}</td><th>Processed By</th><td>${escapeBmHtml(r.processed_by || '-')}</td></tr>
+            <tr><th>LTO MVUC / Reg Fee</th><td>${fmt(r.mvuc_fee)}</td><th>CTPL / Insurance</th><td>${fmt(r.insurance_fee)}</td></tr>
+            <tr><th>PMVIC / Emission</th><td>${fmt(r.emission_fee)}</td><th>Other / Penalty Fees</th><td>${fmt(r.other_fees)}</td></tr>
+            <tr><th>RFP / Payment Ref #</th><td>${escapeBmHtml(r.rfp_reference || '-')}</td><th>Total Renewal Cost</th><td><strong style="color:#15803d; font-size:14px;">${fmt(r.total_amount)}</strong></td></tr>
+            <tr><th>Remarks</th><td colspan="3">${escapeBmHtml(r.remarks || '-')}</td></tr>
+          </table>
+          </body></html>`;
+        const win = window.open('', '_blank', 'width=880,height=640');
+        if (win) {
+          win.document.open(); win.document.write(html); win.document.close(); win.focus();
+          setTimeout(() => { try { win.print(); } catch (_) { } }, 350);
+        }
+      };
+
+      window.confirmDeleteLtoRenewal = function (id) {
+        const rec = (window.allLtoRenewalRecords || []).find(r => String(r.id) === String(id));
+        if (!rec) return;
+        const doDelete = async () => {
+          window.allLtoRenewalRecords = window.allLtoRenewalRecords.filter(r => String(r.id) !== String(rec.id));
+          try {
+            localStorage.setItem(LTO_RENEWALS_CACHE_KEY, JSON.stringify(window.allLtoRenewalRecords));
+            const del = JSON.parse(localStorage.getItem(LTO_RENEWALS_DELETED_KEY) || '[]');
+            if (!del.includes(rec.id)) { del.push(rec.id); localStorage.setItem(LTO_RENEWALS_DELETED_KEY, JSON.stringify(del)); }
+          } catch (_) { }
+          await supabase.from('lto_or_renewals').delete().eq('id', rec.id);
+          updateLtoRenewalsStats();
+          filterLtoRenewals();
+          if (typeof window.showSystemAlert === 'function') {
+            window.showSystemAlert('Renewal Log Deleted', `Deleted LTO OR renewal log (${rec.plate_no} / ${rec.lto_or_no}).`, 'success');
+          }
+        };
+        if (typeof showAdminConfirmModal === 'function') {
+          showAdminConfirmModal({
+            title: 'Delete LTO OR Renewal Log',
+            message: `Delete renewal log for plate "${rec.plate_no}" (OR: ${rec.lto_or_no})?`,
+            confirmText: 'Yes, Delete',
+            confirmColor: '#ef4444',
+            icon: 'fa-trash-can',
+            iconColor: '#ef4444',
+            iconBg: '#fee2e2',
+            onConfirm: doDelete
+          });
+        } else if (confirm(`Delete LTO OR renewal log for ${rec.plate_no}?`)) {
+          doDelete();
+        }
+      };
+
+      window.syncLocalLtoRenewalsToSupabase = async function (showAlert = true) {
+        let localCache = [];
+        try {
+          localCache = JSON.parse(localStorage.getItem(LTO_RENEWALS_CACHE_KEY) || '[]');
+          if (!Array.isArray(localCache)) localCache = [];
+        } catch (_) { localCache = []; }
+
+        if (localCache.length > 0) {
+          const payload = localCache.map(normalizeLtoRenewalForSupabase);
+          const { error } = await supabase.from('lto_or_renewals').upsert(payload, { onConflict: 'id' });
+          if (error) {
+            if (showAlert && typeof window.showSystemAlert === 'function') {
+              window.showSystemAlert('Sync Error', `Could not sync LTO OR Renewals to Supabase: ${error.message || error}. Please run supabase_lto_or_renewals.sql in Supabase Database SQL Editor.`, 'error');
+            }
+            return;
+          }
+        }
+        await window.loadLtoRenewalsModule();
+        if (showAlert && typeof window.showSystemAlert === 'function') {
+          window.showSystemAlert('LTO OR Renewals Synced', `Synced ${(window.allLtoRenewalRecords || []).length.toLocaleString()} LTO OR renewal log(s) with Supabase across all accounts & PCs.`, 'success');
+        }
+      };
+
+      window.exportLtoRenewalsCSV = function () {
+        const rows = ltoRenewalsFiltered.length > 0 ? ltoRenewalsFiltered : (window.allLtoRenewalRecords || []);
+        if (rows.length === 0) {
+          if (typeof window.showSystemAlert === 'function') window.showSystemAlert('Nothing to Export', 'No LTO OR renewal logs available to export.', 'info');
+          return;
+        }
+        const headers = ['Plate No','Vehicle','Asset Code','Custodian','Project / Dept','LTO OR No','LTO CR No','Renewal Month','Renewal Date','Expiry Date','MVUC Fee','Insurance Fee','Emission Fee','Other Fees','Total Amount','LTO Branch','Processed By','RFP Reference','Status','Remarks'];
+        const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+        const lines = [headers.join(',')];
+        rows.forEach(r => {
+          lines.push([
+            r.plate_no, r.vehicle_name, r.asset_code, r.assignee_name, r.department_project,
+            r.lto_or_no, r.lto_cr_no, r.renewal_month, r.renewal_date, r.expiry_date,
+            r.mvuc_fee, r.insurance_fee, r.emission_fee, r.other_fees, r.total_amount,
+            r.lto_branch, r.processed_by, r.rfp_reference, r.status, r.remarks
+          ].map(esc).join(','));
+        });
+        const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `LTO_OR_Renewals_${new Date().toISOString().slice(0, 10)}.csv`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      };
+
+      window.exportLtoRenewalsJSON = function () {
+        const rows = window.allLtoRenewalRecords || [];
+        if (rows.length === 0) {
+          if (typeof window.showSystemAlert === 'function') window.showSystemAlert('Nothing to Export', 'No LTO OR renewal logs available to export.', 'info');
+          return;
+        }
+        const payload = { exported_at: new Date().toISOString(), total_records: rows.length, items: rows };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `LTO_OR_Renewals_${new Date().toISOString().slice(0, 10)}.json`;
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      };
+
+      window.importLtoRenewalsJSON = async function (event) {
+        const input = event?.target;
+        const file = input?.files?.[0];
+        if (!file) return;
+        try {
+          const parsed = JSON.parse(await file.text());
+          const incoming = Array.isArray(parsed) ? parsed : (Array.isArray(parsed?.items) ? parsed.items : []);
+          if (incoming.length === 0) {
+            if (typeof window.showSystemAlert === 'function') window.showSystemAlert('Invalid JSON', 'No LTO OR renewal records found in that file.', 'warning');
+            return;
+          }
+          const normalized = incoming.filter(r => r && r.plate_no).map(normalizeLtoRenewalForSupabase);
+          const map = new Map((window.allLtoRenewalRecords || []).map(r => [String(r.id), r]));
+          normalized.forEach(r => map.set(String(r.id), r));
+          window.allLtoRenewalRecords = Array.from(map.values());
+          try { localStorage.setItem(LTO_RENEWALS_CACHE_KEY, JSON.stringify(window.allLtoRenewalRecords)); } catch (_) { }
+          await supabase.from('lto_or_renewals').upsert(normalized, { onConflict: 'id' });
+          populateLtoRenewalYearFilter(window.allLtoRenewalRecords);
+          updateLtoRenewalsStats();
+          filterLtoRenewals();
+          if (typeof window.showSystemAlert === 'function') {
+            window.showSystemAlert('Import Complete', `Imported and synced ${normalized.length.toLocaleString()} LTO OR renewal log(s).`, 'success');
+          }
+        } catch (err) {
+          if (typeof window.showSystemAlert === 'function') window.showSystemAlert('Import Failed', `Could not read JSON: ${err.message || err}`, 'error');
+        } finally {
+          if (input) input.value = '';
+        }
+      };
+
       function isUserActivelyEditingUi() {
         if (document.querySelector('dialog[open], .veh-passport-modal-backdrop.open, .dispatch-modal-backdrop.open')) {
           return true;
@@ -22229,6 +23367,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               tasks.push(loadCompanyVehicles());
             } else if (activeViewId === 'view-trip-tickets' && typeof loadTripTicketRegistry === 'function') {
               tasks.push(loadTripTicketRegistry());
+            } else if (activeViewId === 'view-lto-renewals' && typeof window.loadLtoRenewalsModule === 'function') {
+              tasks.push(window.loadLtoRenewalsModule());
             } else if (activeViewId === 'view-asset-registry' && typeof window.loadAssetRegistryModule === 'function') {
               tasks.push(window.loadAssetRegistryModule({ force: true, silent: true }));
             } else if (activeViewId === 'view-lessees' && typeof syncDirectoryRegisterFromSupabase === 'function') {
@@ -22282,6 +23422,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           'receiving_reports',
           'company_vehicles',
           'driver_trip_tickets',
+          'lto_or_renewals',
           'driver_monthly_lto',
           'driver_trip_kpi',
           'driver_feedback',
@@ -22306,6 +23447,10 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               }
               if (table === 'driver_monthly_lto' && typeof window.syncDriverLtoViolationsFromSupabase === 'function') {
                 window.syncDriverLtoViolationsFromSupabase({ pushLocal: false, silent: true });
+                return;
+              }
+              if (table === 'lto_or_renewals' && document.getElementById('view-lto-renewals')?.classList.contains('active') && typeof window.loadLtoRenewalsModule === 'function') {
+                window.loadLtoRenewalsModule();
                 return;
               }
               if (table === 'asset_registry') {
