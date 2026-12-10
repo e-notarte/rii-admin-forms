@@ -7367,7 +7367,8 @@
               <label class="lto-ren-field">
                 <span style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                   <span><i class="fa-regular fa-calendar-check" style="color:#16a34a;"></i> Renewal Date *</span>
-                  <span id="ltoRenDatePreview" style="font-family:monospace; color:#0369a1; font-weight:800; text-transform:none;"></span>
+                  <span id="ltoRenDatePreview"
+                    style="font-family:monospace; color:#0369a1; font-weight:800; text-transform:none;"></span>
                 </span>
                 <input type="date" id="ltoRenDate" required onchange="onLtoRenewalDateChanged(this.value)">
               </label>
@@ -7375,7 +7376,8 @@
               <label class="lto-ren-field">
                 <span style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
                   <span><i class="fa-regular fa-calendar-xmark" style="color:#ef4444;"></i> Next Expiry Date</span>
-                  <span id="ltoRenExpiryDatePreview" style="font-family:monospace; color:#b45309; font-weight:800; text-transform:none;"></span>
+                  <span id="ltoRenExpiryDatePreview"
+                    style="font-family:monospace; color:#b45309; font-weight:800; text-transform:none;"></span>
                 </span>
                 <input type="date" id="ltoRenExpiryDate" onchange="updateLtoRenewalDatePreviews()">
               </label>
@@ -9879,6 +9881,8 @@
         loadTransmittalDocPanel('LIQUIDATION');
       } else if (viewId === 'view-company-vehicles' && typeof loadCompanyVehicles === 'function') {
         loadCompanyVehicles();
+        if (typeof window.loadFleetMonthlyKpi === 'function') window.loadFleetMonthlyKpi();
+        if (typeof window.loadFleetBreakdownReports === 'function') window.loadFleetBreakdownReports();
       } else if (viewId === 'view-trip-tickets' && typeof loadTripTicketRegistry === 'function') {
         loadTripTicketRegistry();
       } else if (viewId === 'view-lto-renewals' && typeof window.loadLtoRenewalsModule === 'function') {
@@ -21323,6 +21327,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
       closeTripTicketForm();
       renderTripTicketRegistry();
+      if (typeof window.loadFleetMonthlyKpi === 'function') window.loadFleetMonthlyKpi();
     };
 
     window.updateTripTicket = async function (event) {
@@ -21380,6 +21385,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
       closeTripTicketEditModal();
       renderTripTicketRegistry();
+      if (typeof window.loadFleetMonthlyKpi === 'function') window.loadFleetMonthlyKpi();
     };
 
     window.deleteTripTicket = async function (id) {
@@ -21403,6 +21409,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       tripTicketRegistry = tripTicketRegistry.filter(record => record.id !== String(id));
       localStorage.setItem('rii_driver_trip_tickets', JSON.stringify(tripTicketRegistry));
       renderTripTicketRegistry();
+      if (typeof window.loadFleetMonthlyKpi === 'function') window.loadFleetMonthlyKpi();
     };
 
     function getFleetKpiWeekdays(monthYear) {
@@ -21509,6 +21516,68 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       };
     }
 
+    async function countMonthlyTripsFromRegistry(monthYear) {
+      const match = String(monthYear || '').match(/^(\d{4})-(\d{2})$/);
+      if (!match) return 0;
+      const year = Number(match[1]);
+      const month = Number(match[2]);
+      const monthStart = `${match[1]}-${match[2]}-01`;
+      const nextYear = month === 12 ? year + 1 : year;
+      const nextMonth = month === 12 ? 1 : month + 1;
+      const nextMonthStart = `${nextYear}-${String(nextMonth).padStart(2, '0')}-01`;
+
+      let deletedSet = new Set();
+      try {
+        const del = JSON.parse(localStorage.getItem('rii_driver_trip_tickets_deleted') || '[]');
+        if (Array.isArray(del)) deletedSet = new Set(del.map(String));
+      } catch (_) { }
+
+      const idSet = new Set();
+
+      // 1. Pull exact month's trip tickets from Supabase driver_trip_tickets (paginated)
+      if (supabase) {
+        const batchSize = 1000;
+        for (let from = 0; from < 20000; from += batchSize) {
+          const { data, error } = await supabase
+            .from('driver_trip_tickets')
+            .select('id, trip_date')
+            .gte('trip_date', monthStart)
+            .lt('trip_date', nextMonthStart)
+            .range(from, from + batchSize - 1);
+          if (error) {
+            console.warn('Monthly trip ticket count fetch notice:', error);
+            break;
+          }
+          if (!Array.isArray(data) || data.length === 0) break;
+          data.forEach(row => {
+            if (row && row.id && !deletedSet.has(String(row.id))) {
+              idSet.add(String(row.id));
+            }
+          });
+          if (data.length < batchSize) break;
+        }
+      }
+
+      // 2. Include any in-memory or locally cached trip tickets for the same month (deduplicated by id)
+      const mergeLocal = (arr) => {
+        if (!Array.isArray(arr)) return;
+        arr.forEach(row => {
+          if (!row || !row.id || deletedSet.has(String(row.id))) return;
+          if (String(row.trip_date || '').startsWith(monthYear)) {
+            idSet.add(String(row.id));
+          }
+        });
+      };
+      if (typeof tripTicketRegistry !== 'undefined' && Array.isArray(tripTicketRegistry)) {
+        mergeLocal(tripTicketRegistry);
+      }
+      try {
+        mergeLocal(JSON.parse(localStorage.getItem('rii_driver_trip_tickets') || '[]'));
+      } catch (_) { }
+
+      return idSet.size;
+    }
+
     window.renderFleetAvailabilityKpiSummary = function () {
       const monthInput = document.getElementById('fleetKpiMonth');
       const monthYear = monthInput?.value || '';
@@ -21533,7 +21602,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       setText('fleetKpiOutOfServiceDays', availabilityLoaded ? String(outOfServiceDays) : '—');
       setText('fleetKpiAvailableUnitDays', availabilityLoaded ? String(operationalDays) : '—');
       setText('fleetKpiPotentialUnitDays', `of ${maxUnitDays} possible`);
-      setText('fleetKpiTrips', validTrips ? String(trips) : '—');
+      setText('fleetKpiTrips', validTrips ? trips.toLocaleString() : '—');
       setText('fleetKpiTripsPerUnitDay', availabilityLoaded && validTrips && operationalDays
         ? `${(trips / operationalDays).toFixed(2)} trips per operational unit-day`
         : '— trips per operational unit-day');
@@ -21542,13 +21611,14 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       if (status) {
         if (!fleetMonthlyDowntimeLoaded) {
           status.textContent = '';
-        } else if (!fleetMonthlyKpiSaved) {
-          status.textContent = fleetMonthlyDowntime.report_count
-            ? `Availability includes ${fleetMonthlyDowntime.report_count} breakdown report${fleetMonthlyDowntime.report_count === 1 ? '' : 's'} · monthly trips not saved`
-            : 'No monthly trip total or breakdown reports saved';
-          status.style.color = '#d97706';
         } else {
-          status.textContent = availability >= 95 ? 'Target met · monthly trips saved' : 'Below 95% target · monthly trips saved';
+          const tripNote = validTrips
+            ? `${trips.toLocaleString()} trip${trips === 1 ? '' : 's'} from Trip Ticket Registry`
+            : 'Trip count unavailable';
+          const bkdNote = fleetMonthlyDowntime.report_count > 0
+            ? `${fleetMonthlyDowntime.report_count} breakdown report${fleetMonthlyDowntime.report_count === 1 ? '' : 's'}`
+            : 'No breakdowns';
+          status.textContent = `${availability >= 95 ? 'Target met' : 'Below 95% target'} · ${bkdNote} · ${tripNote}`;
           status.style.color = availability >= 95 ? '#059669' : '#dc2626';
         }
       }
@@ -21564,44 +21634,29 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       const monthYear = monthInput.value;
       const requestId = ++fleetKpiLoadRequest;
       fleetMonthlyKpiRecord = { total_trips: null };
-      fleetMonthlyDowntime = calculateFleetMonthlyDowntime(monthYear, []);
-      fleetMonthlyDowntimeLoaded = false;
+      fleetMonthlyDowntime = calculateFleetMonthlyDowntime(monthYear, fleetBreakdownReports);
+      fleetMonthlyDowntimeLoaded = fleetBreakdownReportsLoaded;
       fleetMonthlyKpiSaved = false;
       window.renderFleetAvailabilityKpiSummary();
-
-      if (!supabase) {
-        const status = document.getElementById('fleetKpiTargetStatus');
-        if (status) {
-          status.textContent = 'Could not load fleet KPI data: Supabase is not configured.';
-          status.style.color = '#dc2626';
-        }
-        return;
+      if (typeof window.renderFleetBreakdownReportsTable === 'function') {
+        window.renderFleetBreakdownReportsTable();
       }
 
       try {
-        const { data, error } = await supabase.from('fleet_monthly_kpis')
-          .select('total_trips')
-          .eq('month_year', monthYear)
-          .maybeSingle();
-        if (error) throw error;
+        const monthlyTripsCount = await countMonthlyTripsFromRegistry(monthYear);
         if (requestId !== fleetKpiLoadRequest) return;
 
-        if (data) {
-          fleetMonthlyKpiRecord = { total_trips: Number(data.total_trips || 0) };
-          fleetMonthlyKpiSaved = true;
-        }
+        fleetMonthlyKpiRecord = { total_trips: monthlyTripsCount };
+        fleetMonthlyKpiSaved = true;
         fleetMonthlyDowntime = calculateFleetMonthlyDowntime(monthYear, fleetBreakdownReports);
         fleetMonthlyDowntimeLoaded = fleetBreakdownReportsLoaded;
         window.renderFleetAvailabilityKpiSummary();
-        if (typeof window.renderFleetBreakdownReportsTable === 'function') {
-          window.renderFleetBreakdownReportsTable();
-        }
       } catch (error) {
         if (requestId !== fleetKpiLoadRequest) return;
-        console.error('Unable to load fleet monthly KPI:', error);
+        console.error('Unable to load fleet monthly KPI trips:', error);
         const status = document.getElementById('fleetKpiTargetStatus');
         if (status) {
-          status.textContent = `Could not load shared KPI data: ${error.message || error}. Apply supabase_fleet_monthly_kpi_schema.sql and try again.`;
+          status.textContent = `Could not load monthly trips: ${error.message || error}.`;
           status.style.color = '#dc2626';
         }
       }
