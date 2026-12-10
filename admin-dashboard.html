@@ -6716,6 +6716,11 @@
             padding-top: 2px;
           }
 
+          body.dark-mode #fleetBreakdownFormWrap {
+            background: #0f172a !important;
+            border-color: var(--border) !important;
+          }
+
           body.dark-mode #fleetBreakdownForm input,
           body.dark-mode #fleetBreakdownForm select,
           body.dark-mode #fleetBreakdownForm textarea {
@@ -6809,71 +6814,99 @@
         </div>
 
         <div class="data-card" style="padding:24px; margin-bottom:24px;">
-          <div style="margin-bottom:16px;">
-            <h3 style="margin:0; color:var(--primary); font-size:1.05rem;">
-              <i class="fa-solid fa-triangle-exclamation" style="color:#d97706;"></i> Vehicle Breakdown &amp; Downtime
-              Reports
-            </h3>
-            <p style="margin:5px 0 0; color:var(--text-muted); font-size:0.8rem;">
-              Record each breakdown and its return-to-service time for the three admin fleet units.
-            </p>
-          </div>
-          <form id="fleetBreakdownForm" onsubmit="saveFleetBreakdownReport(event)">
-            <div class="fleet-breakdown-grid">
-              <label class="fleet-breakdown-field">
-                <span><i class="fa-regular fa-calendar"></i> Date Reported <b
-                    class="fleet-breakdown-required">*</b></span>
-                <input type="date" id="fleetBreakdownReportedDate" required>
-              </label>
-              <label class="fleet-breakdown-field">
-                <span><i class="fa-solid fa-car-side"></i> Vehicle <b class="fleet-breakdown-required">*</b></span>
-                <select id="fleetBreakdownVehicle" required>
-                  <option value="">Select a vehicle</option>
-                  <option value="veh_110">Toyota Innova | NHM-3386</option>
-                  <option value="veh_124">Nissan Urvan | NKI-9501</option>
-                  <option value="veh_114">Honda PCX | 903XHK</option>
-                </select>
-              </label>
-              <label class="fleet-breakdown-field">
-                <span><i class="fa-solid fa-screwdriver-wrench"></i> Downtime Category <b
-                    class="fleet-breakdown-required">*</b></span>
-                <select id="fleetBreakdownCategory" required>
-                  <option value="MAINTENANCE">For maintenance</option>
-                  <option value="OUT_OF_SERVICE">Out of service</option>
-                </select>
-              </label>
-              <label class="fleet-breakdown-field">
-                <span><i class="fa-solid fa-triangle-exclamation"></i> Breakdown Date/Time <b
-                    class="fleet-breakdown-required">*</b></span>
-                <input type="datetime-local" id="fleetBreakdownAt" required>
-              </label>
-              <label class="fleet-breakdown-field">
-                <span><i class="fa-solid fa-list-check"></i> Reason/Details <b
-                    class="fleet-breakdown-required">*</b></span>
-                <textarea id="fleetBreakdownReason" rows="2" maxlength="2000" required
-                  placeholder="Describe the breakdown, repair, or issue"></textarea>
-              </label>
-              <label class="fleet-breakdown-field">
-                <span><i class="fa-solid fa-arrow-right-to-bracket"></i> Return-to-service Date/Time</span>
-                <input type="datetime-local" id="fleetBreakdownReturnedAt">
-              </label>
-              <div class="fleet-breakdown-actions">
-                <span style="font-size:0.76rem; color:var(--text-muted);">Leave return time blank while the unit is
-                  still out of service.</span>
-                <button type="submit" class="btn-primary" id="fleetBreakdownSaveButton"
-                  style="padding:8px 14px; font-size:0.82rem;">
-                  <i class="fa-solid fa-plus"></i> Record
-                </button>
-                <button type="button" class="btn-primary" id="fleetBreakdownCancelEditButton"
-                  onclick="cancelFleetBreakdownEdit()"
-                  style="display:none; padding:8px 14px; font-size:0.82rem; background:var(--bg-surface); color:var(--text-main); border:1px solid var(--border);">
-                  Cancel
-                </button>
-              </div>
+          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap; margin-bottom:16px;">
+            <div>
+              <h3 style="margin:0; color:var(--primary); font-size:1.05rem; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span><i class="fa-solid fa-triangle-exclamation" style="color:#d97706;"></i> Vehicle Breakdown &amp; Downtime Reports</span>
+                <span id="fleetBreakdownActiveMonthPill"
+                  style="font-size:0.72rem; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(245,158,11,0.14); color:#b45309; border:1px solid rgba(245,158,11,0.4);"></span>
+              </h3>
+              <p style="margin:5px 0 0; color:var(--text-muted); font-size:0.8rem;">
+                Record each breakdown and its return-to-service time for the three admin fleet units. Filtered automatically by the selected Monitoring month above.
+              </p>
             </div>
-          </form>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.78rem; font-weight:600; color:var(--text-muted); cursor:pointer;">
+                <input type="checkbox" id="fleetBreakdownShowAllMonths" class="rfp-select-checkbox"
+                  onchange="renderFleetBreakdownReportsTable()">
+                Show all months
+              </label>
+              <button type="button" class="btn-primary" id="fleetBreakdownToggleBtn"
+                onclick="openFleetBreakdownForm()"
+                style="padding:8px 15px; font-size:0.82rem; font-weight:700; background:#1E355F;">
+                <i class="fa-solid fa-plus"></i> Record
+              </button>
+            </div>
+          </div>
 
-          <div style="overflow-x:auto; margin-top:18px;">
+          <div id="fleetBreakdownFormWrap"
+            style="display:none; margin-bottom:18px; padding:18px; border:1px solid var(--border); border-radius:10px; background:#f8fafc;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1px dashed var(--border);">
+              <strong id="fleetBreakdownFormHeading" style="font-size:0.9rem; color:var(--primary);">
+                <i class="fa-solid fa-file-circle-plus" style="color:var(--accent);"></i> New Breakdown &amp; Downtime Report
+              </strong>
+              <button type="button" onclick="cancelFleetBreakdownEdit()" aria-label="Close breakdown form"
+                style="background:none; border:none; font-size:1.15rem; color:var(--text-muted); cursor:pointer; padding:2px 6px;">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+            <form id="fleetBreakdownForm" onsubmit="saveFleetBreakdownReport(event)">
+              <div class="fleet-breakdown-grid">
+                <label class="fleet-breakdown-field">
+                  <span><i class="fa-regular fa-calendar"></i> Date Reported <b
+                      class="fleet-breakdown-required">*</b></span>
+                  <input type="date" id="fleetBreakdownReportedDate" required>
+                </label>
+                <label class="fleet-breakdown-field">
+                  <span><i class="fa-solid fa-car-side"></i> Vehicle <b class="fleet-breakdown-required">*</b></span>
+                  <select id="fleetBreakdownVehicle" required>
+                    <option value="">Select a vehicle</option>
+                    <option value="veh_110">Toyota Innova | NHM-3386</option>
+                    <option value="veh_124">Nissan Urvan | NKI-9501</option>
+                    <option value="veh_114">Honda PCX | 903XHK</option>
+                  </select>
+                </label>
+                <label class="fleet-breakdown-field">
+                  <span><i class="fa-solid fa-screwdriver-wrench"></i> Downtime Category <b
+                      class="fleet-breakdown-required">*</b></span>
+                  <select id="fleetBreakdownCategory" required>
+                    <option value="MAINTENANCE">For maintenance</option>
+                    <option value="OUT_OF_SERVICE">Out of service</option>
+                  </select>
+                </label>
+                <label class="fleet-breakdown-field">
+                  <span><i class="fa-solid fa-triangle-exclamation"></i> Breakdown Date/Time <b
+                      class="fleet-breakdown-required">*</b></span>
+                  <input type="datetime-local" id="fleetBreakdownAt" required>
+                </label>
+                <label class="fleet-breakdown-field">
+                  <span><i class="fa-solid fa-list-check"></i> Reason/Details <b
+                      class="fleet-breakdown-required">*</b></span>
+                  <textarea id="fleetBreakdownReason" rows="2" maxlength="2000" required
+                    placeholder="Describe the breakdown, repair, or issue"></textarea>
+                </label>
+                <label class="fleet-breakdown-field">
+                  <span><i class="fa-solid fa-arrow-right-to-bracket"></i> Return-to-service Date/Time</span>
+                  <input type="datetime-local" id="fleetBreakdownReturnedAt">
+                </label>
+                <div class="fleet-breakdown-actions">
+                  <span style="font-size:0.76rem; color:var(--text-muted);">Leave return time blank while the unit is
+                    still out of service.</span>
+                  <button type="button" class="btn-primary" id="fleetBreakdownCancelEditButton"
+                    onclick="cancelFleetBreakdownEdit()"
+                    style="padding:8px 14px; font-size:0.82rem; background:var(--bg-surface); color:var(--text-main); border:1px solid var(--border);">
+                    Cancel
+                  </button>
+                  <button type="submit" class="btn-primary" id="fleetBreakdownSaveButton"
+                    style="padding:8px 16px; font-size:0.82rem; background:#16a34a; font-weight:700;">
+                    <i class="fa-solid fa-floppy-disk"></i> Save Record
+                  </button>
+                </div>
+              </div>
+            </form>
+          </div>
+
+          <div style="overflow-x:auto; margin-top:4px;">
             <table class="dispatch-table" style="min-width:850px;">
               <thead>
                 <tr>
@@ -21384,6 +21417,26 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       return weekdays;
     }
 
+    function formatFleetMonthLabel(monthYear) {
+      const [y, m] = String(monthYear || '').split('-').map(Number);
+      if (!y || !m || m < 1 || m > 12) return 'Selected Month';
+      const names = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      return `${names[m - 1]} ${y}`;
+    }
+
+    function reportTouchesFleetMonth(report, monthYear) {
+      const [year, month] = String(monthYear || '').split('-').map(Number);
+      if (!year || !month) return true;
+      if (String(report?.reported_date || '').startsWith(monthYear)) return true;
+      const monthStart = new Date(year, month - 1, 1).getTime();
+      const monthEnd = new Date(year, month, 1).getTime() - 1;
+      const breakdownAt = new Date(report?.breakdown_at);
+      if (Number.isNaN(breakdownAt.getTime())) return false;
+      const returnedAt = report?.returned_to_service_at ? new Date(report.returned_to_service_at) : new Date();
+      const endMs = Number.isNaN(returnedAt.getTime()) ? Date.now() : returnedAt.getTime();
+      return breakdownAt.getTime() <= monthEnd && endMs >= monthStart;
+    }
+
     function calculateFleetMonthlyDowntime(monthYear, reports) {
       const [year, month] = String(monthYear || '').split('-').map(Number);
       const weekdays = getFleetKpiWeekdays(monthYear);
@@ -21402,6 +21455,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       const now = new Date();
       const monthEndTime = monthEnd.getTime() - 1;
       const reportList = Array.isArray(reports) ? reports : [];
+      let monthReportCount = 0;
 
       reportList.forEach(report => {
         const unitId = report.vehicle_id;
@@ -21413,6 +21467,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         const startTime = Math.max(breakdownAt.getTime(), monthStart.getTime());
         const endTime = Math.min(returnedAt.getTime(), monthEndTime, now.getTime());
         if (endTime < startTime) return;
+        monthReportCount++;
 
         const start = new Date(startTime);
         const end = new Date(endTime);
@@ -21450,7 +21505,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         maintenance_days: totalMaintenanceDays,
         out_of_service_days: totalOutOfServiceDays,
         operational_days: totalOperationalDays,
-        report_count: reportList.length
+        report_count: monthReportCount
       };
     }
 
@@ -21538,6 +21593,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         fleetMonthlyDowntime = calculateFleetMonthlyDowntime(monthYear, fleetBreakdownReports);
         fleetMonthlyDowntimeLoaded = fleetBreakdownReportsLoaded;
         window.renderFleetAvailabilityKpiSummary();
+        if (typeof window.renderFleetBreakdownReportsTable === 'function') {
+          window.renderFleetBreakdownReportsTable();
+        }
       } catch (error) {
         if (requestId !== fleetKpiLoadRequest) return;
         console.error('Unable to load fleet monthly KPI:', error);
@@ -21552,13 +21610,18 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     function formatFleetReportDate(value) {
       const [year, month, day] = String(value || '').split('-').map(Number);
       if (!year || !month || !day) return '—';
-      return new Date(year, month - 1, day).toLocaleDateString();
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${String(day).padStart(2, '0')}${months[month - 1]}${year}`;
     }
 
     function formatFleetReportDateTime(value) {
       if (!value) return 'Not returned to service';
       const date = new Date(value);
-      return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString();
+      if (Number.isNaN(date.getTime())) return '—';
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const dd = String(date.getDate()).padStart(2, '0');
+      const timeStr = date.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', hour12: true });
+      return `${dd}${months[date.getMonth()]}${date.getFullYear()}, ${timeStr}`;
     }
 
     function formatFleetInputDateTime(value) {
@@ -21568,15 +21631,43 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       return new Date(date.getTime() - date.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
     }
 
+    function setFleetBreakdownFormVisible(visible) {
+      const wrap = document.getElementById('fleetBreakdownFormWrap');
+      const toggleBtn = document.getElementById('fleetBreakdownToggleBtn');
+      if (wrap) wrap.style.display = visible ? 'block' : 'none';
+      if (toggleBtn) {
+        toggleBtn.innerHTML = visible
+          ? '<i class="fa-solid fa-xmark"></i> Close Form'
+          : '<i class="fa-solid fa-plus"></i> Record';
+      }
+    }
+
+    window.openFleetBreakdownForm = function () {
+      const wrap = document.getElementById('fleetBreakdownFormWrap');
+      const isOpen = wrap && wrap.style.display !== 'none';
+      if (isOpen && !fleetEditingBreakdownReportId) {
+        setFleetBreakdownFormVisible(false);
+        return;
+      }
+      resetFleetBreakdownForm();
+      setFleetBreakdownFormVisible(true);
+      document.getElementById('fleetBreakdownReportedDate')?.focus();
+      wrap?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
     function setFleetBreakdownFormMode() {
       const saveButton = document.getElementById('fleetBreakdownSaveButton');
-      const cancelButton = document.getElementById('fleetBreakdownCancelEditButton');
+      const heading = document.getElementById('fleetBreakdownFormHeading');
       if (saveButton) {
         saveButton.innerHTML = fleetEditingBreakdownReportId
           ? '<i class="fa-solid fa-floppy-disk"></i> Update Breakdown Report'
-          : '<i class="fa-solid fa-plus"></i> Record';
+          : '<i class="fa-solid fa-floppy-disk"></i> Save Record';
       }
-      if (cancelButton) cancelButton.style.display = fleetEditingBreakdownReportId ? 'inline-flex' : 'none';
+      if (heading) {
+        heading.innerHTML = fleetEditingBreakdownReportId
+          ? '<i class="fa-solid fa-pen-to-square" style="color:#0284c7;"></i> Edit Breakdown &amp; Downtime Report'
+          : '<i class="fa-solid fa-file-circle-plus" style="color:var(--accent);"></i> New Breakdown &amp; Downtime Report';
+      }
     }
 
     window.editFleetBreakdownReport = function (reportId) {
@@ -21595,8 +21686,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       document.getElementById('fleetBreakdownReturnedAt').value = formatFleetInputDateTime(report.returned_to_service_at);
       fleetEditingBreakdownReportId = String(report.id);
       setFleetBreakdownFormMode();
+      setFleetBreakdownFormVisible(true);
       if (message) message.textContent = `Editing breakdown report for ${getFleetBreakdownVehicleLabel(report.vehicle_id)}.`;
-      document.getElementById('fleetBreakdownForm')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('fleetBreakdownFormWrap')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
 
     function resetFleetBreakdownForm() {
@@ -21612,14 +21704,69 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
     window.cancelFleetBreakdownEdit = function () {
       resetFleetBreakdownForm();
-      const message = document.getElementById('fleetBreakdownMessage');
-      if (message) message.textContent = 'Report editing canceled.';
+      setFleetBreakdownFormVisible(false);
     };
 
     function getFleetBreakdownVehicleLabel(vehicleId) {
       const unit = fleetKpiUnits.find(item => item.id === vehicleId);
       return unit ? `${unit.name} | ${unit.plate}` : 'Unknown vehicle';
     }
+
+    window.renderFleetBreakdownReportsTable = function () {
+      const tbody = document.getElementById('fleetBreakdownReportsBody');
+      const message = document.getElementById('fleetBreakdownMessage');
+      const monthPill = document.getElementById('fleetBreakdownActiveMonthPill');
+      if (!tbody) return;
+
+      const monthYear = document.getElementById('fleetKpiMonth')?.value || '';
+      const showAll = Boolean(document.getElementById('fleetBreakdownShowAllMonths')?.checked);
+      const monthLabel = formatFleetMonthLabel(monthYear);
+
+      if (monthPill) {
+        monthPill.textContent = showAll ? 'All Months' : monthLabel;
+      }
+
+      const allReports = Array.isArray(fleetBreakdownReports) ? fleetBreakdownReports : [];
+      const visibleReports = showAll
+        ? allReports
+        : allReports.filter(report => reportTouchesFleetMonth(report, monthYear));
+
+      if (visibleReports.length === 0) {
+        const otherMonthsCount = allReports.length;
+        const hint = (!showAll && otherMonthsCount > 0)
+          ? `No breakdown reports recorded for ${escapeVehHtml(monthLabel)} (${otherMonthsCount} report${otherMonthsCount === 1 ? '' : 's'} exist in other months — check "Show all months" or switch the Monitoring month above).`
+          : 'No breakdown reports recorded.';
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:22px; color:var(--text-muted);">${hint}</td></tr>`;
+      } else {
+        tbody.innerHTML = visibleReports.map(report => {
+          const isMaint = report.downtime_category === 'MAINTENANCE';
+          const catBadge = isMaint
+            ? '<span class="asset-pill warn">For maintenance</span>'
+            : '<span class="asset-pill danger">Out of service</span>';
+          return `
+            <tr>
+              <td style="font-family:monospace; font-weight:700; white-space:nowrap;">${escapeVehHtml(formatFleetReportDate(report.reported_date))}</td>
+              <td style="font-weight:700; color:var(--primary);">${escapeVehHtml(getFleetBreakdownVehicleLabel(report.vehicle_id))}</td>
+              <td>${catBadge}</td>
+              <td style="white-space:pre-wrap;">${escapeVehHtml(report.reason_details)}</td>
+              <td style="white-space:nowrap; font-size:0.8rem;">${escapeVehHtml(formatFleetReportDateTime(report.breakdown_at))}</td>
+              <td style="white-space:nowrap; font-size:0.8rem;">${escapeVehHtml(formatFleetReportDateTime(report.returned_to_service_at))}</td>
+              <td><button type="button" class="btn-primary" data-report-id="${escapeVehHtml(report.id)}"
+                onclick="editFleetBreakdownReport(this.dataset.reportId)"
+                style="padding:5px 9px; font-size:0.75rem; white-space:nowrap;">
+                <i class="fa-solid fa-pen-to-square"></i> Update
+              </button></td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      if (message) {
+        message.textContent = showAll
+          ? `Showing all ${visibleReports.length} shared breakdown report${visibleReports.length === 1 ? '' : 's'}.`
+          : `Showing ${visibleReports.length} breakdown report${visibleReports.length === 1 ? '' : 's'} for ${monthLabel} (${allReports.length} total across all months).`;
+      }
+    };
 
     window.loadFleetBreakdownReports = async function () {
       const tbody = document.getElementById('fleetBreakdownReportsBody');
@@ -21651,22 +21798,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         fleetMonthlyDowntime = calculateFleetMonthlyDowntime(monthYear, reports);
         fleetMonthlyDowntimeLoaded = true;
         window.renderFleetAvailabilityKpiSummary();
-        tbody.innerHTML = reports.length ? reports.map(report => `
-            <tr>
-              <td>${escapeVehHtml(formatFleetReportDate(report.reported_date))}</td>
-              <td>${escapeVehHtml(getFleetBreakdownVehicleLabel(report.vehicle_id))}</td>
-              <td>${report.downtime_category === 'MAINTENANCE' ? 'For maintenance' : 'Out of service'}</td>
-              <td style="white-space:pre-wrap;">${escapeVehHtml(report.reason_details)}</td>
-              <td>${escapeVehHtml(formatFleetReportDateTime(report.breakdown_at))}</td>
-              <td>${escapeVehHtml(formatFleetReportDateTime(report.returned_to_service_at))}</td>
-              <td><button type="button" class="btn-primary" data-report-id="${escapeVehHtml(report.id)}"
-                onclick="editFleetBreakdownReport(this.dataset.reportId)"
-                style="padding:5px 9px; font-size:0.75rem; white-space:nowrap;">
-                <i class="fa-solid fa-pen-to-square"></i> Update
-              </button></td>
-            </tr>
-          `).join('') : '<tr><td colspan="7" style="text-align:center; color:var(--text-muted);">No breakdown reports recorded.</td></tr>';
-        if (message) message.textContent = `${reports.length} shared breakdown report${reports.length === 1 ? '' : 's'} loaded.`;
+        window.renderFleetBreakdownReportsTable();
       } catch (error) {
         if (requestId !== fleetBreakdownLoadRequest) return;
         console.error('Unable to load fleet breakdown reports:', error);
@@ -21740,6 +21872,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           if (error) throw error;
         }
         resetFleetBreakdownForm();
+        setFleetBreakdownFormVisible(false);
         if (message) message.textContent = editingReportId
           ? 'Breakdown report updated and shared successfully.'
           : 'Breakdown report saved and shared successfully.';
