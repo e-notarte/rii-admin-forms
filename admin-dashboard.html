@@ -4,6 +4,23 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    (function () {
+      try {
+        var mode = localStorage.getItem('adminThemeMode');
+        if (!mode && localStorage.getItem('darkMode') === 'true') mode = 'dark';
+        var meta = document.querySelector('meta[name="color-scheme"]');
+        if (mode === 'neon-glass' || mode === 'dark') {
+          if (meta) meta.content = 'dark';
+          document.documentElement.dataset.theme = mode;
+        } else if (mode === 'light') {
+          if (meta) meta.content = 'light';
+          document.documentElement.dataset.theme = 'light';
+        }
+      } catch (_) { }
+    })();
+  </script>
   <title>Admin Account Dashboard - R-II Builders</title>
   <link rel="icon" type="image/png" href="RII_Logo.png">
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -5051,6 +5068,272 @@
       color: #f8fafc;
       border-color: var(--border);
     }
+
+    /* ============================================================
+       OPTIONAL NEON GLASS THEME (NON-DESTRUCTIVE OVERLAY)
+       Activated only when body.neon-glass-theme is toggled on.
+       ============================================================ */
+    :root {
+      color-scheme: light dark;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="dark"]) {
+      color-scheme: dark;
+    }
+    :root:has(> head > meta[name="color-scheme"][content="light"]) {
+      color-scheme: light;
+    }
+
+    .neon-theme-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease, transform 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .neon-theme-btn:hover {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: rgba(56, 189, 248, 0.65);
+      color: #ffffff;
+      box-shadow: 0 0 12px rgba(56, 189, 248, 0.35);
+    }
+
+    .neon-theme-btn[aria-pressed="true"] {
+      background: linear-gradient(135deg, rgba(14, 165, 233, 0.32), rgba(242, 169, 0, 0.24));
+      border-color: #38bdf8;
+      color: #ffffff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.45), inset 0 0 10px rgba(251, 191, 36, 0.18);
+    }
+
+    .neon-theme-btn[aria-pressed="true"] i {
+      color: #fbbf24;
+      filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.8));
+    }
+
+    @media (max-width: 760px) {
+      .neon-theme-btn .neon-theme-label {
+        display: none;
+      }
+      .neon-theme-btn {
+        padding: 6px 9px;
+      }
+    }
+
+    html[data-theme="neon-glass"] {
+      color-scheme: dark;
+      accent-color: #38bdf8;
+      scrollbar-color: rgba(56, 189, 248, 0.55) #060b18;
+    }
+
+    body.neon-glass-theme {
+      --bg: #050a18;
+      --bg-body: #050a18;
+      --bg-surface: rgba(12, 22, 44, 0.64);
+      --border: rgba(148, 163, 184, 0.2);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --primary: #38bdf8;
+      --accent: #fbbf24;
+      --neon-cyan: #38bdf8;
+      --neon-gold: #fbbf24;
+      --neon-emerald: #34d399;
+      background:
+        radial-gradient(circle at 12% 10%, rgba(14, 165, 233, 0.2), transparent 36%),
+        radial-gradient(circle at 88% 18%, rgba(242, 169, 0, 0.14), transparent 34%),
+        radial-gradient(circle at 52% 92%, rgba(99, 102, 241, 0.16), transparent 42%),
+        #050a18 !important;
+      background-attachment: fixed !important;
+      color: var(--text-main);
+    }
+
+    body.neon-glass-theme .header {
+      background: rgba(7, 14, 30, 0.76) !important;
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.26) !important;
+      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(56, 189, 248, 0.18);
+    }
+
+    body.neon-glass-theme .sidebar {
+      background: rgba(8, 16, 34, 0.72) !important;
+      backdrop-filter: blur(18px) saturate(145%);
+      -webkit-backdrop-filter: blur(18px) saturate(145%);
+      border-right: 1px solid rgba(56, 189, 248, 0.2) !important;
+      box-shadow: 6px 0 28px rgba(0, 0, 0, 0.35);
+    }
+
+    body.neon-glass-theme .sidebar-footer {
+      background: rgba(6, 12, 26, 0.65) !important;
+      border-top: 1px solid rgba(56, 189, 248, 0.18) !important;
+    }
+
+    body.neon-glass-theme .nav-link,
+    body.neon-glass-theme .sub-link {
+      color: #cbd5e1;
+      border: 1px solid transparent;
+    }
+
+    body.neon-glass-theme .nav-link:hover,
+    body.neon-glass-theme .sub-link:hover {
+      background: rgba(56, 189, 248, 0.12) !important;
+      border-color: rgba(56, 189, 248, 0.28);
+      color: #ffffff !important;
+    }
+
+    body.neon-glass-theme .nav-link.active,
+    body.neon-glass-theme .sub-link.active {
+      background: linear-gradient(90deg, rgba(56, 189, 248, 0.22), rgba(251, 191, 36, 0.12)) !important;
+      border-color: rgba(56, 189, 248, 0.55) !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.22), inset 3px 0 0 #38bdf8;
+    }
+
+    body.neon-glass-theme .nav-link.active i {
+      color: #fbbf24 !important;
+      filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.65));
+    }
+
+    body.neon-glass-theme .data-card,
+    body.neon-glass-theme .stat-card,
+    body.neon-glass-theme .welcome-card,
+    body.neon-glass-theme .dashboard-banner,
+    body.neon-glass-theme .card,
+    body.neon-glass-theme .asset-stat-card,
+    body.neon-glass-theme .lto-ren-stat,
+    body.neon-glass-theme .profile-dropdown,
+    body.neon-glass-theme .admin-notif-dropdown,
+    body.neon-glass-theme .ai-chat-window,
+    body.neon-glass-theme #fleetBreakdownFormWrap {
+      background: rgba(12, 22, 44, 0.62) !important;
+      backdrop-filter: blur(16px) saturate(140%);
+      -webkit-backdrop-filter: blur(16px) saturate(140%);
+      border: 1px solid rgba(148, 163, 184, 0.22) !important;
+      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+      color: var(--text-main);
+    }
+
+    body.neon-glass-theme .stat-card:hover,
+    body.neon-glass-theme .asset-stat-card:hover,
+    body.neon-glass-theme .lto-ren-stat:hover {
+      border-color: rgba(56, 189, 248, 0.5) !important;
+      box-shadow: 0 12px 30px rgba(2, 6, 23, 0.55), 0 0 18px rgba(56, 189, 248, 0.16) !important;
+    }
+
+    body.neon-glass-theme .stat-value,
+    body.neon-glass-theme .asset-stat-val {
+      color: #f8fafc !important;
+      text-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
+    }
+
+    body.neon-glass-theme .asset-registry-table thead th,
+    body.neon-glass-theme table thead th {
+      background: rgba(10, 22, 48, 0.9) !important;
+      color: #7dd3fc !important;
+      border-bottom: 1px solid rgba(56, 189, 248, 0.35) !important;
+    }
+
+    body.neon-glass-theme .asset-registry-table tbody th,
+    body.neon-glass-theme .asset-registry-table tbody td,
+    body.neon-glass-theme table tbody td {
+      background: rgba(9, 17, 36, 0.46);
+      border-color: rgba(148, 163, 184, 0.14) !important;
+      color: #e2e8f0;
+    }
+
+    body.neon-glass-theme .asset-registry-table tbody tr:hover th,
+    body.neon-glass-theme .asset-registry-table tbody tr:hover td,
+    body.neon-glass-theme table tbody tr:hover td {
+      background: rgba(56, 189, 248, 0.1) !important;
+    }
+
+    body.neon-glass-theme input:not([type="checkbox"]):not([type="radio"]),
+    body.neon-glass-theme select,
+    body.neon-glass-theme textarea {
+      background: rgba(6, 13, 29, 0.76) !important;
+      border: 1px solid rgba(148, 163, 184, 0.26) !important;
+      color: #f8fafc !important;
+    }
+
+    body.neon-glass-theme input:focus,
+    body.neon-glass-theme select:focus,
+    body.neon-glass-theme textarea:focus {
+      outline: none;
+      border-color: #38bdf8 !important;
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22) !important;
+    }
+
+    body.neon-glass-theme dialog.asset-dialog,
+    body.neon-glass-theme dialog.rfp-update-dialog,
+    body.neon-glass-theme .rfp-dialog-inner,
+    body.neon-glass-theme .veh-passport-paper,
+    body.neon-glass-theme .bm-slip-paper {
+      background: rgba(10, 19, 38, 0.88) !important;
+      backdrop-filter: blur(22px) saturate(150%);
+      -webkit-backdrop-filter: blur(22px) saturate(150%);
+      border: 1px solid rgba(56, 189, 248, 0.34) !important;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 28px rgba(56, 189, 248, 0.18) !important;
+      color: #f8fafc !important;
+    }
+
+    body.neon-glass-theme dialog.asset-dialog::backdrop,
+    body.neon-glass-theme dialog.rfp-update-dialog::backdrop {
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(6px);
+    }
+
+    body.neon-glass-theme .asset-detail-grid,
+    body.neon-glass-theme .asset-trf-summary,
+    body.neon-glass-theme .asset-trf-preview,
+    body.neon-glass-theme .asset-history-section,
+    body.neon-glass-theme .asset-history-item,
+    body.neon-glass-theme .asset-trf-card {
+      background: rgba(15, 27, 54, 0.72) !important;
+      border-color: rgba(56, 189, 248, 0.24) !important;
+      color: #f1f5f9 !important;
+    }
+
+    body.neon-glass-theme .asset-trf-card.active {
+      background: rgba(251, 191, 36, 0.14) !important;
+      border-color: #fbbf24 !important;
+      box-shadow: 0 0 16px rgba(251, 191, 36, 0.22);
+    }
+
+    body.neon-glass-theme .btn-primary {
+      box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
+    }
+
+    body.neon-glass-theme .btn-primary:hover {
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.38);
+    }
+
+    @media (prefers-reduced-transparency: reduce) {
+      body.neon-glass-theme .header,
+      body.neon-glass-theme .sidebar,
+      body.neon-glass-theme .data-card,
+      body.neon-glass-theme .stat-card,
+      body.neon-glass-theme .asset-stat-card,
+      body.neon-glass-theme dialog.asset-dialog,
+      body.neon-glass-theme .rfp-dialog-inner {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+        background: #0d172c !important;
+      }
+    }
+
+    @media print {
+      body.neon-glass-theme {
+        background: #ffffff !important;
+        color: #000000 !important;
+      }
+    }
   </style>
 </head>
 
@@ -5062,7 +5345,12 @@
       <span>R-II BUILDERS, INC.</span>
     </div>
     <div class="header-right">
-      <button class="icon-btn" title="Toggle dark mode"><i class="fa-regular fa-moon"></i></button>
+      <button type="button" class="neon-theme-btn" id="neonGlassToggleBtn" title="Toggle Neon Glass theme"
+        aria-label="Toggle Neon Glass theme" aria-pressed="false">
+        <i class="fa-solid fa-wand-magic-sparkles"></i>
+        <span class="neon-theme-label">Neon Glass</span>
+      </button>
+      <button type="button" class="icon-btn" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="fa-regular fa-moon"></i></button>
       <div class="notification-container" style="position: relative; display: flex; align-items: center;">
         <button class="icon-btn" id="adminNotifBtn" type="button" title="Admin Notifications"
           aria-label="Admin Notifications" onclick="toggleAdminNotifDropdown(event)">
@@ -7037,25 +7325,29 @@
         </div>
 
         <div class="data-card" style="padding:24px; margin-bottom:24px;">
-          <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap; margin-bottom:16px;">
+          <div
+            style="display:flex; justify-content:space-between; align-items:flex-start; gap:14px; flex-wrap:wrap; margin-bottom:16px;">
             <div>
-              <h3 style="margin:0; color:var(--primary); font-size:1.05rem; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <span><i class="fa-solid fa-triangle-exclamation" style="color:#d97706;"></i> Vehicle Breakdown &amp; Downtime Reports</span>
+              <h3
+                style="margin:0; color:var(--primary); font-size:1.05rem; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span><i class="fa-solid fa-triangle-exclamation" style="color:#d97706;"></i> Vehicle Breakdown &amp;
+                  Downtime Reports</span>
                 <span id="fleetBreakdownActiveMonthPill"
                   style="font-size:0.72rem; font-weight:700; padding:3px 9px; border-radius:999px; background:rgba(245,158,11,0.14); color:#b45309; border:1px solid rgba(245,158,11,0.4);"></span>
               </h3>
               <p style="margin:5px 0 0; color:var(--text-muted); font-size:0.8rem;">
-                Record each breakdown and its return-to-service time for the three admin fleet units. Filtered automatically by the selected Monitoring month above.
+                Record each breakdown and its return-to-service time for the three admin fleet units. Filtered
+                automatically by the selected Monitoring month above.
               </p>
             </div>
             <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
-              <label style="display:inline-flex; align-items:center; gap:6px; font-size:0.78rem; font-weight:600; color:var(--text-muted); cursor:pointer;">
+              <label
+                style="display:inline-flex; align-items:center; gap:6px; font-size:0.78rem; font-weight:600; color:var(--text-muted); cursor:pointer;">
                 <input type="checkbox" id="fleetBreakdownShowAllMonths" class="rfp-select-checkbox"
                   onchange="renderFleetBreakdownReportsTable()">
                 Show all months
               </label>
-              <button type="button" class="btn-primary" id="fleetBreakdownToggleBtn"
-                onclick="openFleetBreakdownForm()"
+              <button type="button" class="btn-primary" id="fleetBreakdownToggleBtn" onclick="openFleetBreakdownForm()"
                 style="padding:8px 15px; font-size:0.82rem; font-weight:700; background:#1E355F;">
                 <i class="fa-solid fa-plus"></i> Record
               </button>
@@ -7064,9 +7356,11 @@
 
           <div id="fleetBreakdownFormWrap"
             style="display:none; margin-bottom:18px; padding:18px; border:1px solid var(--border); border-radius:10px; background:#f8fafc;">
-            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1px dashed var(--border);">
+            <div
+              style="display:flex; justify-content:space-between; align-items:center; margin-bottom:14px; padding-bottom:10px; border-bottom:1px dashed var(--border);">
               <strong id="fleetBreakdownFormHeading" style="font-size:0.9rem; color:var(--primary);">
-                <i class="fa-solid fa-file-circle-plus" style="color:var(--accent);"></i> New Breakdown &amp; Downtime Report
+                <i class="fa-solid fa-file-circle-plus" style="color:var(--accent);"></i> New Breakdown &amp; Downtime
+                Report
               </strong>
               <button type="button" onclick="cancelFleetBreakdownEdit()" aria-label="Close breakdown form"
                 style="background:none; border:none; font-size:1.15rem; color:var(--text-muted); cursor:pointer; padding:2px 6px;">
@@ -8344,12 +8638,13 @@
           <div
             style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px; font-size:0.8rem;">
             <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
-              <label style="display:inline-flex; align-items:center; gap:7px; padding:5px 10px; border:1px solid var(--border); border-radius:7px; background:var(--bg-surface);">
+              <label
+                style="display:inline-flex; align-items:center; gap:7px; padding:5px 10px; border:1px solid var(--border); border-radius:7px; background:var(--bg-surface);">
                 <span style="font-weight:700; color:var(--primary); font-size:0.75rem; white-space:nowrap;">
                   <i class="fa-regular fa-calendar-days" style="color:var(--accent);"></i> Date Purchased:
                 </span>
-                <input type="month" id="assetFilterPurchaseMonth" aria-label="Filter by purchase month" title="Filter by purchase month"
-                  onchange="filterAssetRegistry(true)"
+                <input type="month" id="assetFilterPurchaseMonth" aria-label="Filter by purchase month"
+                  title="Filter by purchase month" onchange="filterAssetRegistry(true)"
                   style="padding:4px 8px; border:1px solid var(--border); border-radius:5px; font-size:0.78rem; background:var(--bg-surface); color:var(--text-main);">
               </label>
               <label
@@ -22123,10 +22418,10 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             </thead>
             <tbody>
               ${monthReports.map((r, i) => {
-                const isMaint = r.downtime_category === 'MAINTENANCE';
-                const badgeBg = isMaint ? '#fef3c7' : '#fee2e2';
-                const badgeCol = isMaint ? '#b45309' : '#b91c1c';
-                return `<tr>
+          const isMaint = r.downtime_category === 'MAINTENANCE';
+          const badgeBg = isMaint ? '#fef3c7' : '#fee2e2';
+          const badgeCol = isMaint ? '#b45309' : '#b91c1c';
+          return `<tr>
                   <td style="text-align:center; font-weight:700;">${i + 1}</td>
                   <td style="font-family:monospace; font-weight:700; white-space:nowrap;">${escapeVehHtml(formatFleetReportDate(r.reported_date))}</td>
                   <td style="font-weight:700; color:#1E355F;">${escapeVehHtml(getFleetBreakdownVehicleLabel(r.vehicle_id))}</td>
@@ -22135,7 +22430,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
                   <td style="white-space:nowrap;">${escapeVehHtml(formatFleetReportDateTime(r.breakdown_at))}</td>
                   <td style="white-space:nowrap;">${escapeVehHtml(formatFleetReportDateTime(r.returned_to_service_at))}</td>
                 </tr>`;
-              }).join('')}
+        }).join('')}
             </tbody>
           </table>`;
 
@@ -23531,7 +23826,6 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             <span>${escapeBmHtml(val || '-')}</span>
           </div>`).join('');
 
-      // Accountability & Transfer History Timeline for the same Asset Number
       const histSection = document.getElementById('assetDetailHistorySection');
       const histList = document.getElementById('assetDetailHistoryList');
       const histCount = document.getElementById('assetDetailHistoryCount');
@@ -23583,7 +23877,6 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         }).join('');
       }
 
-      // Toggle footer workflow buttons based on current record status
       const issueBtn = document.getElementById('btnDetailIssueAcct');
       const trfBtn = document.getElementById('btnDetailTransferAsset');
       const closed = isAssetRecordClosed(rec);
@@ -23652,11 +23945,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       setV('assetTrfNewAcctStatus', 'ACTIVE');
       setV('assetTrfRemarks', '');
 
-      // Default to first scenario
       const defaultRadio = document.querySelector('input[name="assetTrfType"][value="other_project_new_user"]');
       if (defaultRadio) defaultRadio.checked = true;
 
-      // Render source summary
       const summaryEl = document.getElementById('assetTrfSummaryBox');
       if (summaryEl) {
         const specsShort = [rec.brand_maker, rec.category, rec.model_no].filter(v => v && !/^n\/a$/i.test(v)).join(' • ');
@@ -23705,7 +23996,6 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       };
 
       if (type === 'same_project_new_user') {
-        // Lock project & location to current project; unlock assignee for new custodian
         if (rec) {
           if (projectEl) projectEl.value = rec.project || '';
           if (locationEl) locationEl.value = rec.location || '';
@@ -23720,7 +24010,6 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         if (assigneeLockTag) assigneeLockTag.style.display = 'none';
         if (projectLockTag) projectLockTag.style.display = 'inline-flex';
       } else if (type === 'other_project_same_user') {
-        // Lock assignee to same user; unlock project & location for relocation
         if (rec) {
           if (assigneeEl) assigneeEl.value = rec.assignee || '';
           if (deptEl && !deptEl.value.trim()) deptEl.value = rec.department || '';
@@ -23737,7 +24026,6 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         if (assigneeLockTag) assigneeLockTag.style.display = 'inline-flex';
         if (projectLockTag) projectLockTag.style.display = 'none';
       } else {
-        // other_project_new_user: both project and assignee editable
         if (rec) {
           if (assigneeEl && assigneeEl.value.trim().toUpperCase() === String(rec.assignee || '').trim().toUpperCase()) {
             assigneeEl.value = '';
@@ -25426,39 +25714,81 @@ This serves as your official electronic copy of the posted Requisition & Issue S
   </script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      const toggleBtns = document.querySelectorAll('button[title="Toggle dark mode"]');
+      const darkBtns = document.querySelectorAll('button[title="Toggle dark mode"]');
+      const neonBtn = document.getElementById('neonGlassToggleBtn');
+      const colorSchemeMeta = document.querySelector('meta[name="color-scheme"]');
+      let lastNonNeonMode = 'light';
 
-      // Initialize
-      if (localStorage.getItem('darkMode') === 'true') {
-        document.body.classList.add('dark-mode');
-        toggleBtns.forEach(btn => {
+      function getStoredThemeMode() {
+        try {
+          const stored = localStorage.getItem('adminThemeMode');
+          if (stored === 'light' || stored === 'dark' || stored === 'neon-glass') return stored;
+          if (localStorage.getItem('darkMode') === 'true') return 'dark';
+        } catch (_) { }
+        return 'light';
+      }
+
+      function applyThemeMode(mode, persist = true) {
+        const validMode = (mode === 'dark' || mode === 'neon-glass') ? mode : 'light';
+        if (validMode !== 'neon-glass') lastNonNeonMode = validMode;
+
+        const isDarkSurface = (validMode === 'dark' || validMode === 'neon-glass');
+        const isNeon = (validMode === 'neon-glass');
+
+        document.body.classList.toggle('dark-mode', isDarkSurface);
+        document.body.classList.toggle('neon-glass-theme', isNeon);
+        document.documentElement.dataset.theme = validMode;
+
+        if (colorSchemeMeta) {
+          colorSchemeMeta.content = isDarkSurface ? 'dark' : 'light';
+        }
+
+        darkBtns.forEach(btn => {
           const icon = btn.querySelector('i');
           if (icon) {
-            icon.classList.remove('fa-moon');
-            icon.classList.add('fa-sun');
+            icon.classList.toggle('fa-sun', isDarkSurface);
+            icon.classList.toggle('fa-moon', !isDarkSurface);
           }
+          btn.setAttribute('aria-pressed', String(validMode === 'dark'));
+        });
+
+        if (neonBtn) {
+          neonBtn.setAttribute('aria-pressed', String(isNeon));
+          neonBtn.title = isNeon ? 'Switch off Neon Glass theme' : 'Enable Neon Glass theme';
+        }
+
+        if (persist) {
+          try {
+            localStorage.setItem('adminThemeMode', validMode);
+            localStorage.setItem('darkMode', String(isDarkSurface));
+          } catch (_) { }
+        }
+      }
+
+      // Initialize from saved preference
+      applyThemeMode(getStoredThemeMode(), false);
+
+      // Standard Light / Dark toggle button
+      darkBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const isCurrentlyDarkOrNeon = document.body.classList.contains('dark-mode');
+          applyThemeMode(isCurrentlyDarkOrNeon ? 'light' : 'dark', true);
+        });
+      });
+
+      // Dedicated Neon Glass toggle button (non-destructive overlay)
+      if (neonBtn) {
+        neonBtn.addEventListener('click', () => {
+          const isCurrentlyNeon = document.body.classList.contains('neon-glass-theme');
+          applyThemeMode(isCurrentlyNeon ? lastNonNeonMode : 'neon-glass', true);
         });
       }
 
-      // Toggle
-      toggleBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          const isDark = document.body.classList.toggle('dark-mode');
-          localStorage.setItem('darkMode', isDark);
-
-          toggleBtns.forEach(b => {
-            const icon = b.querySelector('i');
-            if (icon) {
-              if (isDark) {
-                icon.classList.remove('fa-moon');
-                icon.classList.add('fa-sun');
-              } else {
-                icon.classList.remove('fa-sun');
-                icon.classList.add('fa-moon');
-              }
-            }
-          });
-        });
+      // Sync theme across open tabs
+      window.addEventListener('storage', (e) => {
+        if (e.key === 'adminThemeMode' || e.key === 'darkMode') {
+          applyThemeMode(getStoredThemeMode(), false);
+        }
       });
     });
   </script>
@@ -27566,10 +27896,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
         <input type="hidden" id="assetTrfSourceId">
 
-        <!-- Current Accountability Summary -->
         <div id="assetTrfSummaryBox" class="asset-trf-summary"></div>
 
-        <!-- Transfer Scenario Selector -->
         <div style="font-size:0.74rem; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; color:var(--text-muted); margin-bottom:7px;">
           Select Transfer Scenario *
         </div>
@@ -27591,7 +27919,6 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           </label>
         </div>
 
-        <!-- Transfer Fields -->
         <div class="rfp-dialog-grid">
           <div class="rfp-dialog-field">
             <label for="assetTrfDate">Transfer / Effective Date *</label>
@@ -27653,7 +27980,6 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           </div>
         </div>
 
-        <!-- Live 2-Step Action Preview -->
         <div id="assetTrfPreviewBox" class="asset-trf-preview"></div>
 
         <div style="display:flex; justify-content:flex-end; gap:10px; border-top:1px dashed #cbd5e1; padding-top:14px;">
