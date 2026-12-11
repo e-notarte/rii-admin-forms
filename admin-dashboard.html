@@ -4644,6 +4644,196 @@
       word-break: break-word;
     }
 
+    .asset-trf-summary {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 8px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 0.79rem;
+    }
+
+    .asset-trf-summary strong {
+      display: block;
+      font-size: 0.67rem;
+      text-transform: uppercase;
+      letter-spacing: 0.35px;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .asset-trf-summary span {
+      color: var(--primary);
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .asset-trf-scenarios {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .asset-trf-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 9px;
+      background: #ffffff;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .asset-trf-card input[type="radio"] {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .asset-trf-card:hover {
+      border-color: #d97706;
+      background: #fffbeb;
+    }
+
+    .asset-trf-card.active {
+      border-color: #d97706;
+      background: #fffbeb;
+      box-shadow: 0 0 0 2px rgba(217, 119, 6, 0.18);
+    }
+
+    .asset-trf-card-title {
+      font-size: 0.79rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .asset-trf-card-desc {
+      font-size: 0.71rem;
+      line-height: 1.35;
+      color: var(--text-muted);
+    }
+
+    .asset-trf-preview {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+      background: #f8fafc;
+      border: 1px dashed #cbd5e1;
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin: 14px 0 16px;
+      font-size: 0.76rem;
+    }
+
+    .asset-trf-step {
+      padding: 8px 10px;
+      border-radius: 6px;
+      line-height: 1.35;
+    }
+
+    .asset-trf-step.cancel {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #991b1b;
+    }
+
+    .asset-trf-step.create {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+    }
+
+    .asset-field-locked {
+      background: #f1f5f9 !important;
+      color: #475569 !important;
+      cursor: not-allowed;
+    }
+
+    .asset-lock-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      margin-left: 6px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 0.64rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .asset-history-section {
+      margin-bottom: 16px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 12px 14px;
+    }
+
+    .asset-history-title {
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 0 0 10px;
+    }
+
+    .asset-history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 210px;
+      overflow-y: auto;
+    }
+
+    .asset-history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 9px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-size: 0.77rem;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .asset-history-item:hover {
+      border-color: var(--accent);
+      background: #fffbeb;
+    }
+
+    .asset-history-item.current {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    @media (max-width: 720px) {
+      .asset-trf-scenarios,
+      .asset-trf-summary,
+      .asset-trf-preview {
+        grid-template-columns: 1fr;
+      }
+    }
+
     @media (max-width: 1100px) {
       .asset-filter-bar {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4736,10 +4926,31 @@
 
     body.dark-mode .asset-filter-bar input,
     body.dark-mode .asset-filter-bar select,
-    body.dark-mode .asset-detail-grid {
+    body.dark-mode .asset-detail-grid,
+    body.dark-mode .asset-trf-summary,
+    body.dark-mode .asset-trf-preview,
+    body.dark-mode .asset-history-section,
+    body.dark-mode .asset-history-item,
+    body.dark-mode .asset-trf-card {
       background: #0f172a;
       color: #f8fafc;
       border-color: var(--border);
+    }
+
+    body.dark-mode .asset-trf-summary span,
+    body.dark-mode .asset-trf-card-title,
+    body.dark-mode .asset-history-title {
+      color: #f8fafc;
+    }
+
+    body.dark-mode .asset-trf-card.active {
+      background: #1e293b;
+      border-color: #f59e0b;
+    }
+
+    body.dark-mode .asset-field-locked {
+      background: #1e293b !important;
+      color: #94a3b8 !important;
     }
 
     body.dark-mode .asset-registry-table tbody tr:hover th,
@@ -8165,13 +8376,13 @@
               <thead>
                 <tr>
                   <th style="width:165px;">Asset No. / Acct. #</th>
-                  <th style="width:118px;">Date Purchased</th>
+                  <th style="width:128px;">Date Purchased</th>
                   <th style="width:190px;">Classification &amp; Category</th>
                   <th style="min-width:220px;">Brand, Specs &amp; Serial</th>
                   <th style="width:185px;">Assignee &amp; Dept</th>
                   <th style="width:195px;">Project &amp; Location</th>
                   <th style="width:155px;">Status</th>
-                  <th style="width:135px; text-align:center;">Actions</th>
+                  <th style="width:165px; text-align:center;">Actions</th>
                 </tr>
               </thead>
               <tbody id="assetRegistryTableBody">
@@ -22754,7 +22965,13 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     }
 
     function getAssetPurchaseDateIso(r) {
-      const raw = String(r?.acquisition_date || r?.record_date || '').trim();
+      const raw = String(r?.acquisition_date || '').trim();
+      const m = raw.match(/^(\d{4}-\d{2}-\d{2})/);
+      return m ? m[1] : '';
+    }
+
+    function getAssetRecordDateIso(r) {
+      const raw = String(r?.record_date || '').trim();
       const m = raw.match(/^(\d{4}-\d{2}-\d{2})/);
       return m ? m[1] : '';
     }
@@ -22774,16 +22991,35 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     function sortAssetRegistryByRecentPurchase(arr) {
       if (!Array.isArray(arr)) return [];
       return arr.slice().sort((a, b) => {
-        const da = getAssetPurchaseDateIso(a);
-        const db = getAssetPurchaseDateIso(b);
-        if (da && db && da !== db) return db.localeCompare(da);
-        if (da && !db) return -1;
-        if (!da && db) return 1;
+        const pa = getAssetPurchaseDateIso(a);
+        const pb = getAssetPurchaseDateIso(b);
+        if (pa && pb && pa !== pb) return pb.localeCompare(pa);
+        if (pa && !pb) return -1;
+        if (!pa && pb) return 1;
+        const ra = getAssetRecordDateIso(a);
+        const rb = getAssetRecordDateIso(b);
+        if (ra && rb && ra !== rb) return rb.localeCompare(ra);
+        if (ra && !rb) return -1;
+        if (!ra && rb) return 1;
         const ua = String(a?.updated_at || a?.created_at || '');
         const ub = String(b?.updated_at || b?.created_at || '');
         if (ua !== ub) return ub.localeCompare(ua);
         return String(b?.id || '').localeCompare(String(a?.id || ''));
       });
+    }
+
+    function isAssetRecordClosed(r) {
+      const ac = String(r?.accountability_status || '').trim().toUpperCase();
+      const st = String(r?.asset_status || '').trim().toUpperCase();
+      return ac === 'CANCELLED' || ac === 'ARCHIVED' || ac === 'VOID' || st === 'TRANSFERRED' || st === 'SCRAP';
+    }
+
+    function needsAssetAccountability(r) {
+      if (isAssetRecordClosed(r)) return false;
+      const ac = String(r?.accountability_status || '').trim().toUpperCase();
+      const hasAssignee = Boolean(String(r?.assignee || '').trim());
+      const hasAcctNo = Boolean(String(r?.accountability_number || '').trim());
+      return ac === 'UNASSIGNED' || ac === 'PENDING DOCS' || (!hasAssignee && !hasAcctNo);
     }
 
     window.loadAssetRegistryModule = async function (options = {}) {
@@ -22885,6 +23121,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         if (acctStatus !== 'ALL' && String(r.accountability_status || '') !== acctStatus) return false;
 
         const pDate = getAssetPurchaseDateIso(r);
+        const rDate = getAssetRecordDateIso(r);
         if (purchaseMonth && (!pDate || !pDate.startsWith(purchaseMonth))) return false;
 
         if (hideArchived) {
@@ -22898,7 +23135,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             r.asset_number, r.accountability_number, r.classification, r.category,
             r.brand_maker, r.specifications, r.serial_or_plate_no, r.model_no,
             r.assignee, r.department, r.key_division, r.project, r.location, r.notes_remarks,
-            pDate, formatAssetShortDate(pDate)
+            pDate, formatAssetShortDate(pDate), rDate, formatAssetShortDate(rDate)
           ].join(' ').toLowerCase();
           if (!haystack.includes(search)) return false;
         }
@@ -22968,11 +23205,27 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         const assetNo = escapeBmHtml(r.asset_number || '(No Asset #)');
         const acctNo = escapeBmHtml(r.accountability_number || '-');
         const purchaseIso = getAssetPurchaseDateIso(r);
+        const recordIso = getAssetRecordDateIso(r);
         const purchaseDisplay = purchaseIso ? formatAssetShortDate(purchaseIso) : '—';
-        const purchaseTag = r.acquisition_date ? 'Purchased' : (r.record_date ? 'Recorded' : '');
+        const recordLine = recordIso
+          ? `<div style="font-size:0.69rem; color:var(--text-muted); margin-top:2px;">Rec: ${escapeBmHtml(formatAssetShortDate(recordIso))}</div>`
+          : '';
         const serialLine = (r.serial_or_plate_no && !/^n\/a$/i.test(r.serial_or_plate_no))
           ? `<div style="font-size:0.73rem; color:var(--text-muted); font-family:monospace;">${escapeBmHtml(r.serial_or_plate_no)}</div>` : '';
         const brandModel = [r.brand_maker, r.model_no].filter(v => v && !/^n\/a$/i.test(v)).join(' • ');
+        const closed = isAssetRecordClosed(r);
+        const awaitingAcct = needsAssetAccountability(r);
+        const workflowBtn = awaitingAcct
+          ? `<button type="button" onclick="openAssetFormDialog('${safeId}', true)" title="Issue Accountability (Step 2)"
+              style="padding:5px 8px; border:none; border-radius:5px; background:#16a34a; color:white; cursor:pointer; font-size:0.75rem;">
+              <i class="fa-solid fa-user-check"></i>
+            </button>`
+          : (!closed
+            ? `<button type="button" onclick="openAssetTransferDialog('${safeId}')" title="Transfer / Reassign Accountability"
+                style="padding:5px 8px; border:none; border-radius:5px; background:#d97706; color:white; cursor:pointer; font-size:0.75rem;">
+                <i class="fa-solid fa-right-left"></i>
+              </button>`
+            : '');
 
         return `<tr>
             <th scope="row">
@@ -22980,8 +23233,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">${acctNo}</div>
             </th>
             <td style="white-space:nowrap;">
-              <div style="font-family:monospace; font-weight:700; color:${purchaseIso ? 'var(--primary)' : '#94a3b8'}; font-size:0.81rem;">${escapeBmHtml(purchaseDisplay)}</div>
-              ${purchaseTag ? `<div style="font-size:0.69rem; color:var(--text-muted);">${purchaseTag}</div>` : ''}
+              <div style="font-family:monospace; font-weight:700; color:${purchaseIso ? '#15803d' : '#94a3b8'}; font-size:0.81rem;" title="Date Purchased (Acquisition Date)">${escapeBmHtml(purchaseDisplay)}</div>
+              ${recordLine}
             </td>
             <td>
               <span class="asset-pill info" style="margin-bottom:4px;">${escapeBmHtml(r.classification || 'UNCLASSIFIED')}</span>
@@ -23008,10 +23261,11 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             </td>
             <td style="text-align:center; white-space:nowrap;">
               <div style="display:inline-flex; gap:5px; align-items:center;">
-                <button type="button" onclick="openAssetDetailDialog('${safeId}')" title="View Details &amp; Print Slip"
+                <button type="button" onclick="openAssetDetailDialog('${safeId}')" title="View Details, History &amp; Print Slip"
                   style="padding:5px 8px; border:none; border-radius:5px; background:#1E355F; color:white; cursor:pointer; font-size:0.75rem;">
                   <i class="fa-solid fa-eye"></i>
                 </button>
+                ${workflowBtn}
                 <button type="button" onclick="openAssetFormDialog('${safeId}')" title="Edit Asset"
                   style="padding:5px 8px; border:none; border-radius:5px; background:#0284c7; color:white; cursor:pointer; font-size:0.75rem;">
                   <i class="fa-solid fa-pen-to-square"></i>
@@ -23047,7 +23301,20 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       fillList('assetLocationList', list.map(r => r.location));
     }
 
-    window.openAssetFormDialog = function (id = null) {
+    window.onAssetFormCustodyInput = function () {
+      const acctNo = (document.getElementById('assetEditAcctNumber')?.value || '').trim();
+      const assignee = (document.getElementById('assetEditAssignee')?.value || '').trim();
+      const statusEl = document.getElementById('assetEditAcctStatus');
+      const dateAssignedEl = document.getElementById('assetEditDateAssigned');
+      if (statusEl && statusEl.value === 'UNASSIGNED' && (acctNo || assignee)) {
+        statusEl.value = 'ACTIVE';
+        if (dateAssignedEl && !dateAssignedEl.value) {
+          dateAssignedEl.value = new Date().toISOString().slice(0, 10);
+        }
+      }
+    };
+
+    window.openAssetFormDialog = function (id = null, issueAccountability = false) {
       const dialog = document.getElementById('assetRegistryFormDialog');
       const form = document.getElementById('assetRegistryForm');
       if (!dialog || !form) return;
@@ -23056,19 +23323,45 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       form.reset();
 
       const rec = id ? (window.allAssetRegistryRecords || []).find(r => String(r.id) === String(id)) : null;
+      const isIssueMode = Boolean(rec && issueAccountability);
+      const todayIso = new Date().toISOString().slice(0, 10);
       const titleEl = document.getElementById('assetFormDialogTitle');
       if (titleEl) {
-        titleEl.innerHTML = rec
-          ? '<i class="fa-solid fa-pen-to-square" style="color:#0284c7;"></i> Edit Asset Record'
-          : '<i class="fa-solid fa-plus-circle" style="color:#16a34a;"></i> Add New Asset Record';
+        if (isIssueMode) {
+          titleEl.innerHTML = '<i class="fa-solid fa-user-check" style="color:#16a34a;"></i> Issue Accountability (Step 2)';
+        } else if (rec) {
+          titleEl.innerHTML = '<i class="fa-solid fa-pen-to-square" style="color:#0284c7;"></i> Edit Asset Record';
+        } else {
+          titleEl.innerHTML = '<i class="fa-solid fa-plus-circle" style="color:#16a34a;"></i> Record Newly Purchased Asset (Step 1)';
+        }
+      }
+
+      const hintWrap = document.getElementById('assetFormWorkflowHint');
+      const hintText = document.getElementById('assetFormWorkflowHintText');
+      if (hintWrap && hintText) {
+        if (!rec) {
+          hintWrap.style.display = 'flex';
+          hintWrap.style.background = '#eff6ff';
+          hintWrap.style.borderColor = '#bfdbfe';
+          hintWrap.style.color = '#1e3a8a';
+          hintText.innerHTML = '<strong>Newly Purchased Workflow:</strong> Step 1 — Record the asset &amp; Date Purchased first (defaults to <strong>UNASSIGNED</strong> if Assignee &amp; Accountability # are blank). Step 2 — Click the green <strong>Issue Accountability</strong> button on the row once ready to assign (or fill them in now to activate immediately).';
+        } else if (isIssueMode) {
+          hintWrap.style.display = 'flex';
+          hintWrap.style.background = '#f0fdf4';
+          hintWrap.style.borderColor = '#bbf7d0';
+          hintWrap.style.color = '#166534';
+          hintText.innerHTML = `<strong>Step 2 — Issue Accountability for ${escapeBmHtml(rec.asset_number || 'this asset')}:</strong> Enter the Accountability Number, Assignee, Project/Location, and Date Assigned below, then save to mark accountability <strong>ACTIVE</strong>.`;
+        } else {
+          hintWrap.style.display = 'none';
+        }
       }
 
       const setV = (elId, val) => { const el = document.getElementById(elId); if (el) el.value = val ?? ''; };
       setV('assetEditId', rec ? rec.id : '');
       setV('assetEditNumber', rec ? rec.asset_number : '');
       setV('assetEditAcctNumber', rec ? rec.accountability_number : '');
-      setV('assetEditAcctStatus', rec ? (rec.accountability_status || 'ACTIVE') : 'ACTIVE');
-      setV('assetEditRecordDate', rec ? (rec.record_date || '') : new Date().toISOString().slice(0, 10));
+      setV('assetEditAcctStatus', isIssueMode ? 'ACTIVE' : (rec ? (rec.accountability_status || 'ACTIVE') : 'UNASSIGNED'));
+      setV('assetEditRecordDate', rec ? (rec.record_date || '') : todayIso);
       setV('assetEditClassification', rec ? rec.classification : 'OFFICE EQUIPMENT');
       setV('assetEditCategory', rec ? rec.category : '');
       setV('assetEditBrand', rec ? rec.brand_maker : '');
@@ -23082,15 +23375,18 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       setV('assetEditLocation', rec ? rec.location : 'MALAKAS ST. DILIMAN, QUEZON CITY');
       setV('assetEditCompany', rec ? (rec.company || 'R-II BUILDERS, INC.') : 'R-II BUILDERS, INC.');
       setV('assetEditModeAcq', rec ? (rec.mode_of_acquisition || 'PURCHASED') : 'PURCHASED');
-      setV('assetEditStatus', rec ? (rec.asset_status || 'OPERATIONAL') : 'OPERATIONAL');
+      setV('assetEditStatus', isIssueMode && (!rec.asset_status || rec.asset_status === 'IDLE / IN STORAGE') ? 'OPERATIONAL' : (rec ? (rec.asset_status || 'OPERATIONAL') : 'OPERATIONAL'));
       setV('assetEditVendor', rec ? rec.vendor_donor : '');
       setV('assetEditPurchaseRef', rec ? rec.purchase_reference : '');
       setV('assetEditAcqDate', rec ? (rec.acquisition_date || '') : '');
-      setV('assetEditDateAssigned', rec ? (rec.date_assigned || '') : '');
+      setV('assetEditDateAssigned', isIssueMode ? (rec.date_assigned || todayIso) : (rec ? (rec.date_assigned || '') : ''));
       setV('assetEditCancelDate', rec ? (rec.cancellation_date || '') : '');
       setV('assetEditNotes', rec ? rec.notes_remarks : '');
 
       if (!dialog.open) dialog.showModal();
+      if (isIssueMode) {
+        setTimeout(() => { document.getElementById('assetEditAcctNumber')?.focus(); }, 30);
+      }
     };
 
     window.closeAssetFormDialog = function () {
@@ -23192,6 +23488,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     };
 
     let currentViewingAssetId = null;
+    let currentTransferSourceRecord = null;
+    let assetTransferSaving = false;
 
     window.openAssetDetailDialog = function (id) {
       const rec = (window.allAssetRegistryRecords || []).find(r => String(r.id) === String(id));
@@ -23217,10 +23515,10 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         ['Project', rec.project],
         ['Company', rec.company],
         ['Location', rec.location],
-        ['Record Date', rec.record_date],
-        ['Acquisition Date', rec.acquisition_date],
-        ['Date Assigned', rec.date_assigned],
-        ['Cancellation Date', rec.cancellation_date],
+        ['Date Purchased (Acquisition)', rec.acquisition_date ? formatAssetShortDate(rec.acquisition_date) : '—'],
+        ['Date Recorded', rec.record_date ? formatAssetShortDate(rec.record_date) : '—'],
+        ['Date Assigned', rec.date_assigned ? formatAssetShortDate(rec.date_assigned) : '—'],
+        ['Cancellation Date', rec.cancellation_date ? formatAssetShortDate(rec.cancellation_date) : '—'],
         ['Vendor / Donor', rec.vendor_donor],
         ['Purchase Reference', rec.purchase_reference],
         ['Specifications', rec.specifications],
@@ -23233,6 +23531,66 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             <span>${escapeBmHtml(val || '-')}</span>
           </div>`).join('');
 
+      // Accountability & Transfer History Timeline for the same Asset Number
+      const histSection = document.getElementById('assetDetailHistorySection');
+      const histList = document.getElementById('assetDetailHistoryList');
+      const histCount = document.getElementById('assetDetailHistoryCount');
+      const normAssetNo = String(rec.asset_number || '').trim().toUpperCase();
+      const canMatchHistory = normAssetNo && normAssetNo !== '-' && normAssetNo !== 'N/A';
+      const siblings = canMatchHistory
+        ? (window.allAssetRegistryRecords || [])
+          .filter(x => String(x.asset_number || '').trim().toUpperCase() === normAssetNo)
+          .sort((a, b) => {
+            const aActive = !isAssetRecordClosed(a) ? 1 : 0;
+            const bActive = !isAssetRecordClosed(b) ? 1 : 0;
+            if (aActive !== bActive) return bActive - aActive;
+            const da = String(a.date_assigned || a.record_date || a.updated_at || '');
+            const db = String(b.date_assigned || b.record_date || b.updated_at || '');
+            if (da !== db) return db.localeCompare(da);
+            return String(b.updated_at || b.id || '').localeCompare(String(a.updated_at || a.id || ''));
+          })
+        : [rec];
+
+      if (histSection && histList) {
+        histSection.style.display = 'block';
+        if (histCount) {
+          histCount.textContent = `${siblings.length} accountability record${siblings.length === 1 ? '' : 's'} for ${rec.asset_number || 'this asset'}`;
+        }
+        histList.innerHTML = siblings.map(item => {
+          const isCurrent = String(item.id) === String(rec.id);
+          const safeItemId = escapeBmHtml(item.id);
+          const assignedDisp = item.date_assigned ? formatAssetShortDate(item.date_assigned) : (item.record_date ? formatAssetShortDate(item.record_date) : '—');
+          const cancelDisp = item.cancellation_date ? ` • Cancelled: ${formatAssetShortDate(item.cancellation_date)}` : '';
+          return `<div class="asset-history-item ${isCurrent ? 'current' : ''}" onclick="openAssetDetailDialog('${safeItemId}')" title="Click to inspect this accountability record">
+              <div style="min-width:0;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                  <strong style="font-family:monospace; color:var(--primary);">${escapeBmHtml(item.accountability_number || '(No Acct #)')}</strong>
+                  ${isCurrent ? '<span class="asset-pill info" style="font-size:0.65rem;">Viewing</span>' : ''}
+                  <span class="asset-pill ${assetStatusPillClass(item.accountability_status)}" style="font-size:0.65rem;">${escapeBmHtml(item.accountability_status || '-')}</span>
+                  <span class="asset-pill ${assetStatusPillClass(item.asset_status)}" style="font-size:0.65rem;">${escapeBmHtml(item.asset_status || '-')}</span>
+                </div>
+                <div style="margin-top:4px; color:var(--text-main);">
+                  <strong>${escapeBmHtml(item.assignee || 'Unassigned')}</strong>
+                  <span style="color:var(--text-muted);"> &bull; ${escapeBmHtml(item.project || '-')}${item.location ? ' (' + escapeBmHtml(item.location) + ')' : ''}</span>
+                </div>
+                ${item.notes_remarks ? `<div style="margin-top:3px; font-size:0.72rem; color:var(--text-muted);">${escapeBmHtml(item.notes_remarks)}</div>` : ''}
+              </div>
+              <div style="text-align:right; white-space:nowrap; font-size:0.71rem; color:var(--text-muted); font-family:monospace;">
+                <div>Assigned: ${escapeBmHtml(assignedDisp)}</div>
+                ${cancelDisp ? `<div style="color:#b91c1c; font-weight:700;">${escapeBmHtml(cancelDisp.slice(3))}</div>` : ''}
+              </div>
+            </div>`;
+        }).join('');
+      }
+
+      // Toggle footer workflow buttons based on current record status
+      const issueBtn = document.getElementById('btnDetailIssueAcct');
+      const trfBtn = document.getElementById('btnDetailTransferAsset');
+      const closed = isAssetRecordClosed(rec);
+      const awaitingAcct = needsAssetAccountability(rec);
+      if (issueBtn) issueBtn.style.display = awaitingAcct ? 'inline-flex' : 'none';
+      if (trfBtn) trfBtn.style.display = (!closed && !awaitingAcct) ? 'inline-flex' : 'none';
+
       if (!dialog.open) dialog.showModal();
     };
 
@@ -23244,7 +23602,343 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     window.editCurrentViewingAsset = function () {
       const id = currentViewingAssetId;
       closeAssetDetailDialog();
-      if (id) openAssetFormDialog(id);
+      if (id) openAssetFormDialog(id, false);
+    };
+
+    window.issueAccountabilityCurrentViewingAsset = function () {
+      const id = currentViewingAssetId;
+      closeAssetDetailDialog();
+      if (id) openAssetFormDialog(id, true);
+    };
+
+    window.transferCurrentViewingAsset = function () {
+      const id = currentViewingAssetId;
+      closeAssetDetailDialog();
+      if (id) openAssetTransferDialog(id);
+    };
+
+    function getSelectedAssetTransferType() {
+      const checked = document.querySelector('input[name="assetTrfType"]:checked');
+      return checked ? checked.value : 'other_project_new_user';
+    }
+
+    window.openAssetTransferDialog = function (id) {
+      const rec = (window.allAssetRegistryRecords || []).find(r => String(r.id) === String(id));
+      const dialog = document.getElementById('assetTransferDialog');
+      const form = document.getElementById('assetTransferForm');
+      if (!rec || !dialog || !form) return;
+
+      if (isAssetRecordClosed(rec)) {
+        if (typeof window.showSystemAlert === 'function') {
+          window.showSystemAlert('Already Cancelled / Transferred', 'This accountability record is already closed. Select the active accountability record for this asset to perform a new transfer.', 'warning');
+        }
+        return;
+      }
+
+      currentTransferSourceRecord = rec;
+      populateAssetFormDatalists();
+      form.reset();
+
+      const setV = (elId, val) => { const el = document.getElementById(elId); if (el) el.value = val ?? ''; };
+      const todayIso = new Date().toISOString().slice(0, 10);
+      setV('assetTrfSourceId', rec.id);
+      setV('assetTrfDate', todayIso);
+      setV('assetTrfNewAcctNo', '');
+      setV('assetTrfNewAssignee', '');
+      setV('assetTrfNewDept', rec.department || '');
+      setV('assetTrfNewProject', '');
+      setV('assetTrfNewLocation', '');
+      setV('assetTrfNewDivision', rec.key_division || 'HEAD OFFICE');
+      setV('assetTrfNewAcctStatus', 'ACTIVE');
+      setV('assetTrfRemarks', '');
+
+      // Default to first scenario
+      const defaultRadio = document.querySelector('input[name="assetTrfType"][value="other_project_new_user"]');
+      if (defaultRadio) defaultRadio.checked = true;
+
+      // Render source summary
+      const summaryEl = document.getElementById('assetTrfSummaryBox');
+      if (summaryEl) {
+        const specsShort = [rec.brand_maker, rec.category, rec.model_no].filter(v => v && !/^n\/a$/i.test(v)).join(' • ');
+        summaryEl.innerHTML = `
+          <div><strong>Asset Number</strong><span style="font-family:monospace;">${escapeBmHtml(rec.asset_number || '-')}</span></div>
+          <div><strong>Current Accountability #</strong><span style="font-family:monospace;">${escapeBmHtml(rec.accountability_number || '(Unnumbered)')}</span></div>
+          <div><strong>Date Purchased</strong><span>${escapeBmHtml(rec.acquisition_date ? formatAssetShortDate(rec.acquisition_date) : '—')}</span></div>
+          <div><strong>Asset Item</strong><span>${escapeBmHtml(specsShort || rec.specifications || '-')}</span></div>
+          <div><strong>Current Assignee / Dept</strong><span>${escapeBmHtml(rec.assignee || 'Unassigned')}${rec.department ? ' (' + escapeBmHtml(rec.department) + ')' : ''}</span></div>
+          <div><strong>Current Project &amp; Location</strong><span>${escapeBmHtml(rec.project || '-')}${rec.location ? ' — ' + escapeBmHtml(rec.location) : ''}</span></div>
+        `;
+      }
+
+      onAssetTransferTypeChange();
+      if (!dialog.open) dialog.showModal();
+      setTimeout(() => { document.getElementById('assetTrfNewAcctNo')?.focus(); }, 30);
+    };
+
+    window.closeAssetTransferDialog = function () {
+      const dialog = document.getElementById('assetTransferDialog');
+      if (dialog && dialog.open) dialog.close();
+      currentTransferSourceRecord = null;
+    };
+
+    window.onAssetTransferTypeChange = function () {
+      const type = getSelectedAssetTransferType();
+      const rec = currentTransferSourceRecord;
+
+      ['other_project_new_user', 'same_project_new_user', 'other_project_same_user'].forEach(key => {
+        const card = document.getElementById(`assetTrfCard_${key}`);
+        if (card) card.classList.toggle('active', key === type);
+      });
+
+      const assigneeEl = document.getElementById('assetTrfNewAssignee');
+      const projectEl = document.getElementById('assetTrfNewProject');
+      const locationEl = document.getElementById('assetTrfNewLocation');
+      const divisionEl = document.getElementById('assetTrfNewDivision');
+      const deptEl = document.getElementById('assetTrfNewDept');
+      const assigneeLockTag = document.getElementById('assetTrfAssigneeLockTag');
+      const projectLockTag = document.getElementById('assetTrfProjectLockTag');
+
+      const lockInput = (el, locked) => {
+        if (!el) return;
+        el.readOnly = locked;
+        el.classList.toggle('asset-field-locked', locked);
+      };
+
+      if (type === 'same_project_new_user') {
+        // Lock project & location to current project; unlock assignee for new custodian
+        if (rec) {
+          if (projectEl) projectEl.value = rec.project || '';
+          if (locationEl) locationEl.value = rec.location || '';
+          if (divisionEl) divisionEl.value = rec.key_division || 'HEAD OFFICE';
+          if (assigneeEl && assigneeEl.value.trim().toUpperCase() === String(rec.assignee || '').trim().toUpperCase()) {
+            assigneeEl.value = '';
+          }
+        }
+        lockInput(assigneeEl, false);
+        lockInput(projectEl, true);
+        lockInput(locationEl, false);
+        if (assigneeLockTag) assigneeLockTag.style.display = 'none';
+        if (projectLockTag) projectLockTag.style.display = 'inline-flex';
+      } else if (type === 'other_project_same_user') {
+        // Lock assignee to same user; unlock project & location for relocation
+        if (rec) {
+          if (assigneeEl) assigneeEl.value = rec.assignee || '';
+          if (deptEl && !deptEl.value.trim()) deptEl.value = rec.department || '';
+          if (projectEl && projectEl.value.trim().toUpperCase() === String(rec.project || '').trim().toUpperCase()) {
+            projectEl.value = '';
+          }
+          if (locationEl && locationEl.value.trim().toUpperCase() === String(rec.location || '').trim().toUpperCase()) {
+            locationEl.value = '';
+          }
+        }
+        lockInput(assigneeEl, true);
+        lockInput(projectEl, false);
+        lockInput(locationEl, false);
+        if (assigneeLockTag) assigneeLockTag.style.display = 'inline-flex';
+        if (projectLockTag) projectLockTag.style.display = 'none';
+      } else {
+        // other_project_new_user: both project and assignee editable
+        if (rec) {
+          if (assigneeEl && assigneeEl.value.trim().toUpperCase() === String(rec.assignee || '').trim().toUpperCase()) {
+            assigneeEl.value = '';
+          }
+          if (projectEl && projectEl.value.trim().toUpperCase() === String(rec.project || '').trim().toUpperCase()) {
+            projectEl.value = '';
+          }
+        }
+        lockInput(assigneeEl, false);
+        lockInput(projectEl, false);
+        lockInput(locationEl, false);
+        if (assigneeLockTag) assigneeLockTag.style.display = 'none';
+        if (projectLockTag) projectLockTag.style.display = 'none';
+      }
+
+      updateAssetTransferPreview();
+    };
+
+    window.updateAssetTransferPreview = function () {
+      const box = document.getElementById('assetTrfPreviewBox');
+      const rec = currentTransferSourceRecord;
+      if (!box || !rec) return;
+
+      const trfDate = (document.getElementById('assetTrfDate')?.value || '').trim();
+      const newAcct = (document.getElementById('assetTrfNewAcctNo')?.value || '').trim() || '(New Acct #)';
+      const newAssignee = (document.getElementById('assetTrfNewAssignee')?.value || '').trim() || '(New Assignee)';
+      const newProject = (document.getElementById('assetTrfNewProject')?.value || '').trim() || '(New Project)';
+      const newStatus = (document.getElementById('assetTrfNewAcctStatus')?.value || 'ACTIVE').trim();
+      const dispDate = trfDate ? formatAssetShortDate(trfDate) : 'Today';
+
+      box.innerHTML = `
+        <div class="asset-trf-step cancel">
+          <div style="font-weight:800; font-size:0.71rem; text-transform:uppercase; margin-bottom:2px;">
+            <i class="fa-solid fa-ban"></i> Step 1: Cancel Old Accountability
+          </div>
+          <div><strong>${escapeBmHtml(rec.accountability_number || '(Unnumbered)')}</strong> &bull; ${escapeBmHtml(rec.assignee || 'Unassigned')} @ ${escapeBmHtml(rec.project || '-')}</div>
+          <div style="font-size:0.7rem; opacity:0.9;">Status &rarr; <strong>CANCELLED / TRANSFERRED</strong> (Date: ${escapeBmHtml(dispDate)})</div>
+        </div>
+        <div style="text-align:center; color:#d97706; font-size:1rem;"><i class="fa-solid fa-arrow-right"></i></div>
+        <div class="asset-trf-step create">
+          <div style="font-weight:800; font-size:0.71rem; text-transform:uppercase; margin-bottom:2px;">
+            <i class="fa-solid fa-file-circle-plus"></i> Step 2: Create New Accountability
+          </div>
+          <div><strong>${escapeBmHtml(newAcct)}</strong> &bull; ${escapeBmHtml(newAssignee)} @ ${escapeBmHtml(newProject)}</div>
+          <div style="font-size:0.7rem; opacity:0.9;">Status &rarr; <strong>${escapeBmHtml(newStatus)} / OPERATIONAL</strong> (Date: ${escapeBmHtml(dispDate)})</div>
+        </div>
+      `;
+    };
+
+    window.executeAssetTransfer = async function (event) {
+      if (event) event.preventDefault();
+      if (assetTransferSaving) return;
+
+      const sourceId = (document.getElementById('assetTrfSourceId')?.value || '').trim();
+      const oldRec = (window.allAssetRegistryRecords || []).find(r => String(r.id) === String(sourceId)) || currentTransferSourceRecord;
+      if (!oldRec) return;
+
+      const type = getSelectedAssetTransferType();
+      const trfDate = (document.getElementById('assetTrfDate')?.value || '').trim() || new Date().toISOString().slice(0, 10);
+      const newAcctNo = (document.getElementById('assetTrfNewAcctNo')?.value || '').trim();
+      const newAssignee = (document.getElementById('assetTrfNewAssignee')?.value || '').trim();
+      const newDept = (document.getElementById('assetTrfNewDept')?.value || '').trim();
+      const newProject = (document.getElementById('assetTrfNewProject')?.value || '').trim();
+      const newLocation = (document.getElementById('assetTrfNewLocation')?.value || '').trim();
+      const newDivision = (document.getElementById('assetTrfNewDivision')?.value || oldRec.key_division || 'HEAD OFFICE').trim();
+      const newAcctStatus = (document.getElementById('assetTrfNewAcctStatus')?.value || 'ACTIVE').trim();
+      const userRemarks = (document.getElementById('assetTrfRemarks')?.value || '').trim();
+
+      if (!newAcctNo || !newAssignee || !newProject) {
+        if (typeof window.showSystemAlert === 'function') {
+          window.showSystemAlert('Required Fields', 'New Accountability Number, New Assignee, and New Project are required.', 'warning');
+        }
+        return;
+      }
+
+      const sameProjectCheck = newProject.toUpperCase() === String(oldRec.project || '').trim().toUpperCase();
+      const sameUserCheck = newAssignee.toUpperCase() === String(oldRec.assignee || '').trim().toUpperCase();
+
+      if (type === 'same_project_new_user' && sameUserCheck) {
+        if (typeof window.showSystemAlert === 'function') {
+          window.showSystemAlert('Same Custodian Detected', 'For a transfer within the same project, please enter a different New Custodian / Assignee.', 'warning');
+        }
+        return;
+      }
+      if (type === 'other_project_same_user' && sameProjectCheck) {
+        if (typeof window.showSystemAlert === 'function') {
+          window.showSystemAlert('Same Project Detected', 'To relocate an asset for the same user, please enter the New Project where the asset is moving.', 'warning');
+        }
+        return;
+      }
+      if (type === 'other_project_new_user' && sameProjectCheck) {
+        if (typeof window.showSystemAlert === 'function') {
+          window.showSystemAlert('Same Project Detected', 'New Project matches the current project. Please select "Same Project (New Custodian)" or enter a different project.', 'warning');
+        }
+        return;
+      }
+
+      const dispDate = formatAssetShortDate(trfDate);
+      const scenarioLabel = type === 'same_project_new_user'
+        ? 'Same-Project Custodian Transfer'
+        : (type === 'other_project_same_user' ? 'Project Relocation (Same User)' : 'Inter-Project Transfer');
+
+      const cancelNote = `[${dispDate}] ${scenarioLabel}: Cancelled -> New Acct ${newAcctNo} (${newAssignee} @ ${newProject})${userRemarks ? ' | ' + userRemarks : ''}`;
+      const newNote = `[${dispDate}] ${scenarioLabel} from ${oldRec.accountability_number || 'prev acct'} (${oldRec.assignee || 'Unassigned'} @ ${oldRec.project || '-'})${userRemarks ? ' | ' + userRemarks : ''}`;
+
+      const nowIso = new Date().toISOString();
+      const cancelledOld = {
+        ...oldRec,
+        accountability_status: 'CANCELLED',
+        asset_status: 'TRANSFERRED',
+        cancellation_date: trfDate,
+        notes_remarks: oldRec.notes_remarks ? `${oldRec.notes_remarks} | ${cancelNote}` : cancelNote,
+        updated_at: nowIso
+      };
+      delete cancelledOld.created_at;
+
+      const newId = `asset_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      const newActive = {
+        id: newId,
+        record_date: trfDate,
+        accountability_number: newAcctNo,
+        accountability_status: newAcctStatus,
+        asset_number: oldRec.asset_number || '',
+        classification: oldRec.classification || '',
+        category: oldRec.category || '',
+        brand_maker: oldRec.brand_maker || '',
+        specifications: oldRec.specifications || '',
+        serial_or_plate_no: oldRec.serial_or_plate_no || '',
+        model_no: oldRec.model_no || '',
+        location: newLocation || (type === 'same_project_new_user' ? (oldRec.location || '') : ''),
+        company: oldRec.company || 'R-II BUILDERS, INC.',
+        key_division: newDivision,
+        project: newProject,
+        mode_of_acquisition: type === 'same_project_new_user'
+          ? (oldRec.mode_of_acquisition || 'PURCHASED')
+          : 'TRANSFER FROM OTHER LOCATION',
+        assignee: newAssignee,
+        asset_status: 'OPERATIONAL',
+        department: newDept || oldRec.department || '',
+        vendor_donor: oldRec.vendor_donor || '',
+        budget_reference: oldRec.budget_reference || '',
+        purchase_reference: oldRec.purchase_reference || '',
+        acquisition_date: oldRec.acquisition_date || null,
+        date_assigned: trfDate,
+        notes_remarks: newNote,
+        cancellation_date: null,
+        updated_at: nowIso
+      };
+
+      assetTransferSaving = true;
+      const btn = document.getElementById('btnConfirmAssetTransfer');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing Transfer...';
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from('asset_registry')
+          .upsert([cancelledOld, newActive], { onConflict: 'id' })
+          .select('*');
+
+        if (error) {
+          if (typeof window.showSystemAlert === 'function') {
+            window.showSystemAlert('Transfer Failed', `Could not save transfer to Supabase: ${error.message || error}`, 'error');
+          }
+          return;
+        }
+
+        const returned = Array.isArray(data) ? data : [cancelledOld, newActive];
+        const savedOld = returned.find(r => String(r.id) === String(oldRec.id)) || cancelledOld;
+        const savedNew = returned.find(r => String(r.id) === String(newId)) || newActive;
+
+        const oldIdx = window.allAssetRegistryRecords.findIndex(r => String(r.id) === String(oldRec.id));
+        if (oldIdx >= 0) window.allAssetRegistryRecords[oldIdx] = savedOld;
+        window.allAssetRegistryRecords.unshift(savedNew);
+
+        try {
+          localStorage.setItem(ASSET_REGISTRY_CACHE_KEY, JSON.stringify(window.allAssetRegistryRecords));
+        } catch (_) { }
+
+        populateAssetFilterDropdowns(window.allAssetRegistryRecords);
+        updateAssetRegistryStats();
+        filterAssetRegistry(false);
+        closeAssetTransferDialog();
+
+        if (typeof window.showSystemAlert === 'function') {
+          window.showSystemAlert(
+            'Accountability Transferred',
+            `${scenarioLabel} completed for "${oldRec.asset_number}". Old accountability (${oldRec.accountability_number || 'Unnumbered'}) is now CANCELLED/TRANSFERRED and new accountability "${newAcctNo}" (${newAssignee} @ ${newProject}) is ACTIVE.`,
+            'success'
+          );
+        }
+      } finally {
+        assetTransferSaving = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+      }
     };
 
     window.printAssetAccountabilitySlip = function (id) {
@@ -23281,7 +23975,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             <tr><th>Project</th><td>${escapeBmHtml(r.project || '-')}</td><th>Key Division</th><td>${escapeBmHtml(r.key_division || '-')}</td></tr>
             <tr><th>Location</th><td colspan="3">${escapeBmHtml(r.location || '-')}</td></tr>
             <tr><th>Asset Status</th><td>${escapeBmHtml(r.asset_status || '-')}</td><th>Accountability Status</th><td>${escapeBmHtml(r.accountability_status || '-')}</td></tr>
-            <tr><th>Record Date</th><td>${escapeBmHtml(r.record_date || '-')}</td><th>Date Assigned</th><td>${escapeBmHtml(r.date_assigned || '-')}</td></tr>
+            <tr><th>Date Purchased</th><td>${escapeBmHtml(r.acquisition_date ? formatAssetShortDate(r.acquisition_date) : '—')}</td><th>Date Recorded</th><td>${escapeBmHtml(r.record_date ? formatAssetShortDate(r.record_date) : '—')}</td></tr>
+            <tr><th>Date Assigned</th><td>${escapeBmHtml(r.date_assigned ? formatAssetShortDate(r.date_assigned) : '—')}</td><th>Cancellation Date</th><td>${escapeBmHtml(r.cancellation_date ? formatAssetShortDate(r.cancellation_date) : '—')}</td></tr>
             <tr><th>Notes &amp; Remarks</th><td colspan="3">${escapeBmHtml(r.notes_remarks || '-')}</td></tr>
           </table>
           <div class="sigs">
@@ -26622,6 +27317,12 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
         <input type="hidden" id="assetEditId">
 
+        <div id="assetFormWorkflowHint"
+          style="display:none; align-items:flex-start; gap:9px; padding:10px 12px; margin-bottom:14px; border-radius:8px; background:#eff6ff; border:1px solid #bfdbfe; color:#1e3a8a; font-size:0.78rem; line-height:1.4;">
+          <i class="fa-solid fa-circle-info" style="margin-top:2px; color:#2563eb;"></i>
+          <div id="assetFormWorkflowHintText"></div>
+        </div>
+
         <div class="rfp-dialog-grid">
           <div class="rfp-dialog-field">
             <label for="assetEditNumber">Asset Number *</label>
@@ -26630,7 +27331,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           </div>
           <div class="rfp-dialog-field">
             <label for="assetEditAcctNumber">Accountability Number</label>
-            <input type="text" id="assetEditAcctNumber" placeholder="e.g. ADMIN-00326">
+            <input type="text" id="assetEditAcctNumber" oninput="onAssetFormCustodyInput()" placeholder="e.g. ADMIN-00326">
           </div>
 
           <div class="rfp-dialog-field">
@@ -26677,7 +27378,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
           <div class="rfp-dialog-field">
             <label for="assetEditAssignee">Assignee</label>
-            <input type="text" id="assetEditAssignee" placeholder="Employee full name or C/O Admin">
+            <input type="text" id="assetEditAssignee" oninput="onAssetFormCustodyInput()" placeholder="Employee full name or leave blank if unassigned">
           </div>
           <div class="rfp-dialog-field">
             <label for="assetEditDepartment">Department</label>
@@ -26805,7 +27506,15 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         </button>
       </div>
 
-      <div id="assetDetailDialogBody" class="asset-detail-grid" style="margin-bottom:18px;"></div>
+      <div id="assetDetailDialogBody" class="asset-detail-grid" style="margin-bottom:16px;"></div>
+
+      <div id="assetDetailHistorySection" class="asset-history-section" style="display:none;">
+        <div class="asset-history-title">
+          <span><i class="fa-solid fa-clock-rotate-left" style="color:var(--accent); margin-right:5px;"></i> Accountability &amp; Transfer History</span>
+          <span id="assetDetailHistoryCount" style="font-size:0.72rem; font-weight:700; color:var(--text-muted);"></span>
+        </div>
+        <div id="assetDetailHistoryList" class="asset-history-list"></div>
+      </div>
 
       <div
         style="display:flex; justify-content:space-between; align-items:center; gap:10px; border-top:1px dashed #cbd5e1; padding-top:14px; flex-wrap:wrap;">
@@ -26813,7 +27522,15 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           style="padding:9px 18px; font-size:0.84rem; background:#1E355F; font-weight:700;">
           <i class="fa-solid fa-print"></i> Print Accountability Slip
         </button>
-        <div style="display:flex; gap:8px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" id="btnDetailIssueAcct" class="btn-primary" onclick="issueAccountabilityCurrentViewingAsset()"
+            style="display:none; padding:9px 16px; font-size:0.84rem; background:#16a34a; font-weight:700;">
+            <i class="fa-solid fa-user-check"></i> Issue Accountability
+          </button>
+          <button type="button" id="btnDetailTransferAsset" class="btn-primary" onclick="transferCurrentViewingAsset()"
+            style="display:none; padding:9px 16px; font-size:0.84rem; background:#d97706; font-weight:700;">
+            <i class="fa-solid fa-right-left"></i> Transfer / Reassign
+          </button>
           <button type="button" class="btn-primary" onclick="editCurrentViewingAsset()"
             style="padding:9px 18px; font-size:0.84rem; background:#0284c7; font-weight:700;">
             <i class="fa-solid fa-pen-to-square"></i> Edit Asset
@@ -26822,6 +27539,132 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             style="padding:9px 18px; font-size:0.84rem;">Close</button>
         </div>
       </div>
+    </div>
+  </dialog>
+
+  <!-- 8.12. Asset Registry - Transfer / Reassign Accountability Native Dialog -->
+  <dialog id="assetTransferDialog" class="rfp-update-dialog asset-dialog" closedby="any"
+    aria-labelledby="assetTransferDialogTitle">
+    <div class="rfp-dialog-inner">
+      <form id="assetTransferForm" onsubmit="executeAssetTransfer(event)">
+        <div
+          style="display:flex; justify-content:space-between; align-items:flex-start; border-bottom:2px solid #d97706; padding-bottom:14px; margin-bottom:14px;">
+          <div>
+            <h1 id="assetTransferDialogTitle"
+              style="margin:0; font-size:1.2rem; color:var(--primary); font-weight:800; display:flex; align-items:center; gap:8px;">
+              <i class="fa-solid fa-right-left" style="color:#d97706;"></i> Transfer / Reassign Asset Accountability
+            </h1>
+            <p style="margin:4px 0 0; font-size:0.8rem; color:var(--text-muted);">
+              Automatically cancels the current accountability and creates the new active accountability record in Supabase.
+            </p>
+          </div>
+          <button type="button" onclick="closeAssetTransferDialog()" aria-label="Close transfer dialog"
+            style="background:none; border:none; font-size:1.3rem; color:var(--text-muted); cursor:pointer; padding:4px 8px;">
+            <i class="fa-solid fa-xmark"></i>
+          </button>
+        </div>
+
+        <input type="hidden" id="assetTrfSourceId">
+
+        <!-- Current Accountability Summary -->
+        <div id="assetTrfSummaryBox" class="asset-trf-summary"></div>
+
+        <!-- Transfer Scenario Selector -->
+        <div style="font-size:0.74rem; font-weight:800; text-transform:uppercase; letter-spacing:0.4px; color:var(--text-muted); margin-bottom:7px;">
+          Select Transfer Scenario *
+        </div>
+        <div class="asset-trf-scenarios" role="radiogroup" aria-label="Asset transfer scenario">
+          <label class="asset-trf-card active" id="assetTrfCard_other_project_new_user">
+            <input type="radio" name="assetTrfType" value="other_project_new_user" checked onchange="onAssetTransferTypeChange()">
+            <span class="asset-trf-card-title"><i class="fa-solid fa-truck-arrow-right" style="color:#d97706;"></i> Other Project (New User)</span>
+            <span class="asset-trf-card-desc">1. Cancel old accountability &bull; 2. Record new project &bull; 3. Record new assignee</span>
+          </label>
+          <label class="asset-trf-card" id="assetTrfCard_same_project_new_user">
+            <input type="radio" name="assetTrfType" value="same_project_new_user" onchange="onAssetTransferTypeChange()">
+            <span class="asset-trf-card-title"><i class="fa-solid fa-user-group" style="color:#0284c7;"></i> Same Project (New Custodian)</span>
+            <span class="asset-trf-card-desc">1. Cancel old accountability &bull; 2. Prepare new accountability for new custodian</span>
+          </label>
+          <label class="asset-trf-card" id="assetTrfCard_other_project_same_user">
+            <input type="radio" name="assetTrfType" value="other_project_same_user" onchange="onAssetTransferTypeChange()">
+            <span class="asset-trf-card-title"><i class="fa-solid fa-location-dot" style="color:#16a34a;"></i> Other Project (Same User)</span>
+            <span class="asset-trf-card-desc">1. Cancel old accountability &bull; 2. Relocate same user to new project</span>
+          </label>
+        </div>
+
+        <!-- Transfer Fields -->
+        <div class="rfp-dialog-grid">
+          <div class="rfp-dialog-field">
+            <label for="assetTrfDate">Transfer / Effective Date *</label>
+            <input type="date" id="assetTrfDate" required oninput="updateAssetTransferPreview()">
+          </div>
+          <div class="rfp-dialog-field">
+            <label for="assetTrfNewAcctNo">New Accountability Number *</label>
+            <input type="text" id="assetTrfNewAcctNo" required autofocus placeholder="e.g. ADMIN-00412"
+              oninput="updateAssetTransferPreview()" style="font-family:monospace; font-weight:700;">
+          </div>
+
+          <div class="rfp-dialog-field">
+            <label for="assetTrfNewAssignee">
+              New Assignee / Custodian *
+              <span id="assetTrfAssigneeLockTag" class="asset-lock-tag" style="display:none;"><i class="fa-solid fa-lock"></i> Same User</span>
+            </label>
+            <input type="text" id="assetTrfNewAssignee" required placeholder="Full name of new custodian"
+              oninput="updateAssetTransferPreview()">
+          </div>
+          <div class="rfp-dialog-field">
+            <label for="assetTrfNewDept">Department</label>
+            <input type="text" id="assetTrfNewDept" list="assetDeptList" placeholder="e.g. HRAD, OPERATIONS"
+              oninput="updateAssetTransferPreview()">
+          </div>
+
+          <div class="rfp-dialog-field">
+            <label for="assetTrfNewProject">
+              New Project *
+              <span id="assetTrfProjectLockTag" class="asset-lock-tag" style="display:none;"><i class="fa-solid fa-lock"></i> Same Project</span>
+            </label>
+            <input type="text" id="assetTrfNewProject" list="assetProjectList" required placeholder="e.g. 180MLD, QCESNP2, RII MAIN"
+              oninput="updateAssetTransferPreview()">
+          </div>
+          <div class="rfp-dialog-field">
+            <label for="assetTrfNewLocation">New Location</label>
+            <input type="text" id="assetTrfNewLocation" list="assetLocationList" placeholder="Site or office address"
+              oninput="updateAssetTransferPreview()">
+          </div>
+
+          <div class="rfp-dialog-field">
+            <label for="assetTrfNewDivision">Key Division</label>
+            <select id="assetTrfNewDivision" onchange="updateAssetTransferPreview()">
+              <option value="HEAD OFFICE">HEAD OFFICE</option>
+              <option value="OPERATIONS">OPERATIONS</option>
+              <option value="CENTRAL WAREHOUSE">CENTRAL WAREHOUSE</option>
+            </select>
+          </div>
+          <div class="rfp-dialog-field">
+            <label for="assetTrfNewAcctStatus">New Accountability Status</label>
+            <select id="assetTrfNewAcctStatus" onchange="updateAssetTransferPreview()">
+              <option value="ACTIVE">ACTIVE</option>
+              <option value="PENDING DOCS">PENDING DOCS</option>
+            </select>
+          </div>
+
+          <div class="rfp-dialog-field rfp-dialog-span2" style="grid-column: span 2;">
+            <label for="assetTrfRemarks">Transfer Notes / Remarks</label>
+            <textarea id="assetTrfRemarks" rows="2" placeholder="Optional reason for transfer, turnover reference, gate pass #..."></textarea>
+          </div>
+        </div>
+
+        <!-- Live 2-Step Action Preview -->
+        <div id="assetTrfPreviewBox" class="asset-trf-preview"></div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; border-top:1px dashed #cbd5e1; padding-top:14px;">
+          <button type="button" class="btn-secondary" onclick="closeAssetTransferDialog()"
+            style="padding:9px 18px; font-size:0.85rem;">Cancel</button>
+          <button type="submit" id="btnConfirmAssetTransfer" class="btn-primary"
+            style="padding:9px 22px; font-size:0.85rem; background:#d97706; font-weight:700;">
+            <i class="fa-solid fa-right-left"></i> Cancel Old &amp; Create New Accountability
+          </button>
+        </div>
+      </form>
     </div>
   </dialog>
 
