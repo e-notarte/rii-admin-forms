@@ -8133,22 +8133,14 @@
           <div
             style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px; font-size:0.8rem;">
             <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
-              <div style="display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; padding:5px 10px; border:1px solid var(--border); border-radius:7px; background:var(--bg-surface);">
+              <label style="display:inline-flex; align-items:center; gap:7px; padding:5px 10px; border:1px solid var(--border); border-radius:7px; background:var(--bg-surface);">
                 <span style="font-weight:700; color:var(--primary); font-size:0.75rem; white-space:nowrap;">
                   <i class="fa-regular fa-calendar-days" style="color:var(--accent);"></i> Date Purchased:
                 </span>
-                <input type="date" id="assetFilterPurchaseFrom" aria-label="Date purchased from" title="Date purchased from"
-                  onchange="onAssetPurchaseRangeFilterChange()"
-                  style="padding:4px 7px; border:1px solid var(--border); border-radius:5px; font-size:0.77rem; background:var(--bg-surface); color:var(--text-main);">
-                <span style="color:var(--text-muted); font-size:0.74rem;">to</span>
-                <input type="date" id="assetFilterPurchaseTo" aria-label="Date purchased to" title="Date purchased to"
-                  onchange="onAssetPurchaseRangeFilterChange()"
-                  style="padding:4px 7px; border:1px solid var(--border); border-radius:5px; font-size:0.77rem; background:var(--bg-surface); color:var(--text-main);">
-                <span style="color:var(--text-muted); font-size:0.74rem; margin-left:4px;">or Month:</span>
                 <input type="month" id="assetFilterPurchaseMonth" aria-label="Filter by purchase month" title="Filter by purchase month"
-                  onchange="onAssetPurchaseMonthFilterChange()"
-                  style="padding:4px 7px; border:1px solid var(--border); border-radius:5px; font-size:0.77rem; background:var(--bg-surface); color:var(--text-main);">
-              </div>
+                  onchange="filterAssetRegistry(true)"
+                  style="padding:4px 8px; border:1px solid var(--border); border-radius:5px; font-size:0.78rem; background:var(--bg-surface); color:var(--text-main);">
+              </label>
               <label
                 style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600; color:var(--text-main);">
                 <input type="checkbox" id="assetHideArchivedToggle" class="rfp-select-checkbox"
@@ -22794,20 +22786,6 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       });
     }
 
-    window.onAssetPurchaseRangeFilterChange = function () {
-      const monthEl = document.getElementById('assetFilterPurchaseMonth');
-      if (monthEl) monthEl.value = '';
-      window.filterAssetRegistry(true);
-    };
-
-    window.onAssetPurchaseMonthFilterChange = function () {
-      const fromEl = document.getElementById('assetFilterPurchaseFrom');
-      const toEl = document.getElementById('assetFilterPurchaseTo');
-      if (fromEl) fromEl.value = '';
-      if (toEl) toEl.value = '';
-      window.filterAssetRegistry(true);
-    };
-
     window.loadAssetRegistryModule = async function (options = {}) {
       const { force = false, notify = false } = options || {};
       if (assetRegistryLoading) return;
@@ -22896,8 +22874,6 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       const proj = document.getElementById('assetFilterProject')?.value || 'ALL';
       const status = document.getElementById('assetFilterStatus')?.value || 'ALL';
       const acctStatus = document.getElementById('assetFilterAcctStatus')?.value || 'ALL';
-      const purchaseFrom = (document.getElementById('assetFilterPurchaseFrom')?.value || '').trim();
-      const purchaseTo = (document.getElementById('assetFilterPurchaseTo')?.value || '').trim();
       const purchaseMonth = (document.getElementById('assetFilterPurchaseMonth')?.value || '').trim();
       const hideArchived = Boolean(document.getElementById('assetHideArchivedToggle')?.checked);
 
@@ -22909,15 +22885,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         if (acctStatus !== 'ALL' && String(r.accountability_status || '') !== acctStatus) return false;
 
         const pDate = getAssetPurchaseDateIso(r);
-        if (purchaseMonth) {
-          if (!pDate || !pDate.startsWith(purchaseMonth)) return false;
-        }
-        if (purchaseFrom) {
-          if (!pDate || pDate < purchaseFrom) return false;
-        }
-        if (purchaseTo) {
-          if (!pDate || pDate > purchaseTo) return false;
-        }
+        if (purchaseMonth && (!pDate || !pDate.startsWith(purchaseMonth))) return false;
 
         if (hideArchived) {
           const st = String(r.asset_status || '').toUpperCase();
@@ -22944,8 +22912,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     window.resetAssetRegistryFilters = function () {
       const ids = [
         'assetSearchInput', 'assetFilterClassification', 'assetFilterProject',
-        'assetFilterStatus', 'assetFilterAcctStatus',
-        'assetFilterPurchaseFrom', 'assetFilterPurchaseTo', 'assetFilterPurchaseMonth'
+        'assetFilterStatus', 'assetFilterAcctStatus', 'assetFilterPurchaseMonth'
       ];
       ids.forEach(id => {
         const el = document.getElementById(id);
