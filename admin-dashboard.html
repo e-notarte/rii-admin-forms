@@ -11,12 +11,12 @@
         var mode = localStorage.getItem('adminThemeMode');
         if (!mode && localStorage.getItem('darkMode') === 'true') mode = 'dark';
         var meta = document.querySelector('meta[name="color-scheme"]');
-        if (mode === 'neon-glass' || mode === 'dark') {
+        if (mode === 'dark') {
           if (meta) meta.content = 'dark';
-          document.documentElement.dataset.theme = mode;
-        } else if (mode === 'light') {
+          document.documentElement.dataset.theme = 'dark';
+        } else if (mode === 'neon-glass' || mode === 'light') {
           if (meta) meta.content = 'light';
-          document.documentElement.dataset.theme = 'light';
+          document.documentElement.dataset.theme = mode;
         }
       } catch (_) { }
     })();
@@ -5128,77 +5128,78 @@
     }
 
     html[data-theme="neon-glass"] {
-      color-scheme: dark;
-      accent-color: #38bdf8;
-      scrollbar-color: rgba(56, 189, 248, 0.55) #060b18;
+      color-scheme: light;
+      accent-color: #0ea5e9;
+      scrollbar-color: rgba(14, 165, 233, 0.45) #f1f5f9;
     }
 
     body.neon-glass-theme {
-      --bg: #050a18;
-      --bg-body: #050a18;
-      --bg-surface: rgba(12, 22, 44, 0.64);
-      --border: rgba(148, 163, 184, 0.2);
-      --text-main: #f1f5f9;
-      --text-muted: #94a3b8;
-      --primary: #38bdf8;
-      --accent: #fbbf24;
-      --neon-cyan: #38bdf8;
-      --neon-gold: #fbbf24;
-      --neon-emerald: #34d399;
+      --bg: #ffffff;
+      --bg-body: #ffffff;
+      --bg-surface: rgba(255, 255, 255, 0.74);
+      --border: rgba(148, 163, 184, 0.28);
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --primary: #1E355F;
+      --accent: #0ea5e9;
       background:
-        radial-gradient(circle at 12% 10%, rgba(14, 165, 233, 0.2), transparent 36%),
-        radial-gradient(circle at 88% 18%, rgba(242, 169, 0, 0.14), transparent 34%),
-        radial-gradient(circle at 52% 92%, rgba(99, 102, 241, 0.16), transparent 42%),
-        #050a18 !important;
+        radial-gradient(circle at 8% 12%, rgba(56, 189, 248, 0.16), transparent 34%),
+        radial-gradient(circle at 92% 16%, rgba(45, 212, 191, 0.13), transparent 32%),
+        radial-gradient(circle at 52% 94%, rgba(251, 191, 36, 0.1), transparent 38%),
+        #ffffff !important;
       background-attachment: fixed !important;
       color: var(--text-main);
     }
 
+    body.neon-glass-theme main {
+      background: transparent !important;
+    }
+
     body.neon-glass-theme .header {
-      background: rgba(7, 14, 30, 0.76) !important;
-      backdrop-filter: blur(18px) saturate(150%);
-      -webkit-backdrop-filter: blur(18px) saturate(150%);
-      border-bottom: 1px solid rgba(56, 189, 248, 0.26) !important;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45), 0 1px 0 rgba(56, 189, 248, 0.18);
+      background: rgba(22, 41, 79, 0.88) !important;
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border-bottom: 1px solid rgba(56, 189, 248, 0.35) !important;
+      box-shadow: 0 8px 26px rgba(15, 23, 42, 0.14), 0 1px 0 rgba(56, 189, 248, 0.22);
     }
 
     body.neon-glass-theme .sidebar {
-      background: rgba(8, 16, 34, 0.72) !important;
-      backdrop-filter: blur(18px) saturate(145%);
-      -webkit-backdrop-filter: blur(18px) saturate(145%);
-      border-right: 1px solid rgba(56, 189, 248, 0.2) !important;
-      box-shadow: 6px 0 28px rgba(0, 0, 0, 0.35);
+      background: rgba(255, 255, 255, 0.78) !important;
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border-right: 1px solid rgba(148, 163, 184, 0.28) !important;
+      box-shadow: 6px 0 28px rgba(15, 23, 42, 0.05), inset -1px 0 0 rgba(255, 255, 255, 0.85);
     }
 
     body.neon-glass-theme .sidebar-footer {
-      background: rgba(6, 12, 26, 0.65) !important;
-      border-top: 1px solid rgba(56, 189, 248, 0.18) !important;
+      background: rgba(248, 250, 252, 0.72) !important;
+      border-top: 1px solid rgba(148, 163, 184, 0.24) !important;
     }
 
     body.neon-glass-theme .nav-link,
     body.neon-glass-theme .sub-link {
-      color: #cbd5e1;
+      border-radius: 11px;
       border: 1px solid transparent;
+      transition: background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease, color 0.18s ease;
     }
 
     body.neon-glass-theme .nav-link:hover,
     body.neon-glass-theme .sub-link:hover {
-      background: rgba(56, 189, 248, 0.12) !important;
-      border-color: rgba(56, 189, 248, 0.28);
-      color: #ffffff !important;
+      background: rgba(14, 165, 233, 0.09) !important;
+      border-color: rgba(14, 165, 233, 0.24);
+      color: #0f172a !important;
     }
 
     body.neon-glass-theme .nav-link.active,
     body.neon-glass-theme .sub-link.active {
-      background: linear-gradient(90deg, rgba(56, 189, 248, 0.22), rgba(251, 191, 36, 0.12)) !important;
+      background: linear-gradient(135deg, #0ea5e9, #1E355F) !important;
       border-color: rgba(56, 189, 248, 0.55) !important;
       color: #ffffff !important;
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.22), inset 3px 0 0 #38bdf8;
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
     body.neon-glass-theme .nav-link.active i {
-      color: #fbbf24 !important;
-      filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.65));
+      color: #ffffff !important;
     }
 
     body.neon-glass-theme .data-card,
@@ -5212,62 +5213,80 @@
     body.neon-glass-theme .admin-notif-dropdown,
     body.neon-glass-theme .ai-chat-window,
     body.neon-glass-theme #fleetBreakdownFormWrap {
-      background: rgba(12, 22, 44, 0.62) !important;
-      backdrop-filter: blur(16px) saturate(140%);
-      -webkit-backdrop-filter: blur(16px) saturate(140%);
-      border: 1px solid rgba(148, 163, 184, 0.22) !important;
-      box-shadow: 0 12px 32px rgba(2, 6, 23, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+      background: rgba(255, 255, 255, 0.74) !important;
+      backdrop-filter: blur(18px) saturate(165%);
+      -webkit-backdrop-filter: blur(18px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.9) !important;
+      border-radius: 16px !important;
+      box-shadow:
+        0 10px 30px rgba(15, 23, 42, 0.06),
+        0 0 0 1px rgba(14, 165, 233, 0.14),
+        inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
       color: var(--text-main);
+      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
     }
 
     body.neon-glass-theme .stat-card:hover,
     body.neon-glass-theme .asset-stat-card:hover,
     body.neon-glass-theme .lto-ren-stat:hover {
-      border-color: rgba(56, 189, 248, 0.5) !important;
-      box-shadow: 0 12px 30px rgba(2, 6, 23, 0.55), 0 0 18px rgba(56, 189, 248, 0.16) !important;
+      transform: translateY(-5px);
+      border-color: rgba(14, 165, 233, 0.45) !important;
+      box-shadow:
+        0 16px 34px rgba(14, 165, 233, 0.14),
+        0 0 0 1px rgba(56, 189, 248, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 1) !important;
     }
 
     body.neon-glass-theme .stat-value,
     body.neon-glass-theme .asset-stat-val {
-      color: #f8fafc !important;
-      text-shadow: 0 0 18px rgba(56, 189, 248, 0.28);
+      color: #0f172a !important;
+    }
+
+    body.neon-glass-theme .asset-table-wrapper {
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.78);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(14, 165, 233, 0.16);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.05);
     }
 
     body.neon-glass-theme .asset-registry-table thead th,
     body.neon-glass-theme table thead th {
-      background: rgba(10, 22, 48, 0.9) !important;
-      color: #7dd3fc !important;
+      background: rgba(30, 53, 95, 0.92) !important;
+      color: #ffffff !important;
       border-bottom: 1px solid rgba(56, 189, 248, 0.35) !important;
     }
 
     body.neon-glass-theme .asset-registry-table tbody th,
     body.neon-glass-theme .asset-registry-table tbody td,
     body.neon-glass-theme table tbody td {
-      background: rgba(9, 17, 36, 0.46);
-      border-color: rgba(148, 163, 184, 0.14) !important;
-      color: #e2e8f0;
+      background: rgba(255, 255, 255, 0.56);
+      border-color: rgba(148, 163, 184, 0.2) !important;
+      color: #0f172a;
     }
 
     body.neon-glass-theme .asset-registry-table tbody tr:hover th,
     body.neon-glass-theme .asset-registry-table tbody tr:hover td,
     body.neon-glass-theme table tbody tr:hover td {
-      background: rgba(56, 189, 248, 0.1) !important;
+      background: rgba(14, 165, 233, 0.07) !important;
     }
 
     body.neon-glass-theme input:not([type="checkbox"]):not([type="radio"]),
     body.neon-glass-theme select,
     body.neon-glass-theme textarea {
-      background: rgba(6, 13, 29, 0.76) !important;
-      border: 1px solid rgba(148, 163, 184, 0.26) !important;
-      color: #f8fafc !important;
+      background: rgba(255, 255, 255, 0.86) !important;
+      border: 1px solid rgba(148, 163, 184, 0.36) !important;
+      border-radius: 10px !important;
+      color: #0f172a !important;
     }
 
     body.neon-glass-theme input:focus,
     body.neon-glass-theme select:focus,
     body.neon-glass-theme textarea:focus {
       outline: none;
-      border-color: #38bdf8 !important;
-      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.22) !important;
+      border-color: #0ea5e9 !important;
+      box-shadow: 0 0 0 3px rgba(14, 165, 233, 0.16) !important;
     }
 
     body.neon-glass-theme dialog.asset-dialog,
@@ -5275,17 +5294,18 @@
     body.neon-glass-theme .rfp-dialog-inner,
     body.neon-glass-theme .veh-passport-paper,
     body.neon-glass-theme .bm-slip-paper {
-      background: rgba(10, 19, 38, 0.88) !important;
-      backdrop-filter: blur(22px) saturate(150%);
-      -webkit-backdrop-filter: blur(22px) saturate(150%);
-      border: 1px solid rgba(56, 189, 248, 0.34) !important;
-      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65), 0 0 28px rgba(56, 189, 248, 0.18) !important;
-      color: #f8fafc !important;
+      background: rgba(255, 255, 255, 0.88) !important;
+      backdrop-filter: blur(24px) saturate(165%);
+      -webkit-backdrop-filter: blur(24px) saturate(165%);
+      border: 1px solid rgba(255, 255, 255, 0.95) !important;
+      border-radius: 18px !important;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.16), 0 0 0 1px rgba(14, 165, 233, 0.2) !important;
+      color: #0f172a !important;
     }
 
     body.neon-glass-theme dialog.asset-dialog::backdrop,
     body.neon-glass-theme dialog.rfp-update-dialog::backdrop {
-      background: rgba(2, 6, 23, 0.72);
+      background: rgba(15, 23, 42, 0.28);
       backdrop-filter: blur(6px);
     }
 
@@ -5295,23 +5315,27 @@
     body.neon-glass-theme .asset-history-section,
     body.neon-glass-theme .asset-history-item,
     body.neon-glass-theme .asset-trf-card {
-      background: rgba(15, 27, 54, 0.72) !important;
-      border-color: rgba(56, 189, 248, 0.24) !important;
-      color: #f1f5f9 !important;
+      background: rgba(248, 250, 252, 0.8) !important;
+      border-color: rgba(14, 165, 233, 0.2) !important;
+      border-radius: 12px;
+      color: #0f172a !important;
     }
 
     body.neon-glass-theme .asset-trf-card.active {
-      background: rgba(251, 191, 36, 0.14) !important;
-      border-color: #fbbf24 !important;
-      box-shadow: 0 0 16px rgba(251, 191, 36, 0.22);
+      background: rgba(254, 243, 199, 0.72) !important;
+      border-color: #d97706 !important;
+      box-shadow: 0 6px 18px rgba(217, 119, 6, 0.16);
     }
 
-    body.neon-glass-theme .btn-primary {
-      box-shadow: 0 0 16px rgba(56, 189, 248, 0.22);
+    body.neon-glass-theme .btn-primary,
+    body.neon-glass-theme .btn-secondary {
+      border-radius: 999px !important;
+      transition: transform 0.16s ease, box-shadow 0.18s ease, filter 0.18s ease;
     }
 
     body.neon-glass-theme .btn-primary:hover {
-      box-shadow: 0 0 22px rgba(56, 189, 248, 0.38);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(14, 165, 233, 0.25);
     }
 
     @media (prefers-reduced-transparency: reduce) {
@@ -5324,7 +5348,10 @@
       body.neon-glass-theme .rfp-dialog-inner {
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
-        background: #0d172c !important;
+        background: #ffffff !important;
+      }
+      body.neon-glass-theme .header {
+        background: #1E355F !important;
       }
     }
 
@@ -25732,7 +25759,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         const validMode = (mode === 'dark' || mode === 'neon-glass') ? mode : 'light';
         if (validMode !== 'neon-glass') lastNonNeonMode = validMode;
 
-        const isDarkSurface = (validMode === 'dark' || validMode === 'neon-glass');
+        const isDarkSurface = (validMode === 'dark');
         const isNeon = (validMode === 'neon-glass');
 
         document.body.classList.toggle('dark-mode', isDarkSurface);
@@ -25749,12 +25776,12 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             icon.classList.toggle('fa-sun', isDarkSurface);
             icon.classList.toggle('fa-moon', !isDarkSurface);
           }
-          btn.setAttribute('aria-pressed', String(validMode === 'dark'));
+          btn.setAttribute('aria-pressed', String(isDarkSurface));
         });
 
         if (neonBtn) {
           neonBtn.setAttribute('aria-pressed', String(isNeon));
-          neonBtn.title = isNeon ? 'Switch off Neon Glass theme' : 'Enable Neon Glass theme';
+          neonBtn.title = isNeon ? 'Switch back to Classic theme' : 'Enable White Frosted Glass V2 theme';
         }
 
         if (persist) {
