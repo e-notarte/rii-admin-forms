@@ -4507,17 +4507,18 @@
 
     .asset-registry-table {
       width: 100%;
-      min-width: 1120px;
+      min-width: 1220px;
       border-collapse: separate;
       border-spacing: 0;
       font-size: 0.82rem;
       --label-1: "Asset No.";
-      --label-2: "Classification & Category";
-      --label-3: "Item Details";
-      --label-4: "Assignee & Dept";
-      --label-5: "Project & Location";
-      --label-6: "Status";
-      --label-7: "Actions";
+      --label-2: "Date Purchased";
+      --label-3: "Classification & Category";
+      --label-4: "Item Details";
+      --label-5: "Assignee & Dept";
+      --label-6: "Project & Location";
+      --label-7: "Status";
+      --label-8: "Actions";
     }
 
     .asset-registry-table caption.sr-only {
@@ -4713,6 +4714,10 @@
 
       .asset-registry-table tbody td:nth-child(7)::before {
         content: var(--label-7);
+      }
+
+      .asset-registry-table tbody td:nth-child(8)::before {
+        content: var(--label-8);
       }
     }
 
@@ -8126,13 +8131,31 @@
           </div>
 
           <div
-            style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px; font-size:0.8rem;">
-            <label
-              style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600; color:var(--text-main);">
-              <input type="checkbox" id="assetHideArchivedToggle" class="rfp-select-checkbox"
-                onchange="filterAssetRegistry()">
-              Hide Transferred / Cancelled / Archived records
-            </label>
+            style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:14px; font-size:0.8rem;">
+            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:10px;">
+              <div style="display:inline-flex; align-items:center; gap:6px; flex-wrap:wrap; padding:5px 10px; border:1px solid var(--border); border-radius:7px; background:var(--bg-surface);">
+                <span style="font-weight:700; color:var(--primary); font-size:0.75rem; white-space:nowrap;">
+                  <i class="fa-regular fa-calendar-days" style="color:var(--accent);"></i> Date Purchased:
+                </span>
+                <input type="date" id="assetFilterPurchaseFrom" aria-label="Date purchased from" title="Date purchased from"
+                  onchange="onAssetPurchaseRangeFilterChange()"
+                  style="padding:4px 7px; border:1px solid var(--border); border-radius:5px; font-size:0.77rem; background:var(--bg-surface); color:var(--text-main);">
+                <span style="color:var(--text-muted); font-size:0.74rem;">to</span>
+                <input type="date" id="assetFilterPurchaseTo" aria-label="Date purchased to" title="Date purchased to"
+                  onchange="onAssetPurchaseRangeFilterChange()"
+                  style="padding:4px 7px; border:1px solid var(--border); border-radius:5px; font-size:0.77rem; background:var(--bg-surface); color:var(--text-main);">
+                <span style="color:var(--text-muted); font-size:0.74rem; margin-left:4px;">or Month:</span>
+                <input type="month" id="assetFilterPurchaseMonth" aria-label="Filter by purchase month" title="Filter by purchase month"
+                  onchange="onAssetPurchaseMonthFilterChange()"
+                  style="padding:4px 7px; border:1px solid var(--border); border-radius:5px; font-size:0.77rem; background:var(--bg-surface); color:var(--text-main);">
+              </div>
+              <label
+                style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600; color:var(--text-main);">
+                <input type="checkbox" id="assetHideArchivedToggle" class="rfp-select-checkbox"
+                  onchange="filterAssetRegistry()">
+                Hide Transferred / Cancelled / Archived
+              </label>
+            </div>
             <div style="display:flex; align-items:center; gap:10px;">
               <span id="assetCloudSyncBadge" style="font-size:0.76rem; color:var(--text-muted);">Ready</span>
               <button type="button" onclick="resetAssetRegistryFilters()"
@@ -8150,6 +8173,7 @@
               <thead>
                 <tr>
                   <th style="width:165px;">Asset No. / Acct. #</th>
+                  <th style="width:118px;">Date Purchased</th>
                   <th style="width:190px;">Classification &amp; Category</th>
                   <th style="min-width:220px;">Brand, Specs &amp; Serial</th>
                   <th style="width:185px;">Assignee &amp; Dept</th>
@@ -8160,7 +8184,7 @@
               </thead>
               <tbody id="assetRegistryTableBody">
                 <tr>
-                  <td colspan="7" style="text-align:center; padding:34px; color:#64748b;">
+                  <td colspan="8" style="text-align:center; padding:34px; color:#64748b;">
                     <i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i> Loading Asset Registry from
                     Supabase...
                   </td>
@@ -22737,6 +22761,53 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       setTxt('assetStatDefective', defective.toLocaleString());
     }
 
+    function getAssetPurchaseDateIso(r) {
+      const raw = String(r?.acquisition_date || r?.record_date || '').trim();
+      const m = raw.match(/^(\d{4}-\d{2}-\d{2})/);
+      return m ? m[1] : '';
+    }
+
+    function formatAssetShortDate(dateStr) {
+      if (!dateStr) return '—';
+      const s = String(dateStr).trim();
+      const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      if (m) {
+        const monIdx = parseInt(m[2], 10) - 1;
+        if (monIdx >= 0 && monIdx < 12) return `${m[3]}${months[monIdx]}${m[1]}`;
+      }
+      return s;
+    }
+
+    function sortAssetRegistryByRecentPurchase(arr) {
+      if (!Array.isArray(arr)) return [];
+      return arr.slice().sort((a, b) => {
+        const da = getAssetPurchaseDateIso(a);
+        const db = getAssetPurchaseDateIso(b);
+        if (da && db && da !== db) return db.localeCompare(da);
+        if (da && !db) return -1;
+        if (!da && db) return 1;
+        const ua = String(a?.updated_at || a?.created_at || '');
+        const ub = String(b?.updated_at || b?.created_at || '');
+        if (ua !== ub) return ub.localeCompare(ua);
+        return String(b?.id || '').localeCompare(String(a?.id || ''));
+      });
+    }
+
+    window.onAssetPurchaseRangeFilterChange = function () {
+      const monthEl = document.getElementById('assetFilterPurchaseMonth');
+      if (monthEl) monthEl.value = '';
+      window.filterAssetRegistry(true);
+    };
+
+    window.onAssetPurchaseMonthFilterChange = function () {
+      const fromEl = document.getElementById('assetFilterPurchaseFrom');
+      const toEl = document.getElementById('assetFilterPurchaseTo');
+      if (fromEl) fromEl.value = '';
+      if (toEl) toEl.value = '';
+      window.filterAssetRegistry(true);
+    };
+
     window.loadAssetRegistryModule = async function (options = {}) {
       const { force = false, notify = false } = options || {};
       if (assetRegistryLoading) return;
@@ -22760,8 +22831,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         try {
           const cached = JSON.parse(localStorage.getItem(ASSET_REGISTRY_CACHE_KEY) || '[]');
           if (Array.isArray(cached) && cached.length > 0) {
-            window.allAssetRegistryRecords = cached;
-            populateAssetFilterDropdowns(cached);
+            window.allAssetRegistryRecords = sortAssetRegistryByRecentPurchase(cached);
+            populateAssetFilterDropdowns(window.allAssetRegistryRecords);
             updateAssetRegistryStats();
             filterAssetRegistry(false);
           }
@@ -22776,7 +22847,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           if (window.allAssetRegistryRecords.length === 0) {
             const tbody = document.getElementById('assetRegistryTableBody');
             if (tbody) {
-              tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px; color:#b45309;">
+              tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:32px; color:#b45309;">
                   <i class="fa-solid fa-database" style="font-size:1.6rem; display:block; margin-bottom:8px;"></i>
                   <strong>Asset Registry table not ready yet:</strong> ${escapeBmHtml(error.message || 'Table not found')}<br>
                   <span style="font-size:0.78rem; color:#64748b;">Run <code>supabase_asset_registry.sql</code> in Supabase Database SQL Editor, then click <strong>Sync Cloud</strong>.</span>
@@ -22789,7 +22860,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           return;
         }
 
-        window.allAssetRegistryRecords = Array.isArray(data) ? data : [];
+        window.allAssetRegistryRecords = sortAssetRegistryByRecentPurchase(Array.isArray(data) ? data : []);
         assetRegistryLoadedOnce = true;
         window._assetRegistryNeedsSync = false;
 
@@ -22825,14 +22896,29 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       const proj = document.getElementById('assetFilterProject')?.value || 'ALL';
       const status = document.getElementById('assetFilterStatus')?.value || 'ALL';
       const acctStatus = document.getElementById('assetFilterAcctStatus')?.value || 'ALL';
+      const purchaseFrom = (document.getElementById('assetFilterPurchaseFrom')?.value || '').trim();
+      const purchaseTo = (document.getElementById('assetFilterPurchaseTo')?.value || '').trim();
+      const purchaseMonth = (document.getElementById('assetFilterPurchaseMonth')?.value || '').trim();
       const hideArchived = Boolean(document.getElementById('assetHideArchivedToggle')?.checked);
 
-      const list = window.allAssetRegistryRecords || [];
+      const list = sortAssetRegistryByRecentPurchase(window.allAssetRegistryRecords || []);
       assetRegistryFiltered = list.filter(r => {
         if (cls !== 'ALL' && String(r.classification || '') !== cls) return false;
         if (proj !== 'ALL' && String(r.project || '') !== proj) return false;
         if (status !== 'ALL' && String(r.asset_status || '') !== status) return false;
         if (acctStatus !== 'ALL' && String(r.accountability_status || '') !== acctStatus) return false;
+
+        const pDate = getAssetPurchaseDateIso(r);
+        if (purchaseMonth) {
+          if (!pDate || !pDate.startsWith(purchaseMonth)) return false;
+        }
+        if (purchaseFrom) {
+          if (!pDate || pDate < purchaseFrom) return false;
+        }
+        if (purchaseTo) {
+          if (!pDate || pDate > purchaseTo) return false;
+        }
+
         if (hideArchived) {
           const st = String(r.asset_status || '').toUpperCase();
           const ac = String(r.accountability_status || '').toUpperCase();
@@ -22843,7 +22929,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           const haystack = [
             r.asset_number, r.accountability_number, r.classification, r.category,
             r.brand_maker, r.specifications, r.serial_or_plate_no, r.model_no,
-            r.assignee, r.department, r.key_division, r.project, r.location, r.notes_remarks
+            r.assignee, r.department, r.key_division, r.project, r.location, r.notes_remarks,
+            pDate, formatAssetShortDate(pDate)
           ].join(' ').toLowerCase();
           if (!haystack.includes(search)) return false;
         }
@@ -22855,7 +22942,11 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     };
 
     window.resetAssetRegistryFilters = function () {
-      const ids = ['assetSearchInput', 'assetFilterClassification', 'assetFilterProject', 'assetFilterStatus', 'assetFilterAcctStatus'];
+      const ids = [
+        'assetSearchInput', 'assetFilterClassification', 'assetFilterProject',
+        'assetFilterStatus', 'assetFilterAcctStatus',
+        'assetFilterPurchaseFrom', 'assetFilterPurchaseTo', 'assetFilterPurchaseMonth'
+      ];
       ids.forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
@@ -22898,7 +22989,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       if (nextBtn) nextBtn.disabled = (assetRegistryCurrentPage >= maxPages);
 
       if (total === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:34px; color:#64748b;">
+        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:34px; color:#64748b;">
             <i class="fa-solid fa-box-open" style="font-size:1.8rem; color:#cbd5e1; display:block; margin-bottom:8px;"></i>
             No assets match your current search or filters.
           </td></tr>`;
@@ -22909,6 +23000,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         const safeId = escapeBmHtml(r.id);
         const assetNo = escapeBmHtml(r.asset_number || '(No Asset #)');
         const acctNo = escapeBmHtml(r.accountability_number || '-');
+        const purchaseIso = getAssetPurchaseDateIso(r);
+        const purchaseDisplay = purchaseIso ? formatAssetShortDate(purchaseIso) : '—';
+        const purchaseTag = r.acquisition_date ? 'Purchased' : (r.record_date ? 'Recorded' : '');
         const serialLine = (r.serial_or_plate_no && !/^n\/a$/i.test(r.serial_or_plate_no))
           ? `<div style="font-size:0.73rem; color:var(--text-muted); font-family:monospace;">${escapeBmHtml(r.serial_or_plate_no)}</div>` : '';
         const brandModel = [r.brand_maker, r.model_no].filter(v => v && !/^n\/a$/i.test(v)).join(' • ');
@@ -22918,6 +23012,10 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               <div style="font-family:monospace; font-weight:800; color:var(--primary); font-size:0.83rem;">${assetNo}</div>
               <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">${acctNo}</div>
             </th>
+            <td style="white-space:nowrap;">
+              <div style="font-family:monospace; font-weight:700; color:${purchaseIso ? 'var(--primary)' : '#94a3b8'}; font-size:0.81rem;">${escapeBmHtml(purchaseDisplay)}</div>
+              ${purchaseTag ? `<div style="font-size:0.69rem; color:var(--text-muted);">${purchaseTag}</div>` : ''}
+            </td>
             <td>
               <span class="asset-pill info" style="margin-bottom:4px;">${escapeBmHtml(r.classification || 'UNCLASSIFIED')}</span>
               <div style="font-weight:700; color:var(--text-main); font-size:0.82rem;">${escapeBmHtml(r.category || '-')}</div>
@@ -26693,7 +26791,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           </div>
 
           <div class="rfp-dialog-field">
-            <label for="assetEditAcqDate">Acquisition Date</label>
+            <label for="assetEditAcqDate">Date Purchased / Acquisition Date</label>
             <input type="date" id="assetEditAcqDate">
           </div>
           <div class="rfp-dialog-field">
