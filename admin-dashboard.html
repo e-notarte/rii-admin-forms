@@ -22754,7 +22754,13 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     }
 
     function getAssetPurchaseDateIso(r) {
-      const raw = String(r?.acquisition_date || r?.record_date || '').trim();
+      const raw = String(r?.acquisition_date || '').trim();
+      const m = raw.match(/^(\d{4}-\d{2}-\d{2})/);
+      return m ? m[1] : '';
+    }
+
+    function getAssetRecordDateIso(r) {
+      const raw = String(r?.record_date || '').trim();
       const m = raw.match(/^(\d{4}-\d{2}-\d{2})/);
       return m ? m[1] : '';
     }
@@ -22774,11 +22780,19 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     function sortAssetRegistryByRecentPurchase(arr) {
       if (!Array.isArray(arr)) return [];
       return arr.slice().sort((a, b) => {
-        const da = getAssetPurchaseDateIso(a);
-        const db = getAssetPurchaseDateIso(b);
-        if (da && db && da !== db) return db.localeCompare(da);
-        if (da && !db) return -1;
-        if (!da && db) return 1;
+        // 1. Primary: Date Purchased (acquisition_date) newest first
+        const pa = getAssetPurchaseDateIso(a);
+        const pb = getAssetPurchaseDateIso(b);
+        if (pa && pb && pa !== pb) return pb.localeCompare(pa);
+        if (pa && !pb) return -1;
+        if (!pa && pb) return 1;
+        // 2. Secondary: Date Recorded (record_date) newest first
+        const ra = getAssetRecordDateIso(a);
+        const rb = getAssetRecordDateIso(b);
+        if (ra && rb && ra !== rb) return rb.localeCompare(ra);
+        if (ra && !rb) return -1;
+        if (!ra && rb) return 1;
+        // 3. Fallback: updated_at / created_at newest first
         const ua = String(a?.updated_at || a?.created_at || '');
         const ub = String(b?.updated_at || b?.created_at || '');
         if (ua !== ub) return ub.localeCompare(ua);
@@ -22885,6 +22899,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         if (acctStatus !== 'ALL' && String(r.accountability_status || '') !== acctStatus) return false;
 
         const pDate = getAssetPurchaseDateIso(r);
+        const rDate = getAssetRecordDateIso(r);
         if (purchaseMonth && (!pDate || !pDate.startsWith(purchaseMonth))) return false;
 
         if (hideArchived) {
@@ -22898,7 +22913,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             r.asset_number, r.accountability_number, r.classification, r.category,
             r.brand_maker, r.specifications, r.serial_or_plate_no, r.model_no,
             r.assignee, r.department, r.key_division, r.project, r.location, r.notes_remarks,
-            pDate, formatAssetShortDate(pDate)
+            pDate, formatAssetShortDate(pDate), rDate, formatAssetShortDate(rDate)
           ].join(' ').toLowerCase();
           if (!haystack.includes(search)) return false;
         }
@@ -22968,8 +22983,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         const assetNo = escapeBmHtml(r.asset_number || '(No Asset #)');
         const acctNo = escapeBmHtml(r.accountability_number || '-');
         const purchaseIso = getAssetPurchaseDateIso(r);
+        const recordIso = getAssetRecordDateIso(r);
         const purchaseDisplay = purchaseIso ? formatAssetShortDate(purchaseIso) : '—';
-        const purchaseTag = r.acquisition_date ? 'Purchased' : (r.record_date ? 'Recorded' : '');
+        const recordDisplay = recordIso ? formatAssetShortDate(recordIso) : '';
         const serialLine = (r.serial_or_plate_no && !/^n\/a$/i.test(r.serial_or_plate_no))
           ? `<div style="font-size:0.73rem; color:var(--text-muted); font-family:monospace;">${escapeBmHtml(r.serial_or_plate_no)}</div>` : '';
         const brandModel = [r.brand_maker, r.model_no].filter(v => v && !/^n\/a$/i.test(v)).join(' • ');
@@ -22980,8 +22996,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">${acctNo}</div>
             </th>
             <td style="white-space:nowrap;">
-              <div style="font-family:monospace; font-weight:700; color:${purchaseIso ? 'var(--primary)' : '#94a3b8'}; font-size:0.81rem;">${escapeBmHtml(purchaseDisplay)}</div>
-              ${purchaseTag ? `<div style="font-size:0.69rem; color:var(--text-muted);">${purchaseTag}</div>` : ''}
+              <div style="font-family:monospace; font-weight:700; color:${purchaseIso ? '#15803d' : '#94a3b8'}; font-size:0.81rem;">${escapeBmHtml(purchaseDisplay)}</div>
+              ${recordDisplay ? `<div style="font-size:0.69rem; color:var(--text-muted); font-family:monospace; margin-top:2px;">Rec: ${escapeBmHtml(recordDisplay)}</div>` : ''}
             </td>
             <td>
               <span class="asset-pill info" style="margin-bottom:4px;">${escapeBmHtml(r.classification || 'UNCLASSIFIED')}</span>
@@ -23217,10 +23233,10 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         ['Project', rec.project],
         ['Company', rec.company],
         ['Location', rec.location],
-        ['Record Date', rec.record_date],
-        ['Acquisition Date', rec.acquisition_date],
-        ['Date Assigned', rec.date_assigned],
-        ['Cancellation Date', rec.cancellation_date],
+        ['Date Recorded', rec.record_date ? formatAssetShortDate(rec.record_date) : '-'],
+        ['Date Purchased', rec.acquisition_date ? formatAssetShortDate(rec.acquisition_date) : '-'],
+        ['Date Assigned', rec.date_assigned ? formatAssetShortDate(rec.date_assigned) : '-'],
+        ['Cancellation Date', rec.cancellation_date ? formatAssetShortDate(rec.cancellation_date) : '-'],
         ['Vendor / Donor', rec.vendor_donor],
         ['Purchase Reference', rec.purchase_reference],
         ['Specifications', rec.specifications],
@@ -26740,7 +26756,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           </div>
 
           <div class="rfp-dialog-field">
-            <label for="assetEditRecordDate">Record Date</label>
+            <label for="assetEditRecordDate">Date Recorded</label>
             <input type="date" id="assetEditRecordDate">
           </div>
           <div class="rfp-dialog-field">
@@ -26758,7 +26774,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           </div>
 
           <div class="rfp-dialog-field">
-            <label for="assetEditAcqDate">Date Purchased / Acquisition Date</label>
+            <label for="assetEditAcqDate">Date Purchased</label>
             <input type="date" id="assetEditAcqDate">
           </div>
           <div class="rfp-dialog-field">
