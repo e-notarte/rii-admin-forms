@@ -19490,7 +19490,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
       const totalVal = collatedItems.reduce((sum, item) => sum + item.amount, 0);
       const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
-      const headerImgSrc = `${baseUrl}transmittal_header_banner.png`;
+      const headerImgSrc = `${baseUrl}transmittal_header_banner.png?v=2`;
       const footerImgSrc = `${baseUrl}transmittal_footer_banner.png`;
 
       const rowsHtml = collatedItems.map(item => `
@@ -19701,17 +19701,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       padding: 5px;
       background: #f8fafc;
     }
-    .summary-strip {
-      display: flex;
-      justify-content: space-between;
-      font-size: 10px;
-      font-weight: 700;
-      padding: 4px 2px 8px;
-      color: #1e355f;
-    }
     .notes-box {
       font-size: 10.5px;
-      margin: 4px 0 10px;
+      margin: 6px 0 12px;
     }
     .notes-line {
       border-bottom: 1px solid #000000;
@@ -19719,21 +19711,30 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       padding: 2px 4px;
       margin-top: 2px;
     }
-    .ack-notice {
-      font-size: 9px;
-      font-weight: 700;
-      text-align: right;
-      margin: 6px 0 14px;
-      line-height: 1.35;
-      margin-left: auto;
-      max-width: 340px;
-    }
     .sig-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr 1.1fr;
+      grid-template-columns: 1fr 1fr 1.25fr;
       gap: 18px;
-      margin-top: 8px;
+      align-items: end;
+      margin-top: 12px;
       font-size: 10.5px;
+    }
+    .sig-col {
+      padding-bottom: 4px;
+    }
+    .received-box {
+      border: 1.5px solid #000000;
+      padding: 8px 10px 10px;
+    }
+    .received-box .ack-notice {
+      font-size: 8.5px;
+      font-weight: 700;
+      text-align: center;
+      margin: 0 0 12px;
+      line-height: 1.35;
+    }
+    .received-box .sig-label {
+      margin-bottom: 26px;
     }
     .sig-label {
       font-weight: 700;
@@ -19834,23 +19835,14 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       </tbody>
     </table>
 
-    <div class="summary-strip">
-      <span>Total Collated Documents: ${collatedItems.length} Paid RFP(s)</span>
-      <span>Total Transmitted Amount: ${formatPHP(totalVal)}</span>
-    </div>
-
     <div class="notes-box">
       <strong>NOTES:</strong>
       <div class="notes-line">${escapeDispatchHtml(notes)}</div>
       <div class="notes-line"></div>
     </div>
 
-    <div class="ack-notice">
-      PLEASE ACKNOWLEDGE RECEIPT BY SIGNING THE DUPLICATE OF THIS TRANSMITTAL AND RETURN TO US FOR OUR RECORD.
-    </div>
-
     <div class="sig-grid">
-      <div>
+      <div class="sig-col">
         <div class="sig-label">TRANSMITTED BY:</div>
         <div class="sig-name">${escapeDispatchHtml(transByName)}</div>
         <div class="sig-sub">
@@ -19859,7 +19851,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           ${escapeDispatchHtml(transByDept)}
         </div>
       </div>
-      <div>
+      <div class="sig-col">
         <div class="sig-label">APPROVED BY:</div>
         <div class="sig-name">${escapeDispatchHtml(appByName)}</div>
         <div class="sig-sub">
@@ -19868,7 +19860,10 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           ${escapeDispatchHtml(appByDept)}
         </div>
       </div>
-      <div>
+      <div class="received-box">
+        <div class="ack-notice">
+          PLEASE ACKNOWLEDGE RECEIPT BY SIGNING THE DUPLICATE OF THIS TRANSMITTAL AND RETURN TO US FOR OUR RECORD.
+        </div>
         <div class="sig-label">RECEIVED BY:</div>
         <div class="sig-name">&nbsp;</div>
         <div class="sig-sub" style="text-align:center;">
