@@ -147,11 +147,206 @@ async function getActiveUserInfo() {
   return { user, storedName };
 }
 
+const SEARCHABLE_SUPABASE_TABLES = [
+  { table: 'profiles', label: 'User profiles', aliases: ['profile', 'profiles', 'user account', 'employee account', 'staff account'] },
+  { table: 'conference_requests', label: 'Conference room requests', aliases: ['conference', 'conference room', 'meeting room'] },
+  { table: 'function_requests', label: 'Function hall requests', aliases: ['function hall', 'event hall', 'function room'] },
+  { table: 'parking_requests', label: 'Parking requests', aliases: ['parking', 'parking slot'] },
+  { table: 'vehicle_requests', label: 'Vehicle requests', aliases: ['vehicle request', 'vehicle booking', 'trip request'] },
+  { table: 'driver_requests', label: 'Driver requests', aliases: ['driver request', 'driver booking'] },
+  { table: 'zoom_requests', label: 'Zoom requests', aliases: ['zoom', 'zoom meeting'] },
+  { table: 'teams_requests', label: 'Microsoft Teams requests', aliases: ['teams request', 'ms teams', 'microsoft teams'] },
+  { table: 'liaison_requests', label: 'Liaison requests', aliases: ['liaison', 'messenger request'] },
+  { table: 'supplies_requests', label: 'Supplies requests', aliases: ['supplies request', 'supply request', 'supplies'] },
+  { table: 'supplies_items', label: 'Supply items', aliases: ['supply item', 'supplies item', 'inventory item', 'inventory'] },
+  { table: 'notifications', label: 'Notifications', aliases: ['notification', 'notifications'] },
+  { table: 'data_registry', label: 'Data Registry records', aliases: ['data registry', 'registry', 'expense account', 'supplier', 'lessee', 'department', 'project'] },
+  { table: 'directory_register', label: 'Directory Register records', aliases: ['directory register', 'directory'] },
+  { table: 'admin_budget_items', label: 'Budget items', aliases: ['budget item', 'budget items', 'budget'] },
+  { table: 'admin_budget_expenses', label: 'Budget expenses', aliases: ['budget expense', 'budget expenses', 'expense'] },
+  { table: 'receiving_reports', label: 'Receiving reports', aliases: ['receiving report', 'receiving', 'delivery receipt'] },
+  { table: 'purchase_orders', label: 'Purchase orders', aliases: ['purchase order', 'purchase orders', 'po'] },
+  { table: 'document_transmittals', label: 'Document transmittals', aliases: ['document transmittal', 'transmittal'] },
+  { table: 'paid_rfp_transmittals', label: 'Paid RFP transmittals', aliases: ['paid rfp', 'rfp transmittal'] },
+  { table: 'material_issuances', label: 'Material issuances', aliases: ['material issuance', 'material issuances', 'issuance'] },
+  { table: 'driver_trip_tickets', label: 'Driver trip tickets', aliases: ['driver trip ticket', 'trip ticket'] },
+  { table: 'driver_monthly_lto', label: 'Driver LTO records', aliases: ['driver lto', 'monthly lto'] },
+  { table: 'driver_trip_kpi', label: 'Driver trip KPIs', aliases: ['driver kpi', 'trip kpi'] },
+  { table: 'driver_feedback', label: 'Driver feedback', aliases: ['driver feedback', 'trip feedback'] },
+  { table: 'fleet_breakdown_reports', label: 'Fleet breakdown reports', aliases: ['fleet breakdown', 'vehicle breakdown'] },
+  { table: 'fleet_monthly_kpis', label: 'Fleet monthly KPIs', aliases: ['fleet kpi', 'fleet performance'] },
+  { table: 'vehicle_drivers', label: 'Vehicle drivers', aliases: ['vehicle driver', 'driver directory'] },
+  { table: 'fleet_vehicles', label: 'Fleet vehicles', aliases: ['fleet vehicle', 'fleet vehicles'] },
+  { table: 'company_vehicles', label: 'Company vehicles', aliases: ['company vehicle', 'company vehicles'] },
+  { table: 'asset_registry', label: 'Asset Registry records', aliases: ['asset registry', 'assets', 'asset'] },
+  { table: 'lto_or_renewals', label: 'LTO renewals', aliases: ['lto renewal', 'lto', 'renewal'] },
+  { table: 'vehicle_insurance_policies', label: 'Vehicle insurance policies', aliases: ['vehicle insurance', 'insurance policy'] },
+  { table: 'building_submeter_batches', label: 'Building submeter batches', aliases: ['submeter batch', 'submeter batches'] },
+  { table: 'building_submeter_readings', label: 'Building submeter readings', aliases: ['submeter reading', 'submeter readings'] },
+  { table: 'building_utility_records', label: 'Building utility records', aliases: ['building utility', 'utility record', 'utilities'] }
+];
+
+const SEARCH_STOP_WORDS = new Set([
+  'a', 'an', 'and', 'are', 'about', 'all', 'any', 'can', 'could', 'do', 'does', 'for',
+  'from', 'give', 'have', 'i', 'in', 'is', 'it', 'me', 'my', 'of', 'on', 'or', 'please',
+  'show', 'tell', 'the', 'there', 'to', 'what', 'when', 'where', 'which', 'who', 'with',
+  'would', 'you', 'your', 'record', 'records', 'data', 'information', 'details', 'find',
+  'search', 'look', 'up', 'list', 'display', 'get', 'all', 'many', 'much', 'total'
+]);
+
+function normalizeSearchText(value) {
+  return String(value ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, ' ')
+    .trim();
+}
+
+async function isApprovedAdmin() {
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  if (userError) throw userError;
+  if (!userData?.user) return false;
+
+  const { data: profile, error: profileError } = await supabase
+    .from('profiles')
+    .select('role, approval_status')
+    .eq('id', userData.user.id)
+    .maybeSingle();
+  if (profileError) throw profileError;
+
+  return String(profile?.role || '').toLowerCase() === 'admin'
+    && String(profile?.approval_status || '').toLowerCase() === 'approved';
+}
+
+function getSearchableTables(query) {
+  const normalizedQuery = normalizeSearchText(query);
+  const relevantTables = SEARCHABLE_SUPABASE_TABLES.filter(entry =>
+    entry.aliases.some(alias => normalizedQuery.includes(normalizeSearchText(alias)))
+  );
+  return relevantTables.length > 0 ? relevantTables : SEARCHABLE_SUPABASE_TABLES;
+}
+
+function getSearchTerms(query, tables) {
+  const normalizedQuery = normalizeSearchText(query);
+  const tableTerms = new Set();
+  tables.forEach(entry => {
+    entry.aliases.forEach(alias => {
+      if (normalizedQuery.includes(normalizeSearchText(alias))) {
+        normalizeSearchText(alias).split(' ').forEach(term => tableTerms.add(term));
+      }
+    });
+  });
+
+  return normalizedQuery.split(' ').filter(term =>
+    term.length > 1 && !SEARCH_STOP_WORDS.has(term) && !tableTerms.has(term)
+  );
+}
+
+async function readAllRowsFromTable(table) {
+  const pageSize = 500;
+  const rows = [];
+  let offset = 0;
+
+  while (true) {
+    const { data, error } = await supabase
+      .from(table)
+      .select('*')
+      .range(offset, offset + pageSize - 1);
+    if (error) throw error;
+
+    const page = data || [];
+    rows.push(...page);
+    if (page.length < pageSize) return rows;
+    offset += page.length;
+  }
+}
+
+function escapeHtml(value) {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+async function searchSupabaseData(query) {
+  if (!(await isApprovedAdmin())) {
+    return 'Searching across Supabase records is available to approved administrators only.';
+  }
+
+  const tables = getSearchableTables(query);
+  const terms = getSearchTerms(query, tables);
+  const tableResults = new Array(tables.length);
+  let nextIndex = 0;
+
+  async function readNextTable() {
+    while (nextIndex < tables.length) {
+      const index = nextIndex++;
+      const entry = tables[index];
+      try {
+        tableResults[index] = { entry, rows: await readAllRowsFromTable(entry.table) };
+      } catch (error) {
+        console.warn(`Mae could not read ${entry.table}:`, error);
+        tableResults[index] = { entry, error };
+      }
+    }
+  }
+
+  await Promise.all(Array.from({ length: Math.min(4, tables.length) }, readNextTable));
+
+  const failedTables = tableResults.filter(result => result.error);
+  const scannedCount = tableResults.reduce((total, result) => total + (result.rows?.length || 0), 0);
+  const matches = [];
+  tableResults.forEach(result => {
+    if (!result.rows) return;
+    result.rows.forEach(row => {
+      const searchableText = normalizeSearchText(JSON.stringify(row));
+      if (terms.every(term => searchableText.includes(term))) {
+        matches.push({ label: result.entry.label, row });
+      }
+    });
+  });
+
+  matches.sort((a, b) => {
+    const dateA = new Date(a.row.updated_at || a.row.created_at || a.row.request_date || 0).getTime();
+    const dateB = new Date(b.row.updated_at || b.row.created_at || b.row.request_date || 0).getTime();
+    return dateB - dateA;
+  });
+
+  const incompleteNotice = failedTables.length
+    ? `<br><br><em>Some tables could not be read: ${failedTables.map(result => escapeHtml(result.entry.label)).join(', ')}. Results may be incomplete.</em>`
+    : '';
+  if (matches.length === 0) {
+    return `I searched ${scannedCount} Supabase record(s) across ${tables.length} table(s), but found no matching records.${incompleteNotice}`;
+  }
+
+  const resultHtml = matches.slice(0, 8).map(match => {
+    const rowText = JSON.stringify(match.row, null, 2);
+    const shortRow = rowText.length > 1200 ? `${rowText.slice(0, 1200)}…` : rowText;
+    return `<div style="margin-top:8px;"><strong>${escapeHtml(match.label)}</strong><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;background:#f8fafc;padding:8px;border-radius:6px;">${escapeHtml(shortRow)}</pre></div>`;
+  }).join('');
+
+  return `I searched ${scannedCount} Supabase record(s) across ${tables.length} table(s) and found <strong>${matches.length}</strong> match(es). Showing up to 8, newest first:${resultHtml}${incompleteNotice}`;
+}
+
 // --- QUERY DISPATCHER ---
 async function processUserMessage(rawText) {
   const text = rawText.trim();
   const lower = text.toLowerCase();
   const dateInfo = extractDate(text);
+
+  const isPersonalRequestLookup = lower.includes('my request')
+    || lower.includes('my pending')
+    || lower.includes('status of my')
+    || lower.includes('check my')
+    || lower.includes('did my')
+    || lower.includes('is my');
+  const hasDataLookupIntent = /\b(search|find|look up|show|list|display|count|how many|who|which|total|all records|all data|tell me about)\b/i.test(text);
+  if (hasDataLookupIntent && !dateInfo && !isPersonalRequestLookup) {
+    return await searchSupabaseData(text);
+  }
 
   // 1. CONFERENCE ROOM AVAILABILITY
   if (lower.includes('conference') || lower.includes('conf room') || lower.includes('boardroom')) {
