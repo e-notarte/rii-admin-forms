@@ -5070,6 +5070,379 @@
     }
 
     /* ============================================================
+       CLEAN SCHEDULE-STYLE LAYOUT (LTO & VEHICLE INSURANCE)
+       Matches Building Maintenance Schedule executive view
+       ============================================================ */
+    .fleet-sched-shell {
+      background: var(--bg-surface, #ffffff);
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 24px 26px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .fleet-sched-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    .fleet-sched-title {
+      margin: 0;
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: #1E355F;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      letter-spacing: -0.2px;
+    }
+
+    .fleet-sched-subtitle {
+      margin: 4px 0 0;
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    .fleet-sched-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .fleet-sched-btn-navy {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #1E355F;
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.16s ease, transform 0.14s ease;
+    }
+
+    .fleet-sched-btn-navy:hover {
+      background: #15284a;
+      transform: translateY(-1px);
+    }
+
+    .fleet-sched-btn-gold {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 9px 16px;
+      border: none;
+      border-radius: 8px;
+      background: #f59e0b;
+      color: #0f172a;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.16s ease, transform 0.14s ease;
+    }
+
+    .fleet-sched-btn-gold:hover {
+      background: #d97706;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }
+
+    .fleet-sched-btn-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 8px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      background: #ffffff;
+      color: #475569;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+    }
+
+    .fleet-sched-btn-icon:hover {
+      border-color: #1E355F;
+      color: #1E355F;
+      background: #f8fafc;
+    }
+
+    .fleet-sched-kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .fleet-sched-kpi-card {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 15px 18px;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+    }
+
+    .fleet-sched-kpi-card.clickable {
+      cursor: pointer;
+    }
+
+    .fleet-sched-kpi-card.clickable:hover {
+      border-color: #94a3b8;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.06);
+      transform: translateY(-2px);
+    }
+
+    .fleet-sched-kpi-lbl {
+      font-size: 0.69rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.45px;
+      color: #64748b;
+      margin-bottom: 6px;
+    }
+
+    .fleet-sched-kpi-val {
+      font-size: 1.48rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: #1E355F;
+    }
+
+    .fleet-sched-kpi-sub {
+      font-size: 0.73rem;
+      color: #64748b;
+      margin-top: 4px;
+    }
+
+    .fleet-sched-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .fleet-sched-filters {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .fleet-sched-search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+      max-width: 340px;
+    }
+
+    .fleet-sched-search-wrap i {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+      font-size: 0.78rem;
+      pointer-events: none;
+    }
+
+    .fleet-sched-search-wrap input {
+      width: 100%;
+      padding: 8px 12px 8px 32px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .fleet-sched-filters select {
+      padding: 8px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      background: #ffffff;
+      color: #0f172a;
+      min-width: 135px;
+    }
+
+    .fleet-sched-count-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.75rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .fleet-sched-subbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-size: 0.79rem;
+      color: #64748b;
+    }
+
+    .fleet-sched-table-wrap {
+      max-height: 540px;
+      overflow: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      background: #ffffff;
+    }
+
+    .fleet-sched-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      min-width: 1020px;
+    }
+
+    .fleet-sched-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #1E355F;
+      color: #ffffff;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-align: left;
+      padding: 11px 12px;
+      white-space: nowrap;
+    }
+
+    .fleet-sched-table tbody th,
+    .fleet-sched-table tbody td {
+      padding: 12px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+      color: #334155;
+      background: #ffffff;
+      text-align: left;
+      font-weight: 500;
+    }
+
+    .fleet-sched-table tbody tr:hover th,
+    .fleet-sched-table tbody tr:hover td {
+      background: #f8fafc;
+    }
+
+    .fleet-sched-row-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 4px 9px;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #1e293b;
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease;
+    }
+
+    .fleet-sched-row-btn:hover {
+      border-color: #1E355F;
+      background: #f1f5f9;
+      color: #1E355F;
+    }
+
+    .fleet-sched-row-btn.renew:hover {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      color: #15803d;
+    }
+
+    .fleet-sched-row-btn.danger:hover {
+      border-color: #dc2626;
+      background: #fef2f2;
+      color: #dc2626;
+    }
+
+    .fleet-sched-form-drawer {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 1024px) {
+      .fleet-sched-kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 600px) {
+      .fleet-sched-kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    body.dark-mode .fleet-sched-shell,
+    body.dark-mode .fleet-sched-kpi-card,
+    body.dark-mode .fleet-sched-table-wrap,
+    body.dark-mode .fleet-sched-table tbody th,
+    body.dark-mode .fleet-sched-table tbody td {
+      background: var(--bg-surface);
+      border-color: var(--border);
+      color: #e2e8f0;
+    }
+
+    body.dark-mode .fleet-sched-title,
+    body.dark-mode .fleet-sched-kpi-val {
+      color: #f8fafc;
+    }
+
+    body.dark-mode .fleet-sched-form-drawer,
+    body.dark-mode .fleet-sched-btn-icon,
+    body.dark-mode .fleet-sched-row-btn,
+    body.dark-mode .fleet-sched-search-wrap input,
+    body.dark-mode .fleet-sched-filters select {
+      background: #0f172a;
+      border-color: var(--border);
+      color: #f8fafc;
+    }
+
+    body.neon-glass-theme .fleet-sched-shell {
+      background: rgba(255, 255, 255, 0.74) !important;
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.9) !important;
+      box-shadow: 0 10px 30px rgba(15, 23, 42, 0.06), 0 0 0 1px rgba(14, 165, 233, 0.14) !important;
+    }
+
+    body.neon-glass-theme .fleet-sched-kpi-card {
+      background: rgba(255, 255, 255, 0.78) !important;
+      border-color: rgba(14, 165, 233, 0.18) !important;
+    }
+
+    body.neon-glass-theme .fleet-sched-kpi-card.clickable:hover {
+      transform: translateY(-5px);
+      border-color: rgba(14, 165, 233, 0.45) !important;
+      box-shadow: 0 14px 28px rgba(14, 165, 233, 0.12) !important;
+    }
+
+    /* ============================================================
        OPTIONAL NEON GLASS THEME (NON-DESTRUCTIVE OVERLAY)
        Activated only when body.neon-glass-theme is toggled on.
        ============================================================ */
@@ -7743,335 +8116,317 @@
 
       <!-- LTO OR RENEWALS LOG VIEW -->
       <div id="view-lto-renewals" class="view-section">
-        <div class="page-header"
-          style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;">
-          <div>
-            <h1 style="margin:0;"><i class="fa-solid fa-file-shield" style="color:var(--accent);"></i> LTO OR Renewals
-              Log</h1>
-            <p style="margin:4px 0 0; font-size:0.83rem; color:var(--text-muted);">
-              Track company vehicle LTO Official Receipt (OR) &amp; CR renewals, registration fees, emission/CTPL costs,
-              expiry dates, and processing history across all accounts.
-            </p>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <button type="button" class="btn-primary" onclick="openLtoRenewalForm()"
-              style="background:#16a34a; font-size:0.82rem; padding:8px 14px; font-weight:700;">
-              <i class="fa-solid fa-plus"></i> Log LTO OR Renewal
-            </button>
-            <button type="button" class="btn-primary" id="btnSyncLtoRenewalsCloud"
-              onclick="syncLocalLtoRenewalsToSupabase(true)"
-              style="background:#4f46e5; font-size:0.82rem; padding:8px 13px; font-weight:700;"
-              title="Sync LTO OR Renewal logs with Supabase">
-              <i class="fa-solid fa-cloud-arrow-up"></i> Sync to Cloud
-            </button>
-            <button type="button" class="btn-primary" onclick="printLtoRenewalsKpiPdf()"
-              style="background:#d97706; font-size:0.82rem; padding:8px 14px; font-weight:700;"
-              title="Print or Save as PDF for KPI Attachment">
-              <i class="fa-solid fa-file-pdf"></i> Print KPI Attachment (PDF)
-            </button>
-            <button type="button" class="btn-primary" onclick="exportLtoRenewalsCSV()"
-              style="background:#0284c7; font-size:0.82rem; padding:8px 13px; font-weight:700;">
-              <i class="fa-solid fa-file-csv"></i> Export CSV
-            </button>
-            <button type="button" class="btn-primary" onclick="exportLtoRenewalsJSON()"
-              style="background:#1E355F; font-size:0.82rem; padding:8px 13px; font-weight:700;">
-              <i class="fa-solid fa-file-code"></i> Export JSON
-            </button>
-            <button type="button" class="btn-primary"
-              onclick="document.getElementById('ltoRenewalImportJsonInput')?.click()"
-              style="background:#0f766e; font-size:0.82rem; padding:8px 13px; font-weight:700;">
-              <i class="fa-solid fa-file-import"></i> Import JSON
-            </button>
-            <input type="file" id="ltoRenewalImportJsonInput" accept=".json,application/json" style="display:none;"
-              onchange="importLtoRenewalsJSON(event)">
-          </div>
-        </div>
-
-        <!-- Live Summary KPI Cards -->
-        <div class="asset-stats-grid">
-          <div class="asset-stat-card">
-            <div class="asset-stat-icon" style="background:#e0f2fe; color:#0369a1;"><i
-                class="fa-solid fa-file-circle-check"></i></div>
+        <div class="fleet-sched-shell">
+          <div class="fleet-sched-header">
             <div>
-              <div class="asset-stat-val" id="ltoRenStatTotal">0</div>
-              <div class="asset-stat-lbl">Total Renewal Logs</div>
+              <h1 class="fleet-sched-title">
+                <i class="fa-solid fa-file-shield" style="color:#f59e0b;"></i> LTO Registration &amp; OR Renewals Schedule
+              </h1>
+              <p class="fleet-sched-subtitle">
+                Company vehicle LTO Official Receipt renewals, fee breakdown, and compliance schedule synced to Supabase.
+              </p>
+            </div>
+            <div class="fleet-sched-actions">
+              <button type="button" class="fleet-sched-btn-icon" id="btnSyncLtoRenewalsCloud"
+                onclick="syncLocalLtoRenewalsToSupabase(true)" title="Sync LTO OR Renewal logs with Supabase">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+              </button>
+              <button type="button" class="fleet-sched-btn-icon" onclick="exportLtoRenewalsCSV()" title="Export CSV">
+                <i class="fa-solid fa-file-csv"></i>
+              </button>
+              <button type="button" class="fleet-sched-btn-icon" onclick="exportLtoRenewalsJSON()" title="Export JSON">
+                <i class="fa-solid fa-download"></i>
+              </button>
+              <button type="button" class="fleet-sched-btn-icon"
+                onclick="document.getElementById('ltoRenewalImportJsonInput')?.click()" title="Import JSON">
+                <i class="fa-solid fa-file-import"></i>
+              </button>
+              <input type="file" id="ltoRenewalImportJsonInput" accept=".json,application/json" style="display:none;"
+                onchange="importLtoRenewalsJSON(event)">
+              <button type="button" class="fleet-sched-btn-navy" onclick="printLtoRenewalsKpiPdf()"
+                title="Print or Save as PDF for KPI Attachment">
+                <i class="fa-solid fa-print"></i> Print KPI Report
+              </button>
+              <button type="button" class="fleet-sched-btn-gold" onclick="openLtoRenewalForm()">
+                <i class="fa-solid fa-plus"></i> Record LTO Renewal
+              </button>
             </div>
           </div>
-          <div class="asset-stat-card">
-            <div class="asset-stat-icon" style="background:#dcfce7; color:#15803d;"><i
-                class="fa-solid fa-circle-check"></i></div>
-            <div>
-              <div class="asset-stat-val" id="ltoRenStatRenewed" style="color:#15803d;">0</div>
-              <div class="asset-stat-lbl">Renewed (Active)</div>
+
+          <!-- 4 Clean KPI Cards (Building Maintenance Schedule Style) -->
+          <div class="fleet-sched-kpi-grid">
+            <div class="fleet-sched-kpi-card clickable" onclick="quickFilterLtoStatus('ALL')" title="Show all LTO renewal logs">
+              <div class="fleet-sched-kpi-lbl">TOTAL RENEWALS</div>
+              <div class="fleet-sched-kpi-val" id="ltoRenStatTotal">0</div>
+              <div class="fleet-sched-kpi-sub" id="ltoRenStatSpend">Total spend: ₱ 0.00</div>
+            </div>
+            <div class="fleet-sched-kpi-card clickable" onclick="quickFilterLtoStatus('Renewed')" title="Filter Renewed records">
+              <div class="fleet-sched-kpi-lbl">COMPLETED / RENEWED</div>
+              <div class="fleet-sched-kpi-val" id="ltoRenStatRenewed" style="color:#15803d;">0</div>
+              <div class="fleet-sched-kpi-sub">Marked renewed</div>
+            </div>
+            <div class="fleet-sched-kpi-card">
+              <div class="fleet-sched-kpi-lbl">COMPLIANCE RATE</div>
+              <div class="fleet-sched-kpi-val" id="ltoRenStatRate" style="color:#d97706;">0%</div>
+              <div class="fleet-sched-kpi-sub" id="ltoRenStatRateSub">0 completed of 0 target</div>
+            </div>
+            <div class="fleet-sched-kpi-card clickable" onclick="quickFilterLtoStatus('Expired / Overdue')" title="Filter Expiring / Overdue">
+              <div class="fleet-sched-kpi-lbl">DUE SOON / OVERDUE</div>
+              <div class="fleet-sched-kpi-val" id="ltoRenStatExpiring" style="color:#dc2626;">0</div>
+              <div class="fleet-sched-kpi-sub">Due ≤ 30 days or overdue</div>
             </div>
           </div>
-          <div class="asset-stat-card">
-            <div class="asset-stat-icon" style="background:#fef3c7; color:#b45309;"><i
-                class="fa-solid fa-clock-rotate-left"></i></div>
-            <div>
-              <div class="asset-stat-val" id="ltoRenStatExpiring" style="color:#b45309;">0</div>
-              <div class="asset-stat-lbl">Due ≤ 30 Days / Overdue</div>
-            </div>
-          </div>
-          <div class="asset-stat-card">
-            <div class="asset-stat-icon" style="background:#ede9fe; color:#6d28d9;"><i
-                class="fa-solid fa-peso-sign"></i></div>
-            <div>
-              <div class="asset-stat-val" id="ltoRenStatSpend" style="color:#6d28d9;">₱ 0.00</div>
-              <div class="asset-stat-lbl">Total Renewal Spend</div>
-            </div>
-          </div>
-        </div>
 
-        <!-- Inline Entry / Edit Form Card -->
-        <div class="data-card" id="ltoRenewalFormCard"
-          style="margin-bottom:20px; padding:22px; border:2px solid #e2e8f0;">
-          <div
-            style="display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid var(--primary); padding-bottom:12px; margin-bottom:16px; flex-wrap:wrap; gap:10px;">
-            <div>
-              <h3 id="ltoRenewalFormTitle"
-                style="margin:0; font-size:1.08rem; color:var(--primary); font-weight:800; display:flex; align-items:center; gap:8px;">
-                <i class="fa-solid fa-pen-to-square" style="color:var(--accent);"></i> Record LTO OR Renewal Entry
-              </h3>
-              <span style="font-size:0.76rem; color:var(--text-muted);">Select a registered company vehicle to auto-fill
-                plate, model, custodian, and renewal month, or type manually.</span>
-            </div>
-            <button type="button" id="btnResetLtoRenewalForm" onclick="resetLtoRenewalForm()"
-              style="padding:6px 12px; border:1px solid var(--border); border-radius:6px; background:white; color:#475569; font-size:0.78rem; font-weight:700; cursor:pointer;">
-              <i class="fa-solid fa-rotate-left"></i> Clear Form
-            </button>
-          </div>
-
-          <form id="ltoRenewalForm" onsubmit="saveLtoRenewalRecord(event)">
-            <input type="hidden" id="ltoRenEditId">
-
-            <div class="lto-ren-form-grid">
-              <!-- Row 1: Vehicle lookup & identity -->
-              <label class="lto-ren-field" style="grid-column: span 2;">
-                <span><i class="fa-solid fa-car" style="color:var(--accent);"></i> Quick Pick Company Vehicle</span>
-                <select id="ltoRenVehicleSelect" onchange="onLtoRenewalVehiclePicked(this.value)">
-                  <option value="">-- Select Registered Vehicle (or type manually below) --</option>
-                </select>
-              </label>
-
-              <label class="lto-ren-field">
-                <span><i class="fa-solid fa-id-badge" style="color:var(--accent);"></i> Plate No. *</span>
-                <input type="text" id="ltoRenPlateNo" required placeholder="e.g. NHM-3386"
-                  oninput="autoSuggestLtoRenewalMonthFromPlate(this.value)"
-                  style="font-family:monospace; font-weight:800; text-transform:uppercase; color:var(--primary);">
-              </label>
-
-              <label class="lto-ren-field">
-                <span><i class="fa-solid fa-barcode" style="color:var(--accent);"></i> Asset Code</span>
-                <input type="text" id="ltoRenAssetCode" placeholder="e.g. RII-202024-01">
-              </label>
-
-              <!-- Row 2: Vehicle model, Custodian, Dept, Renewal Month -->
-              <label class="lto-ren-field">
-                <span>Vehicle Make / Model</span>
-                <input type="text" id="ltoRenVehicleName" placeholder="e.g. TOYOTA INNOVA">
-              </label>
-
-              <label class="lto-ren-field">
-                <span>Custodian / Assignee</span>
-                <input type="text" id="ltoRenAssignee" placeholder="Assigned custodian or driver">
-              </label>
-
-              <label class="lto-ren-field">
-                <span>Project / Department</span>
-                <input type="text" id="ltoRenDeptProject" list="ltoRenDeptList" placeholder="e.g. HEAD OFFICE / 180MLD">
-                <datalist id="ltoRenDeptList"></datalist>
-              </label>
-
-              <label class="lto-ren-field">
-                <span>LTO Renewal Month</span>
-                <select id="ltoRenMonth">
-                  <option value="">-- Select Month --</option>
-                  <option value="JAN">JAN (Ending 1)</option>
-                  <option value="FEB">FEB (Ending 2)</option>
-                  <option value="MAR">MAR (Ending 3)</option>
-                  <option value="APR">APR (Ending 4)</option>
-                  <option value="MAY">MAY (Ending 5)</option>
-                  <option value="JUN">JUN (Ending 6)</option>
-                  <option value="JUL">JUL (Ending 7)</option>
-                  <option value="AUG">AUG (Ending 8)</option>
-                  <option value="SEP">SEP (Ending 9)</option>
-                  <option value="OCT">OCT (Ending 0)</option>
-                  <option value="NOV">NOV</option>
-                  <option value="DEC">DEC</option>
-                </select>
-              </label>
-
-              <!-- Row 3: Official Receipt & Dates -->
-              <label class="lto-ren-field">
-                <span><i class="fa-solid fa-receipt" style="color:#0284c7;"></i> LTO OR No. *</span>
-                <input type="text" id="ltoRenOrNo" required placeholder="e.g. OR-2026-1234567"
-                  style="font-family:monospace; font-weight:700; color:#0369a1;">
-              </label>
-
-              <label class="lto-ren-field">
-                <span>LTO CR No.</span>
-                <input type="text" id="ltoRenCrNo" placeholder="e.g. CR-45829103" style="font-family:monospace;">
-              </label>
-
-              <label class="lto-ren-field">
-                <span style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                  <span><i class="fa-regular fa-calendar-check" style="color:#16a34a;"></i> Renewal Date *</span>
-                  <span id="ltoRenDatePreview"
-                    style="font-family:monospace; color:#0369a1; font-weight:800; text-transform:none;"></span>
-                </span>
-                <input type="date" id="ltoRenDate" required onchange="onLtoRenewalDateChanged(this.value)">
-              </label>
-
-              <label class="lto-ren-field">
-                <span style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
-                  <span><i class="fa-regular fa-calendar-xmark" style="color:#ef4444;"></i> Next Expiry Date</span>
-                  <span id="ltoRenExpiryDatePreview"
-                    style="font-family:monospace; color:#b45309; font-weight:800; text-transform:none;"></span>
-                </span>
-                <input type="date" id="ltoRenExpiryDate" onchange="updateLtoRenewalDatePreviews()">
-              </label>
-
-              <!-- Row 4: Fee Breakdown & Auto Total -->
-              <label class="lto-ren-field">
-                <span>LTO MVUC / Reg Fee (₱)</span>
-                <input type="number" id="ltoRenMvucFee" min="0" step="0.01" placeholder="0.00"
-                  oninput="calcLtoRenewalTotal()" style="text-align:right;">
-              </label>
-
-              <label class="lto-ren-field">
-                <span>CTPL / Insurance (₱)</span>
-                <input type="number" id="ltoRenInsuranceFee" min="0" step="0.01" placeholder="0.00"
-                  oninput="calcLtoRenewalTotal()" style="text-align:right;">
-              </label>
-
-              <label class="lto-ren-field">
-                <span>PMVIC / Emission (₱)</span>
-                <input type="number" id="ltoRenEmissionFee" min="0" step="0.01" placeholder="0.00"
-                  oninput="calcLtoRenewalTotal()" style="text-align:right;">
-              </label>
-
-              <label class="lto-ren-field">
-                <span>Other / Penalty Fees (₱)</span>
-                <input type="number" id="ltoRenOtherFees" min="0" step="0.01" placeholder="0.00"
-                  oninput="calcLtoRenewalTotal()" style="text-align:right;">
-              </label>
-
-              <!-- Row 5: Branch, Processed By, RFP Ref, Status -->
-              <label class="lto-ren-field">
-                <span>LTO Branch / Office</span>
-                <input type="text" id="ltoRenBranch" placeholder="e.g. LTO Quezon City / East Ave">
-              </label>
-
-              <label class="lto-ren-field">
-                <span>Processed By (Liaison / Staff)</span>
-                <input type="text" id="ltoRenProcessedBy" placeholder="e.g. Mark Edgar Tomagan">
-              </label>
-
-              <label class="lto-ren-field">
-                <span>RFP / Payment Ref #</span>
-                <input type="text" id="ltoRenRfpRef" placeholder="e.g. RFP - 37940">
-              </label>
-
-              <label class="lto-ren-field">
-                <span>Renewal Status *</span>
-                <select id="ltoRenStatus" required style="font-weight:700;">
-                  <option value="Renewed">Renewed</option>
-                  <option value="In Process">In Process</option>
-                  <option value="For Renewal">For Renewal</option>
-                  <option value="Expired / Overdue">Expired / Overdue</option>
-                </select>
-              </label>
-
-              <!-- Row 6: Remarks -->
-              <label class="lto-ren-field" style="grid-column: span 4;">
-                <span>Remarks / Notes</span>
-                <input type="text" id="ltoRenRemarks"
-                  placeholder="Optional details (e.g., MV inspection passed, original OR filed at HRAD)...">
-              </label>
-            </div>
-
-            <!-- Footer Total & Submit Bar -->
+          <!-- Collapsible Record / Edit Form Drawer (Hidden Until Clicked) -->
+          <div class="fleet-sched-form-drawer" id="ltoRenewalFormCard" style="display:none;">
             <div
-              style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-top:16px; padding-top:14px; border-top:1px dashed var(--border);">
-              <label
-                style="display:inline-flex; align-items:center; gap:7px; font-size:0.8rem; font-weight:600; color:var(--text-main); cursor:pointer;">
-                <input type="checkbox" id="ltoRenUpdateVehicleToggle" class="rfp-select-checkbox" checked>
-                Also update LTO CR/OR No. &amp; Renewal Month in <strong>List of Company Vehicles</strong>
-              </label>
-
-              <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-                <div class="rr-total-box" style="padding:8px 14px;">
-                  <span class="lbl" style="font-size:0.74rem;">Total Renewal Cost:</span>
-                  <span class="val" id="ltoRenTotalDisplay" style="font-size:1.15rem;">₱ 0.00</span>
-                </div>
-                <button type="submit" id="btnSaveLtoRenewal" class="btn-primary"
-                  style="padding:10px 22px; font-size:0.85rem; font-weight:700; background:#16a34a;">
-                  <i class="fa-solid fa-floppy-disk"></i> Save LTO OR Renewal Log
+              style="display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #cbd5e1; padding-bottom:10px; margin-bottom:14px; flex-wrap:wrap; gap:10px;">
+              <div>
+                <h3 id="ltoRenewalFormTitle"
+                  style="margin:0; font-size:1rem; color:var(--primary); font-weight:800; display:flex; align-items:center; gap:8px;">
+                  <i class="fa-solid fa-pen-to-square" style="color:var(--accent);"></i> Record LTO OR Renewal Entry
+                </h3>
+                <span style="font-size:0.76rem; color:var(--text-muted);">Select a registered company vehicle to auto-fill
+                  plate, model, custodian, and renewal month, or type manually.</span>
+              </div>
+              <div style="display:flex; gap:8px;">
+                <button type="button" id="btnResetLtoRenewalForm" onclick="resetLtoRenewalForm()"
+                  class="fleet-sched-row-btn">
+                  <i class="fa-solid fa-rotate-left"></i> Clear
+                </button>
+                <button type="button" onclick="closeLtoRenewalForm()" class="fleet-sched-row-btn">
+                  <i class="fa-solid fa-xmark"></i> Close
                 </button>
               </div>
             </div>
-          </form>
-        </div>
 
-        <!-- Master LTO OR Renewals Log Table Card -->
-        <div class="data-card" style="padding:22px;">
-          <div class="lto-ren-filter-bar">
-            <input type="search" id="ltoRenSearchInput" aria-label="Search LTO OR renewals"
-              placeholder="Search plate #, vehicle, LTO OR/CR #, assignee, branch, RFP #..."
-              oninput="filterLtoRenewals()">
-            <select id="ltoRenFilterMonth" aria-label="Filter by renewal month" onchange="filterLtoRenewals()">
-              <option value="ALL">All Renewal Months</option>
-              <option value="JAN">JAN</option>
-              <option value="FEB">FEB</option>
-              <option value="MAR">MAR</option>
-              <option value="APR">APR</option>
-              <option value="MAY">MAY</option>
-              <option value="JUN">JUN</option>
-              <option value="JUL">JUL</option>
-              <option value="AUG">AUG</option>
-              <option value="SEP">SEP</option>
-              <option value="OCT">OCT</option>
-              <option value="NOV">NOV</option>
-              <option value="DEC">DEC</option>
-            </select>
-            <select id="ltoRenFilterStatus" aria-label="Filter by status" onchange="filterLtoRenewals()">
-              <option value="ALL">All Statuses</option>
-              <option value="Renewed">Renewed</option>
-              <option value="In Process">In Process</option>
-              <option value="For Renewal">For Renewal</option>
-              <option value="Expired / Overdue">Expired / Overdue</option>
-            </select>
-            <select id="ltoRenFilterYear" aria-label="Filter by renewal year" onchange="filterLtoRenewals()">
-              <option value="ALL">All Years</option>
-            </select>
+            <form id="ltoRenewalForm" onsubmit="saveLtoRenewalRecord(event)">
+              <input type="hidden" id="ltoRenEditId">
+
+              <div class="lto-ren-form-grid">
+                <label class="lto-ren-field" style="grid-column: span 2;">
+                  <span><i class="fa-solid fa-car" style="color:var(--accent);"></i> Quick Pick Company Vehicle</span>
+                  <select id="ltoRenVehicleSelect" onchange="onLtoRenewalVehiclePicked(this.value)">
+                    <option value="">-- Select Registered Vehicle (or type manually below) --</option>
+                  </select>
+                </label>
+
+                <label class="lto-ren-field">
+                  <span><i class="fa-solid fa-id-badge" style="color:var(--accent);"></i> Plate No. *</span>
+                  <input type="text" id="ltoRenPlateNo" required placeholder="e.g. NHM-3386"
+                    oninput="autoSuggestLtoRenewalMonthFromPlate(this.value)"
+                    style="font-family:monospace; font-weight:800; text-transform:uppercase; color:var(--primary);">
+                </label>
+
+                <label class="lto-ren-field">
+                  <span><i class="fa-solid fa-barcode" style="color:var(--accent);"></i> Asset Code</span>
+                  <input type="text" id="ltoRenAssetCode" placeholder="e.g. RII-202024-01">
+                </label>
+
+                <label class="lto-ren-field">
+                  <span>Vehicle Make / Model</span>
+                  <input type="text" id="ltoRenVehicleName" placeholder="e.g. TOYOTA INNOVA">
+                </label>
+
+                <label class="lto-ren-field">
+                  <span>Custodian / Assignee</span>
+                  <input type="text" id="ltoRenAssignee" placeholder="Assigned custodian or driver">
+                </label>
+
+                <label class="lto-ren-field">
+                  <span>Project / Department</span>
+                  <input type="text" id="ltoRenDeptProject" list="ltoRenDeptList" placeholder="e.g. HEAD OFFICE / 180MLD">
+                  <datalist id="ltoRenDeptList"></datalist>
+                </label>
+
+                <label class="lto-ren-field">
+                  <span>LTO Renewal Month</span>
+                  <select id="ltoRenMonth">
+                    <option value="">-- Select Month --</option>
+                    <option value="JAN">JAN (Ending 1)</option>
+                    <option value="FEB">FEB (Ending 2)</option>
+                    <option value="MAR">MAR (Ending 3)</option>
+                    <option value="APR">APR (Ending 4)</option>
+                    <option value="MAY">MAY (Ending 5)</option>
+                    <option value="JUN">JUN (Ending 6)</option>
+                    <option value="JUL">JUL (Ending 7)</option>
+                    <option value="AUG">AUG (Ending 8)</option>
+                    <option value="SEP">SEP (Ending 9)</option>
+                    <option value="OCT">OCT (Ending 0)</option>
+                    <option value="NOV">NOV</option>
+                    <option value="DEC">DEC</option>
+                  </select>
+                </label>
+
+                <label class="lto-ren-field">
+                  <span><i class="fa-solid fa-receipt" style="color:#0284c7;"></i> LTO OR No. *</span>
+                  <input type="text" id="ltoRenOrNo" required placeholder="e.g. OR-2026-1234567"
+                    style="font-family:monospace; font-weight:700; color:#0369a1;">
+                </label>
+
+                <label class="lto-ren-field">
+                  <span>LTO CR No.</span>
+                  <input type="text" id="ltoRenCrNo" placeholder="e.g. CR-45829103" style="font-family:monospace;">
+                </label>
+
+                <label class="lto-ren-field">
+                  <span style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <span><i class="fa-regular fa-calendar-check" style="color:#16a34a;"></i> Renewal Date *</span>
+                    <span id="ltoRenDatePreview"
+                      style="font-family:monospace; color:#0369a1; font-weight:800; text-transform:none;"></span>
+                  </span>
+                  <input type="date" id="ltoRenDate" required onchange="onLtoRenewalDateChanged(this.value)">
+                </label>
+
+                <label class="lto-ren-field">
+                  <span style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                    <span><i class="fa-regular fa-calendar-xmark" style="color:#ef4444;"></i> Next Expiry Date</span>
+                    <span id="ltoRenExpiryDatePreview"
+                      style="font-family:monospace; color:#b45309; font-weight:800; text-transform:none;"></span>
+                  </span>
+                  <input type="date" id="ltoRenExpiryDate" onchange="updateLtoRenewalDatePreviews()">
+                </label>
+
+                <label class="lto-ren-field">
+                  <span>LTO MVUC / Reg Fee (₱)</span>
+                  <input type="number" id="ltoRenMvucFee" min="0" step="0.01" placeholder="0.00"
+                    oninput="calcLtoRenewalTotal()" style="text-align:right;">
+                </label>
+
+                <label class="lto-ren-field">
+                  <span>CTPL / Insurance (₱)</span>
+                  <input type="number" id="ltoRenInsuranceFee" min="0" step="0.01" placeholder="0.00"
+                    oninput="calcLtoRenewalTotal()" style="text-align:right;">
+                </label>
+
+                <label class="lto-ren-field">
+                  <span>PMVIC / Emission (₱)</span>
+                  <input type="number" id="ltoRenEmissionFee" min="0" step="0.01" placeholder="0.00"
+                    oninput="calcLtoRenewalTotal()" style="text-align:right;">
+                </label>
+
+                <label class="lto-ren-field">
+                  <span>Other / Penalty Fees (₱)</span>
+                  <input type="number" id="ltoRenOtherFees" min="0" step="0.01" placeholder="0.00"
+                    oninput="calcLtoRenewalTotal()" style="text-align:right;">
+                </label>
+
+                <label class="lto-ren-field">
+                  <span>LTO Branch / Office</span>
+                  <input type="text" id="ltoRenBranch" placeholder="e.g. LTO Quezon City / East Ave">
+                </label>
+
+                <label class="lto-ren-field">
+                  <span>Processed By (Liaison / Staff)</span>
+                  <input type="text" id="ltoRenProcessedBy" placeholder="e.g. Mark Edgar Tomagan">
+                </label>
+
+                <label class="lto-ren-field">
+                  <span>RFP / Payment Ref #</span>
+                  <input type="text" id="ltoRenRfpRef" placeholder="e.g. RFP - 37940">
+                </label>
+
+                <label class="lto-ren-field">
+                  <span>Renewal Status *</span>
+                  <select id="ltoRenStatus" required style="font-weight:700;">
+                    <option value="Renewed">Renewed</option>
+                    <option value="In Process">In Process</option>
+                    <option value="For Renewal">For Renewal</option>
+                    <option value="Expired / Overdue">Expired / Overdue</option>
+                  </select>
+                </label>
+
+                <label class="lto-ren-field" style="grid-column: span 4;">
+                  <span>Remarks / Notes</span>
+                  <input type="text" id="ltoRenRemarks"
+                    placeholder="Optional details (e.g., MV inspection passed, original OR filed at HRAD)...">
+                </label>
+              </div>
+
+              <div
+                style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; margin-top:16px; padding-top:14px; border-top:1px dashed var(--border);">
+                <label
+                  style="display:inline-flex; align-items:center; gap:7px; font-size:0.8rem; font-weight:600; color:var(--text-main); cursor:pointer;">
+                  <input type="checkbox" id="ltoRenUpdateVehicleToggle" class="rfp-select-checkbox" checked>
+                  Also update LTO CR/OR No. &amp; Renewal Month in <strong>List of Company Vehicles</strong>
+                </label>
+
+                <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
+                  <div class="rr-total-box" style="padding:7px 14px;">
+                    <span class="lbl" style="font-size:0.74rem;">Total Renewal Cost:</span>
+                    <span class="val" id="ltoRenTotalDisplay" style="font-size:1.1rem;">₱ 0.00</span>
+                  </div>
+                  <button type="button" class="fleet-sched-row-btn" onclick="closeLtoRenewalForm()" style="padding:9px 14px;">Cancel</button>
+                  <button type="submit" id="btnSaveLtoRenewal" class="fleet-sched-btn-navy" style="background:#16a34a;">
+                    <i class="fa-solid fa-floppy-disk"></i> Save LTO OR Renewal Log
+                  </button>
+                </div>
+              </div>
+            </form>
           </div>
 
-          <div
-            style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px; font-size:0.8rem;">
-            <span id="ltoRenResultCount" style="font-weight:700; color:var(--primary);">Showing 0 renewal log(s)</span>
-            <span id="ltoRenCloudStatusBadge" style="font-size:0.76rem; color:var(--text-muted);">Ready</span>
+          <!-- Single-Row Filter Bar + Soft Blue Count Pill -->
+          <div class="fleet-sched-toolbar">
+            <div class="fleet-sched-filters">
+              <div class="fleet-sched-search-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="ltoRenSearchInput" aria-label="Search LTO OR renewals"
+                  placeholder="Search plate #, vehicle, OR #, custodian, branch..." oninput="filterLtoRenewals()">
+              </div>
+              <select id="ltoRenFilterMonth" aria-label="Filter by renewal month" onchange="filterLtoRenewals()">
+                <option value="ALL">All months</option>
+                <option value="JAN">January</option>
+                <option value="FEB">February</option>
+                <option value="MAR">March</option>
+                <option value="APR">April</option>
+                <option value="MAY">May</option>
+                <option value="JUN">June</option>
+                <option value="JUL">July</option>
+                <option value="AUG">August</option>
+                <option value="SEP">September</option>
+                <option value="OCT">October</option>
+                <option value="NOV">November</option>
+                <option value="DEC">December</option>
+              </select>
+              <select id="ltoRenFilterStatus" aria-label="Filter by status" onchange="filterLtoRenewals()">
+                <option value="ALL">All statuses</option>
+                <option value="Renewed">Renewed</option>
+                <option value="In Process">In Process</option>
+                <option value="For Renewal">For Renewal</option>
+                <option value="Expired / Overdue">Expired / Overdue</option>
+              </select>
+              <select id="ltoRenFilterYear" aria-label="Filter by renewal year" onchange="filterLtoRenewals()">
+                <option value="ALL">All years</option>
+              </select>
+            </div>
+            <span id="ltoRenCountPill" class="fleet-sched-count-pill">0 of 0 renewals</span>
           </div>
 
-          <div tabindex="0" role="region" aria-labelledby="ltoRenewalsTableCaption" class="asset-table-wrapper">
-            <table class="asset-registry-table" style="min-width:1150px;">
-              <caption id="ltoRenewalsTableCaption" class="sr-only">LTO Official Receipt and Vehicle Registration
-                Renewal Logs</caption>
+          <div class="fleet-sched-subbar">
+            <span id="ltoRenResultCount">0 renewed • Subtotal: ₱ 0.00</span>
+            <span id="ltoRenCloudStatusBadge" style="font-size:0.76rem;">Ready</span>
+          </div>
+
+          <!-- Clean Scrollable Table -->
+          <div tabindex="0" role="region" aria-labelledby="ltoRenewalsTableCaption" class="fleet-sched-table-wrap">
+            <table class="fleet-sched-table">
+              <caption id="ltoRenewalsTableCaption" class="sr-only">LTO Official Receipt and Vehicle Registration Renewal Logs</caption>
               <thead>
                 <tr>
-                  <th style="width:155px;">Plate No. &amp; Vehicle</th>
+                  <th style="width:160px;">Plate No. &amp; Vehicle</th>
                   <th style="width:165px;">LTO OR / CR No.</th>
-                  <th style="width:165px;">Renewal &amp; Expiry</th>
-                  <th style="width:170px;">Custodian &amp; Dept</th>
-                  <th style="width:160px; text-align:right;">Fees &amp; Total (₱)</th>
-                  <th style="min-width:175px;">Branch / Processed By</th>
-                  <th style="width:125px; text-align:center;">Status</th>
-                  <th style="width:130px; text-align:center;">Actions</th>
+                  <th style="width:120px;">Renewal Date</th>
+                  <th style="width:125px;">Next Expiry</th>
+                  <th style="width:165px;">Custodian &amp; Dept</th>
+                  <th style="width:140px; text-align:right;">Fees &amp; Total (₱)</th>
+                  <th style="min-width:155px;">Branch &amp; Remarks</th>
+                  <th style="width:120px;">Status</th>
+                  <th style="width:155px; text-align:center;">Action</th>
                 </tr>
               </thead>
               <tbody id="ltoRenewalsTableBody">
                 <tr>
-                  <td colspan="8" style="text-align:center; padding:32px; color:#64748b;">
+                  <td colspan="9" style="text-align:center; padding:32px; color:#64748b;">
                     <i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i> Loading LTO OR renewal logs...
                   </td>
                 </tr>
@@ -8083,250 +8438,243 @@
 
       <!-- VEHICLE INSURANCE MONITORING VIEW -->
       <div id="view-vehicle-insurance" class="view-section">
-        <div class="page-header"
-          style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px; margin-bottom:18px;">
-          <div>
-            <h1 style="margin:0;"><i class="fa-solid fa-shield-halved" style="color:var(--accent);"></i> Vehicle Insurance Monitoring</h1>
-            <p style="margin:4px 0 0; color:var(--text-muted); font-size:0.86rem;">
-              Comprehensive &amp; CTPL policy registry, expiry radar, renewal history, and KPI attachments synced across all accounts.
-            </p>
-          </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-            <button type="button" id="btnVehInsToggleForm" class="btn-primary" onclick="openVehicleInsuranceForm()"
-              style="padding:8px 14px; font-size:0.8rem; background:#16a34a; font-weight:700;">
-              <i class="fa-solid fa-plus"></i> Record Policy
-            </button>
-            <button type="button" id="btnSyncVehInsCloud" class="btn-primary" onclick="syncVehicleInsuranceToSupabase()"
-              style="padding:8px 14px; font-size:0.8rem; background:#6366f1; font-weight:700;">
-              <i class="fa-solid fa-cloud-arrow-up"></i> Sync Cloud
-            </button>
-            <button type="button" class="btn-primary" onclick="printVehicleInsuranceKpiPdf()"
-              style="padding:8px 14px; font-size:0.8rem; background:#d97706; font-weight:700;">
-              <i class="fa-solid fa-file-pdf"></i> Print KPI Attachment (PDF)
-            </button>
-            <button type="button" class="btn-primary" onclick="exportVehicleInsuranceCSV()"
-              style="padding:8px 14px; font-size:0.8rem; background:#0284c7; font-weight:700;">
-              <i class="fa-solid fa-file-csv"></i> Export CSV
-            </button>
-            <button type="button" class="btn-primary" onclick="exportVehicleInsuranceJSON()"
-              style="padding:8px 14px; font-size:0.8rem; background:#0f172a; font-weight:700;">
-              <i class="fa-solid fa-download"></i> Export JSON
-            </button>
-          </div>
-        </div>
-
-        <!-- Live Insurance Compliance Radar KPI Cards -->
-        <div class="lto-ren-stat-grid" style="grid-template-columns: repeat(5, minmax(0, 1fr));">
-          <div class="lto-ren-stat" style="border-left-color:#16a34a; cursor:pointer;" onclick="quickFilterVehInsStatus('ACTIVE')" title="Click to filter Active policies">
-            <div class="lbl">Active Insured (&gt;60d)</div>
-            <div class="val" id="vehInsStatActive" style="color:#15803d;">0</div>
-            <div class="sub">Valid comprehensive units</div>
-          </div>
-          <div class="lto-ren-stat" style="border-left-color:#d97706; cursor:pointer;" onclick="quickFilterVehInsStatus('EXPIRING_60')" title="Click to filter Expiring Soon">
-            <div class="lbl">Expiring Soon (&le;60d)</div>
-            <div class="val" id="vehInsStatExpiring" style="color:#b45309;">0</div>
-            <div class="sub">Process renewal now</div>
-          </div>
-          <div class="lto-ren-stat" style="border-left-color:#dc2626; cursor:pointer;" onclick="quickFilterVehInsStatus('EXPIRED')" title="Click to filter Expired policies">
-            <div class="lbl">Expired / Overdue</div>
-            <div class="val" id="vehInsStatExpired" style="color:#b91c1c;">0</div>
-            <div class="sub">Needs urgent renewal check</div>
-          </div>
-          <div class="lto-ren-stat" style="border-left-color:#0284c7;">
-            <div class="lbl">Active Annual Premiums</div>
-            <div class="val" id="vehInsStatTotalPrem" style="color:#0369a1; font-size:1.2rem;">&#8369;0.00</div>
-            <div class="sub" id="vehInsStatPremSub">Current active policies</div>
-          </div>
-          <div class="lto-ren-stat" style="border-left-color:#64748b; cursor:pointer;" onclick="quickFilterVehInsStatus('UNINSURED')" title="Click to filter Uninsured / Blank">
-            <div class="lbl">Uninsured / CTPL Only</div>
-            <div class="val" id="vehInsStatUninsured" style="color:#475569;">0</div>
-            <div class="sub">Motorcycles / blank policies</div>
-          </div>
-        </div>
-
-        <!-- Collapsible Record / Renew Policy Form -->
-        <div id="vehInsFormWrap" class="data-card" style="display:none; padding:22px; margin-bottom:20px;">
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:16px;">
+        <div class="fleet-sched-shell">
+          <div class="fleet-sched-header">
             <div>
-              <h3 id="vehInsFormTitle" style="margin:0; font-size:1.05rem; color:var(--primary); display:flex; align-items:center; gap:8px;">
-                <i class="fa-solid fa-plus-circle" style="color:#16a34a;"></i> Record Vehicle Insurance Policy
-              </h3>
-              <span style="font-size:0.78rem; color:var(--text-muted);">
-                Pick a vehicle to auto-fill details, or click <strong>Renew</strong> on an existing row to add next year's policy while keeping full history.
-              </span>
+              <h1 class="fleet-sched-title">
+                <i class="fa-solid fa-shield-halved" style="color:#f59e0b;"></i> Vehicle Insurance Schedule
+              </h1>
+              <p class="fleet-sched-subtitle">
+                Comprehensive &amp; CTPL motor insurance policies, expiry tracking, and renewals synced to Supabase.
+              </p>
             </div>
-            <button type="button" onclick="closeVehicleInsuranceForm()"
-              style="padding:6px 12px; border:1px solid var(--border); border-radius:6px; background:white; color:#475569; font-size:0.78rem; font-weight:600; cursor:pointer;">
-              <i class="fa-solid fa-xmark"></i> Close Form
-            </button>
-          </div>
-
-          <form id="vehInsForm" onsubmit="saveVehicleInsuranceForm(event)">
-            <input type="hidden" id="vehInsEditId" value="">
-            <div class="lto-ren-form-grid">
-              <label class="lto-ren-field" style="grid-column: span 2;">
-                Quick Pick Company Vehicle
-                <select id="vehInsVehiclePicker" onchange="onVehInsVehicleSelected()">
-                  <option value="">-- Select from Fleet / Existing Vehicles (or type manually) --</option>
-                </select>
-              </label>
-              <label class="lto-ren-field">
-                Plate No. *
-                <input type="text" id="vehInsPlateNo" required placeholder="e.g. NHM-3386" style="font-family:monospace; font-weight:700; text-transform:uppercase;">
-              </label>
-              <label class="lto-ren-field">
-                CS / MV File No.
-                <input type="text" id="vehInsCsNo" placeholder="e.g. S9A101 (optional)" style="font-family:monospace; text-transform:uppercase;">
-              </label>
-
-              <label class="lto-ren-field">
-                Car User / Assignee *
-                <input type="text" id="vehInsCarUser" required placeholder="e.g. HRAD / Employee Name">
-              </label>
-              <label class="lto-ren-field">
-                Department / Project
-                <input type="text" id="vehInsDept" placeholder="e.g. HRAD, 180MLD, QCESNP2">
-              </label>
-              <label class="lto-ren-field">
-                Vehicle Make &amp; Model *
-                <input type="text" id="vehInsMakeModel" required placeholder="e.g. 2024 Toyota Innova 2.8 E DSL AT">
-              </label>
-              <label class="lto-ren-field">
-                Year Model
-                <input type="text" id="vehInsYearModel" placeholder="e.g. 2024">
-              </label>
-
-              <label class="lto-ren-field">
-                Insurance Company
-                <input type="text" id="vehInsCompany" list="vehInsCompanyList" placeholder="e.g. FPG Insurance Co., Inc.">
-                <datalist id="vehInsCompanyList">
-                  <option value="FPG Insurance Co., Inc.">
-                  <option value="Standard Insurance Co., Inc.">
-                  <option value="Peoples General Insurance Corp.">
-                  <option value="PhilBritish Insurance">
-                  <option value="OONA Insurance">
-                  <option value="AXA Philippines Life and General Insurance">
-                  <option value="Malayan Insurance Co., Inc.">
-                  <option value="Milestone Guaranty &amp; Assurance Corp.">
-                </datalist>
-              </label>
-              <label class="lto-ren-field">
-                Policy Number
-                <input type="text" id="vehInsPolicyNo" placeholder="Optional policy #" style="font-family:monospace;">
-              </label>
-              <label class="lto-ren-field">
-                Coverage Type
-                <select id="vehInsCoverage">
-                  <option value="Comprehensive">Comprehensive</option>
-                  <option value="CTPL Only">CTPL Only</option>
-                  <option value="Uninsured / CTPL Only">Uninsured / CTPL Only</option>
-                </select>
-              </label>
-              <label class="lto-ren-field">
-                Annual Premium (&#8369;)
-                <input type="number" id="vehInsPremium" step="0.01" min="0" value="0.00" placeholder="0.00">
-              </label>
-
-              <label class="lto-ren-field">
-                <span>Policy Start Date <small id="vehInsStartDatePreview" style="color:var(--primary); font-family:monospace; font-weight:700; margin-left:6px;"></small></span>
-                <input type="date" id="vehInsStartDate" onchange="onVehInsStartDateChanged()">
-              </label>
-              <label class="lto-ren-field">
-                <span>Expiration Date <small id="vehInsExpiryDatePreview" style="color:var(--primary); font-family:monospace; font-weight:700; margin-left:6px;"></small></span>
-                <input type="date" id="vehInsExpiryDate" onchange="updateVehInsDatePreviews()">
-              </label>
-              <label class="lto-ren-field">
-                RFP / Payment Ref #
-                <input type="text" id="vehInsRfpRef" placeholder="e.g. RFP-38240">
-              </label>
-              <label class="lto-ren-field">
-                Asset Code
-                <input type="text" id="vehInsAssetCode" placeholder="Optional RII Asset Code" style="font-family:monospace;">
-              </label>
-
-              <label class="lto-ren-field" style="grid-column: span 4;">
-                Remarks / Notes
-                <input type="text" id="vehInsRemarks" placeholder="Optional coverage notes, deductible, claims, or pending billing remarks...">
-              </label>
-            </div>
-
-            <div style="display:flex; justify-content:flex-end; align-items:center; gap:10px; margin-top:16px; padding-top:14px; border-top:1px dashed var(--border);">
-              <button type="button" class="btn-secondary" onclick="closeVehicleInsuranceForm()" style="padding:9px 18px; font-size:0.84rem;">Cancel</button>
-              <button type="submit" id="btnSaveVehInsPolicy" class="btn-primary"
-                style="padding:9px 22px; font-size:0.85rem; background:#16a34a; font-weight:700;">
-                <i class="fa-solid fa-floppy-disk"></i> Save Insurance Policy
+            <div class="fleet-sched-actions">
+              <button type="button" id="btnSyncVehInsCloud" class="fleet-sched-btn-icon"
+                onclick="syncVehicleInsuranceToSupabase()" title="Sync Vehicle Insurance with Supabase">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+              </button>
+              <button type="button" class="fleet-sched-btn-icon" onclick="exportVehicleInsuranceCSV()" title="Export CSV">
+                <i class="fa-solid fa-file-csv"></i>
+              </button>
+              <button type="button" class="fleet-sched-btn-icon" onclick="exportVehicleInsuranceJSON()" title="Export JSON">
+                <i class="fa-solid fa-download"></i>
+              </button>
+              <button type="button" class="fleet-sched-btn-navy" onclick="printVehicleInsuranceKpiPdf()">
+                <i class="fa-solid fa-print"></i> Print KPI Report
+              </button>
+              <button type="button" id="btnVehInsToggleForm" class="fleet-sched-btn-gold" onclick="openVehicleInsuranceForm()">
+                <i class="fa-solid fa-plus"></i> Record Policy
               </button>
             </div>
-          </form>
-        </div>
-
-        <!-- Master Vehicle Insurance Table Card -->
-        <div class="data-card" style="padding:20px;">
-          <div class="lto-ren-filter-bar" style="grid-template-columns: 2fr 1.2fr 1.1fr 1fr;">
-            <input type="search" id="vehInsSearchInput" aria-label="Search vehicle insurance"
-              placeholder="Search plate #, car user, vehicle model, insurer, policy #..." oninput="filterVehicleInsurance()">
-            <select id="vehInsFilterInsurer" aria-label="Filter by insurance company" onchange="filterVehicleInsurance()">
-              <option value="ALL">All Insurance Companies</option>
-            </select>
-            <select id="vehInsFilterStatus" aria-label="Filter by policy status" onchange="filterVehicleInsurance()">
-              <option value="ALL">All Statuses</option>
-              <option value="EXPIRED">Expired / Overdue</option>
-              <option value="EXPIRING_30">Expiring &le; 30 Days</option>
-              <option value="EXPIRING_60">Expiring &le; 60 Days</option>
-              <option value="ACTIVE">Active (&gt; 60 Days)</option>
-              <option value="UNINSURED">Uninsured / No Expiry</option>
-            </select>
-            <select id="vehInsFilterExpMonth" aria-label="Filter by expiration month" onchange="filterVehicleInsurance()">
-              <option value="ALL">All Expiry Months</option>
-              <option value="01">January</option>
-              <option value="02">February</option>
-              <option value="03">March</option>
-              <option value="04">April</option>
-              <option value="05">May</option>
-              <option value="06">June</option>
-              <option value="07">July</option>
-              <option value="08">August</option>
-              <option value="09">September</option>
-              <option value="10">October</option>
-              <option value="11">November</option>
-              <option value="12">December</option>
-            </select>
           </div>
 
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; font-size:0.8rem;">
+          <!-- 4 Clean KPI Cards (Building Maintenance Schedule Style) -->
+          <div class="fleet-sched-kpi-grid">
+            <div class="fleet-sched-kpi-card clickable" onclick="quickFilterVehInsStatus('ALL')" title="Show all monitored vehicles">
+              <div class="fleet-sched-kpi-lbl">MONITORED VEHICLES</div>
+              <div class="fleet-sched-kpi-val" id="vehInsStatTotal">0</div>
+              <div class="fleet-sched-kpi-sub" id="vehInsStatTotalPrem">Active premiums: ₱0.00</div>
+            </div>
+            <div class="fleet-sched-kpi-card clickable" onclick="quickFilterVehInsStatus('ACTIVE')" title="Filter Active insured policies">
+              <div class="fleet-sched-kpi-lbl">ACTIVE INSURED</div>
+              <div class="fleet-sched-kpi-val" id="vehInsStatActive" style="color:#15803d;">0</div>
+              <div class="fleet-sched-kpi-sub" id="vehInsStatPremSub">Valid policies (&gt;60d)</div>
+            </div>
+            <div class="fleet-sched-kpi-card">
+              <div class="fleet-sched-kpi-lbl">COVERAGE RATE</div>
+              <div class="fleet-sched-kpi-val" id="vehInsStatRate" style="color:#d97706;">0%</div>
+              <div class="fleet-sched-kpi-sub" id="vehInsStatRateSub">0 insured of 0 insured target</div>
+            </div>
+            <div class="fleet-sched-kpi-card clickable" onclick="quickFilterVehInsStatus('EXPIRED')" title="Filter Expired / Overdue policies">
+              <div class="fleet-sched-kpi-lbl">EXPIRING / EXPIRED</div>
+              <div class="fleet-sched-kpi-val" id="vehInsStatOverdue" style="color:#dc2626;">0</div>
+              <div class="fleet-sched-kpi-sub" id="vehInsStatOverdueSub">0 expired • 0 due ≤60d</div>
+            </div>
+          </div>
+
+          <!-- Collapsible Record / Renew Policy Form Drawer (Hidden Until Clicked) -->
+          <div id="vehInsFormWrap" class="fleet-sched-form-drawer" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid #cbd5e1; padding-bottom:10px; margin-bottom:14px;">
+              <div>
+                <h3 id="vehInsFormTitle" style="margin:0; font-size:1rem; color:var(--primary); display:flex; align-items:center; gap:8px;">
+                  <i class="fa-solid fa-plus-circle" style="color:#16a34a;"></i> Record Vehicle Insurance Policy
+                </h3>
+                <span style="font-size:0.76rem; color:var(--text-muted);">
+                  Pick a vehicle to auto-fill details, or click <strong>Renew</strong> on any row to log next year's policy while keeping past history.
+                </span>
+              </div>
+              <button type="button" onclick="closeVehicleInsuranceForm()" class="fleet-sched-row-btn">
+                <i class="fa-solid fa-xmark"></i> Close
+              </button>
+            </div>
+
+            <form id="vehInsForm" onsubmit="saveVehicleInsuranceForm(event)">
+              <input type="hidden" id="vehInsEditId" value="">
+              <div class="lto-ren-form-grid">
+                <label class="lto-ren-field" style="grid-column: span 2;">
+                  Quick Pick Company Vehicle
+                  <select id="vehInsVehiclePicker" onchange="onVehInsVehicleSelected()">
+                    <option value="">-- Select from Fleet / Existing Vehicles (or type manually) --</option>
+                  </select>
+                </label>
+                <label class="lto-ren-field">
+                  Plate No. *
+                  <input type="text" id="vehInsPlateNo" required placeholder="e.g. NHM-3386" style="font-family:monospace; font-weight:700; text-transform:uppercase;">
+                </label>
+                <label class="lto-ren-field">
+                  CS / MV File No.
+                  <input type="text" id="vehInsCsNo" placeholder="e.g. S9A101 (optional)" style="font-family:monospace; text-transform:uppercase;">
+                </label>
+
+                <label class="lto-ren-field">
+                  Car User / Assignee *
+                  <input type="text" id="vehInsCarUser" required placeholder="e.g. HRAD / Employee Name">
+                </label>
+                <label class="lto-ren-field">
+                  Department / Project
+                  <input type="text" id="vehInsDept" placeholder="e.g. HRAD, 180MLD, QCESNP2">
+                </label>
+                <label class="lto-ren-field">
+                  Vehicle Make &amp; Model *
+                  <input type="text" id="vehInsMakeModel" required placeholder="e.g. 2024 Toyota Innova 2.8 E DSL AT">
+                </label>
+                <label class="lto-ren-field">
+                  Year Model
+                  <input type="text" id="vehInsYearModel" placeholder="e.g. 2024">
+                </label>
+
+                <label class="lto-ren-field">
+                  Insurance Company
+                  <input type="text" id="vehInsCompany" list="vehInsCompanyList" placeholder="e.g. FPG Insurance Co., Inc.">
+                  <datalist id="vehInsCompanyList">
+                    <option value="FPG Insurance Co., Inc.">
+                    <option value="Standard Insurance Co., Inc.">
+                    <option value="Peoples General Insurance Corp.">
+                    <option value="PhilBritish Insurance">
+                    <option value="OONA Insurance">
+                    <option value="AXA Philippines Life and General Insurance">
+                    <option value="Malayan Insurance Co., Inc.">
+                    <option value="Milestone Guaranty &amp; Assurance Corp.">
+                  </datalist>
+                </label>
+                <label class="lto-ren-field">
+                  Policy Number
+                  <input type="text" id="vehInsPolicyNo" placeholder="Optional policy #" style="font-family:monospace;">
+                </label>
+                <label class="lto-ren-field">
+                  Coverage Type
+                  <select id="vehInsCoverage">
+                    <option value="Comprehensive">Comprehensive</option>
+                    <option value="CTPL Only">CTPL Only</option>
+                    <option value="Uninsured / CTPL Only">Uninsured / CTPL Only</option>
+                  </select>
+                </label>
+                <label class="lto-ren-field">
+                  Annual Premium (&#8369;)
+                  <input type="number" id="vehInsPremium" step="0.01" min="0" value="0.00" placeholder="0.00">
+                </label>
+
+                <label class="lto-ren-field">
+                  <span>Policy Start Date <small id="vehInsStartDatePreview" style="color:var(--primary); font-family:monospace; font-weight:700; margin-left:6px;"></small></span>
+                  <input type="date" id="vehInsStartDate" onchange="onVehInsStartDateChanged()">
+                </label>
+                <label class="lto-ren-field">
+                  <span>Expiration Date <small id="vehInsExpiryDatePreview" style="color:var(--primary); font-family:monospace; font-weight:700; margin-left:6px;"></small></span>
+                  <input type="date" id="vehInsExpiryDate" onchange="updateVehInsDatePreviews()">
+                </label>
+                <label class="lto-ren-field">
+                  RFP / Payment Ref #
+                  <input type="text" id="vehInsRfpRef" placeholder="e.g. RFP-38240">
+                </label>
+                <label class="lto-ren-field">
+                  Asset Code
+                  <input type="text" id="vehInsAssetCode" placeholder="Optional RII Asset Code" style="font-family:monospace;">
+                </label>
+
+                <label class="lto-ren-field" style="grid-column: span 4;">
+                  Remarks / Notes
+                  <input type="text" id="vehInsRemarks" placeholder="Optional coverage notes, deductible, claims, or pending billing remarks...">
+                </label>
+              </div>
+
+              <div style="display:flex; justify-content:flex-end; align-items:center; gap:10px; margin-top:16px; padding-top:14px; border-top:1px dashed var(--border);">
+                <button type="button" class="fleet-sched-row-btn" onclick="closeVehicleInsuranceForm()" style="padding:9px 14px;">Cancel</button>
+                <button type="submit" id="btnSaveVehInsPolicy" class="fleet-sched-btn-navy" style="background:#16a34a;">
+                  <i class="fa-solid fa-floppy-disk"></i> Save Insurance Policy
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <!-- Single-Row Filter Bar + Soft Blue Count Pill -->
+          <div class="fleet-sched-toolbar">
+            <div class="fleet-sched-filters">
+              <div class="fleet-sched-search-wrap">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="vehInsSearchInput" aria-label="Search vehicle insurance"
+                  placeholder="Search plate #, car user, vehicle, insurer..." oninput="filterVehicleInsurance()">
+              </div>
+              <select id="vehInsFilterExpMonth" aria-label="Filter by expiration month" onchange="filterVehicleInsurance()">
+                <option value="ALL">All months</option>
+                <option value="01">January</option>
+                <option value="02">February</option>
+                <option value="03">March</option>
+                <option value="04">April</option>
+                <option value="05">May</option>
+                <option value="06">June</option>
+                <option value="07">July</option>
+                <option value="08">August</option>
+                <option value="09">September</option>
+                <option value="10">October</option>
+                <option value="11">November</option>
+                <option value="12">December</option>
+              </select>
+              <select id="vehInsFilterStatus" aria-label="Filter by policy status" onchange="filterVehicleInsurance()">
+                <option value="ALL">All statuses</option>
+                <option value="EXPIRED">Expired / Overdue</option>
+                <option value="EXPIRING_30">Expiring ≤ 30 Days</option>
+                <option value="EXPIRING_60">Expiring ≤ 60 Days</option>
+                <option value="ACTIVE">Active (&gt; 60 Days)</option>
+                <option value="UNINSURED">Uninsured / No Policy</option>
+              </select>
+              <select id="vehInsFilterInsurer" aria-label="Filter by insurance company" onchange="filterVehicleInsurance()">
+                <option value="ALL">All insurers</option>
+              </select>
+            </div>
+            <span id="vehInsCountPill" class="fleet-sched-count-pill">0 of 0 vehicles</span>
+          </div>
+
+          <div class="fleet-sched-subbar">
+            <span id="vehInsCountSummary">0 active • 0 expiring soon • 0 expired</span>
             <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
-              <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:700; color:var(--primary);">
+              <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:600; color:var(--text-main);">
                 <input type="checkbox" id="vehInsLatestOnlyToggle" class="rfp-select-checkbox" checked onchange="filterVehicleInsurance()">
-                Latest policy per vehicle only (hide superseded past years)
+                Latest policy per vehicle
               </label>
-              <span id="vehInsCountSummary" style="color:var(--text-muted); font-weight:600;">Showing 0 policies</span>
-            </div>
-            <div style="display:flex; align-items:center; gap:10px;">
-              <span id="vehInsCloudStatus" style="font-size:0.76rem; color:var(--text-muted);">Ready</span>
-              <button type="button" onclick="resetVehicleInsuranceFilters()"
-                style="padding:4px 10px; border:1px solid var(--border); border-radius:6px; background:white; color:#475569; font-size:0.75rem; font-weight:600; cursor:pointer;">
-                <i class="fa-solid fa-filter-circle-xmark"></i> Reset
-              </button>
+              <span id="vehInsCloudStatus" style="font-size:0.76rem;">Ready</span>
             </div>
           </div>
 
-          <div tabindex="0" role="region" aria-labelledby="vehInsTableCaption" class="asset-table-wrapper">
-            <table class="asset-registry-table">
+          <!-- Clean Scrollable Table -->
+          <div tabindex="0" role="region" aria-labelledby="vehInsTableCaption" class="fleet-sched-table-wrap">
+            <table class="fleet-sched-table">
               <caption id="vehInsTableCaption" class="sr-only">Company Vehicle Insurance Monitoring Registry</caption>
               <thead>
                 <tr>
                   <th style="width:170px;">Plate No. &amp; Vehicle</th>
-                  <th style="width:165px;">Car User &amp; Dept</th>
-                  <th style="width:190px;">Insurance Company</th>
-                  <th style="width:175px;">Policy Period &amp; Expiry</th>
-                  <th style="width:130px; text-align:right;">Annual Premium</th>
-                  <th style="min-width:165px;">Remarks</th>
-                  <th style="width:155px; text-align:center;">Actions</th>
+                  <th style="width:155px;">Car User / Dept</th>
+                  <th style="width:175px;">Insurance Provider</th>
+                  <th style="width:115px;">Start Date</th>
+                  <th style="width:115px;">Expiry Date</th>
+                  <th style="width:125px; text-align:right;">Annual Premium</th>
+                  <th style="width:135px;">Status</th>
+                  <th style="min-width:140px;">Remarks</th>
+                  <th style="width:165px; text-align:center;">Action</th>
                 </tr>
               </thead>
               <tbody id="vehInsTableBody">
                 <tr>
-                  <td colspan="7" style="text-align:center; padding:32px; color:#64748b;">
+                  <td colspan="9" style="text-align:center; padding:32px; color:#64748b;">
                     <i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i> Loading Vehicle Insurance policies...
                   </td>
                 </tr>
@@ -24888,9 +25236,10 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     window.openLtoRenewalForm = function (id = null) {
       populateLtoRenewalVehicleDropdown();
       const card = document.getElementById('ltoRenewalFormCard');
+      if (card) card.style.display = 'block';
       if (!id) {
         window.resetLtoRenewalForm();
-        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         document.getElementById('ltoRenPlateNo')?.focus();
         return;
       }
@@ -24928,7 +25277,20 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       const btn = document.getElementById('btnSaveLtoRenewal');
       if (btn) btn.innerHTML = '<i class="fa-solid fa-check"></i> Update LTO OR Renewal Log';
 
-      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      if (card) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
+    window.closeLtoRenewalForm = function () {
+      const card = document.getElementById('ltoRenewalFormCard');
+      if (card) card.style.display = 'none';
+      const editId = document.getElementById('ltoRenEditId');
+      if (editId) editId.value = '';
+    };
+
+    window.quickFilterLtoStatus = function (statusVal) {
+      const sel = document.getElementById('ltoRenFilterStatus');
+      if (sel) sel.value = (sel.value === statusVal) ? 'ALL' : statusVal;
+      filterLtoRenewals();
     };
 
     function normalizeLtoRenewalForSupabase(r) {
@@ -25022,11 +25384,14 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         }
         totalSpend += parseFloat(r.total_amount) || 0;
       });
+      const rate = list.length > 0 ? Math.round((renewed / list.length) * 100) : 0;
       const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
       setTxt('ltoRenStatTotal', list.length.toLocaleString());
       setTxt('ltoRenStatRenewed', renewed.toLocaleString());
+      setTxt('ltoRenStatRate', `${rate}%`);
+      setTxt('ltoRenStatRateSub', `${renewed.toLocaleString()} renewed of ${list.length.toLocaleString()} total`);
       setTxt('ltoRenStatExpiring', expiring.toLocaleString());
-      setTxt('ltoRenStatSpend', '₱ ' + totalSpend.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+      setTxt('ltoRenStatSpend', 'Total spend: ₱ ' + totalSpend.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
     }
 
     window.loadLtoRenewalsModule = async function () {
@@ -25241,6 +25606,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         updateLtoRenewalsStats();
         filterLtoRenewals();
         window.resetLtoRenewalForm();
+        window.closeLtoRenewalForm();
 
         if (typeof window.showSystemAlert === 'function') {
           if (syncErr) {
@@ -25298,16 +25664,23 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     function renderLtoRenewalsTable() {
       const tbody = document.getElementById('ltoRenewalsTableBody');
       const countEl = document.getElementById('ltoRenResultCount');
+      const pillEl = document.getElementById('ltoRenCountPill');
+      const totalAll = (window.allLtoRenewalRecords || []).length;
+      if (pillEl) {
+        pillEl.textContent = `${ltoRenewalsFiltered.length.toLocaleString()} of ${totalAll.toLocaleString()} renewals`;
+      }
       if (countEl) {
         const sumFiltered = ltoRenewalsFiltered.reduce((s, r) => s + (parseFloat(r.total_amount) || 0), 0);
-        countEl.textContent = `Showing ${ltoRenewalsFiltered.length.toLocaleString()} of ${(window.allLtoRenewalRecords || []).length.toLocaleString()} renewal log(s) • Subtotal: ₱ ${sumFiltered.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        const renFiltered = ltoRenewalsFiltered.filter(r => String(r.status || '').toLowerCase() === 'renewed').length;
+        const pendFiltered = ltoRenewalsFiltered.length - renFiltered;
+        countEl.textContent = `${renFiltered.toLocaleString()} marked renewed • ${pendFiltered.toLocaleString()} pending/other • Subtotal: ₱ ${sumFiltered.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       }
       if (!tbody) return;
 
       if (ltoRenewalsFiltered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" style="text-align:center; padding:34px; color:#64748b;">
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:34px; color:#64748b;">
             <i class="fa-solid fa-file-shield" style="font-size:1.8rem; color:#cbd5e1; display:block; margin-bottom:8px;"></i>
-            No LTO OR renewal logs recorded yet. Use the form above to record your first LTO OR renewal.
+            No LTO OR renewal logs match your current filters. Click <strong>Record LTO Renewal</strong> above to add one.
           </td></tr>`;
         return;
       }
@@ -25317,66 +25690,61 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         const daysLeft = getLtoExpiryDaysLeft(r.expiry_date);
         let expBadge = '';
         if (daysLeft !== null) {
-          if (daysLeft < 0) expBadge = `<span class="asset-pill danger" style="margin-top:3px;">Overdue ${Math.abs(daysLeft)}d</span>`;
-          else if (daysLeft <= 30) expBadge = `<span class="asset-pill warn" style="margin-top:3px;">Due in ${daysLeft}d</span>`;
-          else expBadge = `<span class="asset-pill ok" style="margin-top:3px;">Valid (${daysLeft}d left)</span>`;
+          if (daysLeft < 0) expBadge = `<div style="font-size:0.71rem; font-weight:700; color:#dc2626; margin-top:2px;">Overdue ${Math.abs(daysLeft)}d</div>`;
+          else if (daysLeft <= 30) expBadge = `<div style="font-size:0.71rem; font-weight:700; color:#d97706; margin-top:2px;">Due in ${daysLeft}d</div>`;
+          else expBadge = `<div style="font-size:0.71rem; font-weight:600; color:#15803d; margin-top:2px;">${daysLeft}d left</div>`;
         }
 
         const stLower = String(r.status || '').toLowerCase();
         const stClass = stLower === 'renewed' ? 'ok' : (stLower.includes('expired') || stLower.includes('overdue') ? 'danger' : 'warn');
 
         const feeParts = [];
-        if (parseFloat(r.mvuc_fee) > 0) feeParts.push(`MVUC: ₱${Number(r.mvuc_fee).toLocaleString('en-US', { minimumFractionDigits: 2 })}`);
-        if (parseFloat(r.insurance_fee) > 0) feeParts.push(`CTPL: ₱${Number(r.insurance_fee).toLocaleString('en-US', { minimumFractionDigits: 2 })}`);
-        if (parseFloat(r.emission_fee) > 0) feeParts.push(`PMVIC: ₱${Number(r.emission_fee).toLocaleString('en-US', { minimumFractionDigits: 2 })}`);
-        if (parseFloat(r.other_fees) > 0) feeParts.push(`Other: ₱${Number(r.other_fees).toLocaleString('en-US', { minimumFractionDigits: 2 })}`);
+        if (parseFloat(r.mvuc_fee) > 0) feeParts.push(`MVUC ₱${Number(r.mvuc_fee).toLocaleString('en-US', { minimumFractionDigits: 2 })}`);
+        if (parseFloat(r.insurance_fee) > 0) feeParts.push(`CTPL ₱${Number(r.insurance_fee).toLocaleString('en-US', { minimumFractionDigits: 2 })}`);
+        if (parseFloat(r.emission_fee) > 0) feeParts.push(`PMVIC ₱${Number(r.emission_fee).toLocaleString('en-US', { minimumFractionDigits: 2 })}`);
+        if (parseFloat(r.other_fees) > 0) feeParts.push(`Other ₱${Number(r.other_fees).toLocaleString('en-US', { minimumFractionDigits: 2 })}`);
 
         return `<tr>
             <th scope="row">
-              <div style="font-family:monospace; font-weight:800; color:var(--primary); font-size:0.86rem;">${escapeBmHtml(r.plate_no)}</div>
-              <div style="font-size:0.75rem; color:var(--text-main); font-weight:600;">${escapeBmHtml(r.vehicle_name || '-')}</div>
-              ${r.asset_code ? `<div style="font-size:0.71rem; color:var(--text-muted); font-family:monospace;">${escapeBmHtml(r.asset_code)}</div>` : ''}
+              <div style="font-weight:800; color:#0f172a; font-size:0.84rem; font-family:monospace;">${escapeBmHtml(r.plate_no)}</div>
+              <div style="font-size:0.74rem; color:#475569; margin-top:2px;">${escapeBmHtml(r.vehicle_name || '—')}</div>
             </th>
             <td>
-              <div style="font-family:monospace; font-weight:800; color:#0369a1; font-size:0.82rem;">OR: ${escapeBmHtml(r.lto_or_no || '-')}</div>
-              ${r.lto_cr_no ? `<div style="font-family:monospace; font-size:0.74rem; color:var(--text-muted);">CR: ${escapeBmHtml(r.lto_cr_no)}</div>` : ''}
-              ${r.renewal_month ? `<span class="asset-pill info" style="margin-top:3px;">Month: ${escapeBmHtml(r.renewal_month)}</span>` : ''}
+              <div style="font-family:monospace; font-weight:700; color:#1E355F; font-size:0.79rem;">${escapeBmHtml(r.lto_or_no || '—')}</div>
+              <div style="font-size:0.71rem; color:#64748b; margin-top:2px;">${r.renewal_month ? `Month: ${escapeBmHtml(r.renewal_month)}` : ''}${r.lto_cr_no ? (r.renewal_month ? ' • ' : '') + 'CR: ' + escapeBmHtml(r.lto_cr_no) : ''}</div>
+            </td>
+            <td style="white-space:nowrap; font-family:monospace; font-weight:600; color:#0f172a;">
+              ${escapeBmHtml(formatLtoShortDate(r.renewal_date))}
             </td>
             <td style="white-space:nowrap;">
-              <div style="font-size:0.8rem; font-weight:700; color:var(--text-main);">Renewed: ${escapeBmHtml(formatLtoShortDate(r.renewal_date))}</div>
-              <div style="font-size:0.75rem; color:var(--text-muted);">Expires: ${escapeBmHtml(formatLtoShortDate(r.expiry_date))}</div>
+              <div style="font-family:monospace; font-weight:700; color:#0f172a;">${escapeBmHtml(formatLtoShortDate(r.expiry_date))}</div>
               ${expBadge}
             </td>
             <td>
-              <div style="font-weight:700; color:var(--text-main); font-size:0.81rem;">${escapeBmHtml(r.assignee_name || '-')}</div>
-              <div style="font-size:0.74rem; color:var(--text-muted);">${escapeBmHtml(r.department_project || '-')}</div>
-              ${r.rfp_reference ? `<div style="font-size:0.72rem; color:#4f46e5; font-weight:600; margin-top:2px;">Ref: ${escapeBmHtml(r.rfp_reference)}</div>` : ''}
+              <div style="font-weight:700; color:#0f172a; font-size:0.79rem;">${escapeBmHtml(r.assignee_name || '—')}</div>
+              <div style="font-size:0.72rem; color:#64748b;">${escapeBmHtml(r.department_project || '—')}</div>
             </td>
             <td style="text-align:right;">
-              <div style="font-weight:800; color:#15803d; font-size:0.88rem; white-space:nowrap;">₱ ${(parseFloat(r.total_amount) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
-              ${feeParts.length ? `<div style="font-size:0.7rem; color:var(--text-muted); line-height:1.35; margin-top:2px;">${feeParts.join('<br>')}</div>` : ''}
+              <div style="font-weight:800; color:#15803d; font-size:0.84rem; white-space:nowrap;">₱ ${(parseFloat(r.total_amount) || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div>
+              ${feeParts.length ? `<div style="font-size:0.68rem; color:#64748b; line-height:1.3; margin-top:2px;">${feeParts.join(' • ')}</div>` : ''}
             </td>
             <td>
-              <div style="font-size:0.8rem; font-weight:600; color:var(--text-main);">${escapeBmHtml(r.lto_branch || '-')}</div>
-              <div style="font-size:0.74rem; color:var(--text-muted);">By: ${escapeBmHtml(r.processed_by || '-')}</div>
-              ${r.remarks ? `<div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px; font-style:italic;">${escapeBmHtml(r.remarks)}</div>` : ''}
+              <div style="font-size:0.78rem; font-weight:600; color:#334155;">${escapeBmHtml(r.lto_branch || '—')}</div>
+              ${r.remarks ? `<div style="font-size:0.71rem; color:#64748b; margin-top:2px;">${escapeBmHtml(r.remarks)}</div>` : ''}
             </td>
-            <td style="text-align:center;">
+            <td>
               <span class="asset-pill ${stClass}">${escapeBmHtml(r.status || 'Renewed')}</span>
             </td>
             <td style="text-align:center; white-space:nowrap;">
               <div style="display:inline-flex; gap:5px; align-items:center;">
-                <button type="button" onclick="printLtoRenewalSlip('${safeId}')" title="Print LTO Renewal Log Slip"
-                  style="padding:5px 8px; border:none; border-radius:5px; background:#1E355F; color:white; cursor:pointer; font-size:0.75rem;">
+                <button type="button" class="fleet-sched-row-btn" onclick="openLtoRenewalForm('${safeId}')" title="Edit Renewal Log">
+                  <i class="fa-regular fa-pen-to-square"></i> Edit
+                </button>
+                <button type="button" class="fleet-sched-row-btn" onclick="printLtoRenewalSlip('${safeId}')" title="Print Slip" style="padding:4px 7px;">
                   <i class="fa-solid fa-print"></i>
                 </button>
-                <button type="button" onclick="openLtoRenewalForm('${safeId}')" title="Edit Renewal Log"
-                  style="padding:5px 8px; border:none; border-radius:5px; background:#0284c7; color:white; cursor:pointer; font-size:0.75rem;">
-                  <i class="fa-solid fa-pen-to-square"></i>
-                </button>
-                <button type="button" onclick="confirmDeleteLtoRenewal('${safeId}')" title="Delete Renewal Log"
-                  style="padding:5px 8px; border:none; border-radius:5px; background:#ef4444; color:white; cursor:pointer; font-size:0.75rem;">
-                  <i class="fa-solid fa-trash-can"></i>
+                <button type="button" class="fleet-sched-row-btn danger" onclick="confirmDeleteLtoRenewal('${safeId}')" title="Delete Renewal Log" style="padding:4px 7px;">
+                  <i class="fa-regular fa-trash-can"></i>
                 </button>
               </div>
             </td>
@@ -26002,7 +26370,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
     function updateVehicleInsuranceStats() {
       const latest = getLatestPolicyPerVehicle(window.allVehicleInsurancePolicies || []);
-      let active = 0, expiring = 0, expired = 0, uninsured = 0, activePrem = 0, activeWithPrem = 0;
+      let active = 0, expiring = 0, expired = 0, uninsured = 0, activePrem = 0;
       latest.forEach(r => {
         const h = getVehInsPolicyHealth(r);
         if (h.code === 'EXPIRED') {
@@ -26010,22 +26378,25 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         } else if (h.code === 'EXPIRING_30' || h.code === 'EXPIRING_60') {
           expiring++;
           activePrem += Number(r.premium_amount || 0);
-          if (Number(r.premium_amount || 0) > 0) activeWithPrem++;
         } else if (h.code === 'ACTIVE') {
           active++;
           activePrem += Number(r.premium_amount || 0);
-          if (Number(r.premium_amount || 0) > 0) activeWithPrem++;
         } else {
           uninsured++;
         }
       });
+      const insurable = active + expiring + expired;
+      const validNow = active + expiring;
+      const rate = insurable > 0 ? Math.round((validNow / insurable) * 100) : 0;
       const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-      setT('vehInsStatActive', active.toLocaleString());
-      setT('vehInsStatExpiring', expiring.toLocaleString());
-      setT('vehInsStatExpired', expired.toLocaleString());
-      setT('vehInsStatUninsured', uninsured.toLocaleString());
-      setT('vehInsStatTotalPrem', `₱${activePrem.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
-      setT('vehInsStatPremSub', `${activeWithPrem} active unit(s) w/ encoded premium`);
+      setT('vehInsStatTotal', latest.length.toLocaleString());
+      setT('vehInsStatTotalPrem', `Active premiums: ₱${activePrem.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+      setT('vehInsStatActive', validNow.toLocaleString());
+      setT('vehInsStatPremSub', `${active} valid (>60d) • ${uninsured} uninsured/CTPL`);
+      setT('vehInsStatRate', `${rate}%`);
+      setT('vehInsStatRateSub', `${validNow} covered of ${insurable} insured units`);
+      setT('vehInsStatOverdue', (expired + expiring).toLocaleString());
+      setT('vehInsStatOverdueSub', `${expired} expired • ${expiring} due ≤60d`);
     }
 
     window.loadVehicleInsuranceModule = async function () {
@@ -26139,17 +26510,35 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     function renderVehicleInsuranceTable() {
       const tbody = document.getElementById('vehInsTableBody');
       const countEl = document.getElementById('vehInsCountSummary');
+      const pillEl = document.getElementById('vehInsCountPill');
+      const latestOnly = Boolean(document.getElementById('vehInsLatestOnlyToggle')?.checked);
+      const baseTotal = latestOnly
+        ? getLatestPolicyPerVehicle(window.allVehicleInsurancePolicies || []).length
+        : (window.allVehicleInsurancePolicies || []).length;
+
+      if (pillEl) {
+        pillEl.textContent = `${vehInsFiltered.length.toLocaleString()} of ${baseTotal.toLocaleString()} ${latestOnly ? 'vehicles' : 'policies'}`;
+      }
+
       if (!tbody) return;
 
       const subtotal = vehInsFiltered.reduce((s, r) => s + (Number(r.premium_amount) || 0), 0);
+      let actCnt = 0, dueCnt = 0, expCnt = 0, unCnt = 0;
+      vehInsFiltered.forEach(r => {
+        const c = getVehInsPolicyHealth(r).code;
+        if (c === 'ACTIVE') actCnt++;
+        else if (c === 'EXPIRING_30' || c === 'EXPIRING_60') dueCnt++;
+        else if (c === 'EXPIRED') expCnt++;
+        else unCnt++;
+      });
       if (countEl) {
-        countEl.textContent = `Showing ${vehInsFiltered.length.toLocaleString()} of ${(window.allVehicleInsurancePolicies || []).length.toLocaleString()} policy record(s) • Subtotal: ₱${subtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+        countEl.textContent = `${actCnt} active • ${dueCnt} expiring soon • ${expCnt} expired • ${unCnt} uninsured • Subtotal: ₱${subtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
       }
 
       if (vehInsFiltered.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px; color:#64748b;">
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align:center; padding:32px; color:#64748b;">
           <i class="fa-solid fa-shield-halved" style="font-size:1.7rem; color:#cbd5e1; display:block; margin-bottom:8px;"></i>
-          No vehicle insurance policies match your current filter. Click <strong>+ Record Policy</strong> to add one.
+          No vehicle insurance policies match your current filter. Click <strong>Record Policy</strong> above to add one.
         </td></tr>`;
         return;
       }
@@ -26159,58 +26548,57 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         const health = getVehInsPolicyHealth(r);
         const prem = Number(r.premium_amount || 0);
         const histTag = (r._historyCount && r._historyCount > 1)
-          ? `<span class="asset-pill info" style="margin-left:4px; font-size:0.64rem;" title="Uncheck 'Latest policy per vehicle only' to view all ${r._historyCount} policy records">${r._historyCount} yrs</span>`
+          ? `<span class="asset-pill info" style="margin-left:4px; font-size:0.64rem;" title="Uncheck 'Latest policy per vehicle' to view all ${r._historyCount} policy records">${r._historyCount} yrs</span>`
           : '';
-        const csLine = [r.cs_no ? `CS: ${r.cs_no}` : '', r.asset_code || ''].filter(Boolean).join(' • ');
+        const metaLine = [r.year_model || '', r.cs_no ? `CS: ${r.cs_no}` : ''].filter(Boolean).join(' • ');
 
         return `<tr>
           <th scope="row">
             <div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
-              <span style="font-family:monospace; font-weight:800; color:var(--primary); font-size:0.84rem;">${escapeBmHtml(r.plate_no)}</span>
+              <span style="font-family:monospace; font-weight:800; color:#0f172a; font-size:0.84rem;">${escapeBmHtml(r.plate_no)}</span>
               ${histTag}
             </div>
-            <div style="font-size:0.76rem; color:var(--text-main); font-weight:600; margin-top:2px;">${escapeBmHtml(r.vehicle_make_model || '-')}</div>
-            <div style="font-size:0.7rem; color:var(--text-muted);">${r.year_model ? `Year: ${escapeBmHtml(r.year_model)}` : ''}${csLine ? (r.year_model ? ' • ' : '') + escapeBmHtml(csLine) : ''}</div>
+            <div style="font-size:0.74rem; color:#475569; margin-top:2px;">${escapeBmHtml(r.vehicle_make_model || '—')}</div>
+            ${metaLine ? `<div style="font-size:0.69rem; color:#94a3b8;">${escapeBmHtml(metaLine)}</div>` : ''}
           </th>
           <td>
-            <div style="font-weight:700; color:var(--text-main); font-size:0.8rem;">${escapeBmHtml(r.car_user || '-')}</div>
-            <div style="font-size:0.73rem; color:var(--text-muted);">${escapeBmHtml(r.department_project || '-')}</div>
-            ${r.rfp_reference ? `<div style="font-size:0.7rem; color:#1d4ed8; font-weight:600;">Ref: ${escapeBmHtml(r.rfp_reference)}</div>` : ''}
+            <div style="font-weight:700; color:#0f172a; font-size:0.79rem;">${escapeBmHtml(r.car_user || '—')}</div>
+            <div style="font-size:0.72rem; color:#64748b;">${escapeBmHtml(r.department_project || '—')}</div>
           </td>
           <td>
-            <div style="font-weight:700; color:var(--primary); font-size:0.8rem;">${escapeBmHtml(r.insurance_company || 'Uninsured / Blank')}</div>
-            <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">${escapeBmHtml(r.coverage_type || 'Comprehensive')}${r.policy_no ? ' • Pol#: ' + escapeBmHtml(r.policy_no) : ''}</div>
+            <div style="font-weight:700; color:#1E355F; font-size:0.79rem;">${escapeBmHtml(r.insurance_company || 'Uninsured / Blank')}</div>
+            <div style="font-size:0.71rem; color:#64748b; margin-top:2px;">${escapeBmHtml(r.coverage_type || 'Comprehensive')}${r.policy_no ? ' • #' + escapeBmHtml(r.policy_no) : ''}</div>
           </td>
-          <td style="white-space:nowrap;">
-            <div style="font-size:0.76rem; color:var(--text-muted);">Start: <strong style="color:var(--text-main); font-family:monospace;">${escapeBmHtml(formatLtoShortDate(r.start_date))}</strong></div>
-            <div style="font-size:0.78rem; color:var(--text-muted);">Exp: <strong style="color:var(--primary); font-family:monospace;">${escapeBmHtml(formatLtoShortDate(r.expiry_date))}</strong></div>
-            <span class="asset-pill ${health.pillClass}" style="margin-top:4px;">${escapeBmHtml(health.label)}</span>
+          <td style="white-space:nowrap; font-family:monospace; font-weight:600; color:#334155;">
+            ${escapeBmHtml(formatLtoShortDate(r.start_date))}
+          </td>
+          <td style="white-space:nowrap; font-family:monospace; font-weight:700; color:#0f172a;">
+            ${escapeBmHtml(formatLtoShortDate(r.expiry_date))}
           </td>
           <td style="text-align:right; white-space:nowrap;">
-            <div style="font-weight:800; color:${prem > 0 ? '#15803d' : '#94a3b8'}; font-size:0.86rem;">
+            <span style="font-weight:800; color:${prem > 0 ? '#15803d' : '#94a3b8'}; font-size:0.84rem;">
               ${prem > 0 ? '₱' + prem.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}
-            </div>
+            </span>
           </td>
-          <td style="font-size:0.75rem; color:var(--text-muted); line-height:1.35;">
-            ${escapeBmHtml(r.remarks || '-')}
+          <td style="white-space:nowrap;">
+            <span class="asset-pill ${health.pillClass}">${escapeBmHtml(health.label)}</span>
+          </td>
+          <td style="font-size:0.74rem; color:#64748b; line-height:1.35;">
+            ${escapeBmHtml(r.remarks || '—')}
           </td>
           <td style="text-align:center; white-space:nowrap;">
             <div style="display:inline-flex; gap:5px; align-items:center;">
-              <button type="button" onclick="renewVehicleInsuranceRecord('${safeId}')" title="Renew Policy (+1 Year)"
-                style="padding:5px 8px; border:none; border-radius:5px; background:#16a34a; color:white; cursor:pointer; font-size:0.74rem;">
+              <button type="button" class="fleet-sched-row-btn" onclick="editVehicleInsuranceRecord('${safeId}')" title="Edit Policy">
+                <i class="fa-regular fa-pen-to-square"></i> Edit
+              </button>
+              <button type="button" class="fleet-sched-row-btn renew" onclick="renewVehicleInsuranceRecord('${safeId}')" title="Renew Policy (+1 Year)" style="padding:4px 7px;">
                 <i class="fa-solid fa-rotate"></i>
               </button>
-              <button type="button" onclick="printVehicleInsuranceSlip('${safeId}')" title="Print Policy Slip"
-                style="padding:5px 8px; border:none; border-radius:5px; background:#1E355F; color:white; cursor:pointer; font-size:0.74rem;">
+              <button type="button" class="fleet-sched-row-btn" onclick="printVehicleInsuranceSlip('${safeId}')" title="Print Policy Slip" style="padding:4px 7px;">
                 <i class="fa-solid fa-print"></i>
               </button>
-              <button type="button" onclick="editVehicleInsuranceRecord('${safeId}')" title="Edit Policy"
-                style="padding:5px 8px; border:none; border-radius:5px; background:#0284c7; color:white; cursor:pointer; font-size:0.74rem;">
-                <i class="fa-solid fa-pen-to-square"></i>
-              </button>
-              <button type="button" onclick="deleteVehicleInsuranceRecord('${safeId}')" title="Delete Policy"
-                style="padding:5px 8px; border:none; border-radius:5px; background:#ef4444; color:white; cursor:pointer; font-size:0.74rem;">
-                <i class="fa-solid fa-trash-can"></i>
+              <button type="button" class="fleet-sched-row-btn danger" onclick="deleteVehicleInsuranceRecord('${safeId}')" title="Delete Policy" style="padding:4px 7px;">
+                <i class="fa-regular fa-trash-can"></i>
               </button>
             </div>
           </td>
