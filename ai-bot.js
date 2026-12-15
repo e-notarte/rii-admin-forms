@@ -191,7 +191,9 @@ const SEARCH_STOP_WORDS = new Set([
   'from', 'give', 'have', 'i', 'in', 'is', 'it', 'me', 'my', 'of', 'on', 'or', 'please',
   'show', 'tell', 'the', 'there', 'to', 'what', 'when', 'where', 'which', 'who', 'with',
   'would', 'you', 'your', 'record', 'records', 'data', 'information', 'details', 'find',
-  'search', 'look', 'up', 'list', 'display', 'get', 'all', 'many', 'much', 'total'
+  'search', 'look', 'up', 'list', 'display', 'get', 'all', 'many', 'much', 'total',
+  'request', 'requests', 'item', 'items', 'account', 'accounts', 'policy', 'policies',
+  'report', 'reports', 'record', 'records'
 ]);
 
 function normalizeSearchText(value) {
@@ -201,6 +203,10 @@ function normalizeSearchText(value) {
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
+}
+
+function containsSearchPhrase(normalizedQuery, phrase) {
+  return (` ${normalizedQuery} `).includes(` ${normalizeSearchText(phrase)} `);
 }
 
 async function isApprovedAdmin() {
@@ -222,7 +228,7 @@ async function isApprovedAdmin() {
 function getSearchableTables(query) {
   const normalizedQuery = normalizeSearchText(query);
   const relevantTables = SEARCHABLE_SUPABASE_TABLES.filter(entry =>
-    entry.aliases.some(alias => normalizedQuery.includes(normalizeSearchText(alias)))
+    entry.aliases.some(alias => containsSearchPhrase(normalizedQuery, alias))
   );
   return relevantTables.length > 0 ? relevantTables : SEARCHABLE_SUPABASE_TABLES;
 }
@@ -232,7 +238,7 @@ function getSearchTerms(query, tables) {
   const tableTerms = new Set();
   tables.forEach(entry => {
     entry.aliases.forEach(alias => {
-      if (normalizedQuery.includes(normalizeSearchText(alias))) {
+      if (containsSearchPhrase(normalizedQuery, alias)) {
         normalizeSearchText(alias).split(' ').forEach(term => tableTerms.add(term));
       }
     });
