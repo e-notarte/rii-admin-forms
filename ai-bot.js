@@ -153,6 +153,7 @@ const SEARCHABLE_SUPABASE_TABLES = [
   { table: 'function_requests', label: 'Function hall requests', aliases: ['function hall', 'event hall', 'function room'] },
   { table: 'parking_requests', label: 'Parking requests', aliases: ['parking', 'parking slot'] },
   { table: 'vehicle_requests', label: 'Vehicle requests', aliases: ['vehicle request', 'vehicle booking', 'trip request'] },
+  { table: 'vehicle_approved_schedule', label: 'Approved vehicle schedule', aliases: ['approved vehicle schedule'] },
   { table: 'driver_requests', label: 'Driver requests', aliases: ['driver request', 'driver booking'] },
   { table: 'zoom_requests', label: 'Zoom requests', aliases: ['zoom', 'zoom meeting'] },
   { table: 'teams_requests', label: 'Microsoft Teams requests', aliases: ['teams request', 'ms teams', 'microsoft teams'] },
@@ -160,7 +161,7 @@ const SEARCHABLE_SUPABASE_TABLES = [
   { table: 'supplies_requests', label: 'Supplies requests', aliases: ['supplies request', 'supply request', 'supplies'] },
   { table: 'supplies_items', label: 'Supply items', aliases: ['supply item', 'supplies item', 'inventory item', 'inventory'] },
   { table: 'notifications', label: 'Notifications', aliases: ['notification', 'notifications'] },
-  { table: 'data_registry', label: 'Data Registry records', aliases: ['data registry', 'registry', 'expense account', 'supplier', 'lessee', 'department', 'project'] },
+  { table: 'data_registry', label: 'Data Registry records', aliases: ['data registry', 'registry', 'expense account', 'supplier', 'lessee', 'department', 'project', 'company'] },
   { table: 'directory_register', label: 'Directory Register records', aliases: ['directory register', 'directory'] },
   { table: 'admin_budget_items', label: 'Budget items', aliases: ['budget item', 'budget items', 'budget'] },
   { table: 'admin_budget_expenses', label: 'Budget expenses', aliases: ['budget expense', 'budget expenses', 'expense'] },
@@ -188,12 +189,20 @@ const SEARCHABLE_SUPABASE_TABLES = [
 
 const SEARCH_STOP_WORDS = new Set([
   'a', 'an', 'and', 'are', 'about', 'all', 'any', 'can', 'could', 'do', 'does', 'for',
-  'from', 'give', 'have', 'i', 'in', 'is', 'it', 'me', 'my', 'of', 'on', 'or', 'please',
+  'from', 'give', 'have', 'how', 'i', 'in', 'is', 'it', 'me', 'my', 'of', 'on', 'or', 'please',
   'show', 'tell', 'the', 'there', 'to', 'what', 'when', 'where', 'which', 'who', 'with',
   'would', 'you', 'your', 'record', 'records', 'data', 'information', 'details', 'find',
   'search', 'look', 'up', 'list', 'display', 'get', 'all', 'many', 'much', 'total',
   'request', 'requests', 'item', 'items', 'account', 'accounts', 'policy', 'policies',
-  'report', 'reports', 'record', 'records'
+  'report', 'reports', 'order', 'orders', 'meeting', 'meetings', 'transmittal',
+  'transmittals', 'issuance', 'issuances', 'vehicle', 'vehicles', 'driver', 'drivers',
+  'department', 'departments', 'project', 'projects', 'supplier', 'suppliers', 'lessee',
+  'lessees', 'renewal', 'renewals', 'asset', 'assets', 'ticket', 'tickets', 'reading',
+  'readings', 'batch', 'batches', 'expense', 'expenses', 'notification', 'notifications',
+  'profile', 'profiles', 'directory', 'registry'
+]);
+const REGISTRY_CATEGORY_ALIASES = new Set([
+  'expense account', 'supplier', 'lessee', 'department', 'project', 'company'
 ]);
 
 function normalizeSearchText(value) {
@@ -205,8 +214,31 @@ function normalizeSearchText(value) {
     .trim();
 }
 
+function pluralizeSearchWord(word) {
+  if (word.endsWith('y') && !/[aeiou]y$/.test(word)) {
+    return `${word.slice(0, -1)}ies`;
+  }
+  return `${word}s`;
+}
+
+function singularizeSearchWord(word) {
+  if (word.endsWith('ies') && word.length > 4) {
+    return `${word.slice(0, -3)}y`;
+  }
+  if (word.endsWith('s') && !word.endsWith('ss')) {
+    return word.slice(0, -1);
+  }
+  return word;
+}
+
 function containsSearchPhrase(normalizedQuery, phrase) {
-  return (` ${normalizedQuery} `).includes(` ${normalizeSearchText(phrase)} `);
+  const paddedQuery = ` ${normalizedQuery} `;
+  const normalizedPhrase = normalizeSearchText(phrase);
+  const phraseWords = normalizedPhrase.split(' ');
+  const lastWord = phraseWords.pop();
+  const pluralPhrase = [...phraseWords, pluralizeSearchWord(lastWord)].join(' ');
+  return paddedQuery.includes(` ${normalizedPhrase} `)
+    || paddedQuery.includes(` ${pluralPhrase} `);
 }
 
 async function isApprovedAdmin() {
@@ -236,36 +268,27 @@ function getSearchableTables(query) {
 function getSearchTerms(query, tables) {
   const normalizedQuery = normalizeSearchText(query);
   const tableTerms = new Set();
+  const registryCategoryTerms = new Set();
   tables.forEach(entry => {
     entry.aliases.forEach(alias => {
       if (containsSearchPhrase(normalizedQuery, alias)) {
-        normalizeSearchText(alias).split(' ').forEach(term => tableTerms.add(term));
+        const normalizedAlias = normalizeSearchText(alias);
+        const target = entry.table === 'data_registry' && REGISTRY_CATEGORY_ALIASES.has(normalizedAlias)
+          ? registryCategoryTerms
+          : tableTerms;
+        normalizedAlias.split(' ').forEach(term => {
+          target.add(term);
+          target.add(pluralizeSearchWord(term));
+        });
       }
     });
   });
 
   return normalizedQuery.split(' ').filter(term =>
-    term.length > 1 && !SEARCH_STOP_WORDS.has(term) && !tableTerms.has(term)
-  );
-}
-
-async function readAllRowsFromTable(table) {
-  const pageSize = 500;
-  const rows = [];
-  let offset = 0;
-
-  while (true) {
-    const { data, error } = await supabase
-      .from(table)
-      .select('*')
-      .range(offset, offset + pageSize - 1);
-    if (error) throw error;
-
-    const page = data || [];
-    rows.push(...page);
-    if (page.length < pageSize) return rows;
-    offset += page.length;
-  }
+    term.length > 1
+      && (!SEARCH_STOP_WORDS.has(term) || registryCategoryTerms.has(term))
+      && !tableTerms.has(term)
+  ).map(term => registryCategoryTerms.has(term) ? singularizeSearchWord(term) : term);
 }
 
 function escapeHtml(value) {
@@ -277,64 +300,62 @@ function escapeHtml(value) {
     .replace(/'/g, '&#39;');
 }
 
+function getRecordTimestamp(row) {
+  const timestamp = new Date(row.updated_at || row.created_at || row.request_date || 0).getTime();
+  return Number.isNaN(timestamp) ? 0 : timestamp;
+}
+
 async function searchSupabaseData(query) {
-  if (!(await isApprovedAdmin())) {
+  let approvedAdmin;
+  try {
+    approvedAdmin = await isApprovedAdmin();
+  } catch (error) {
+    console.error('Mae could not verify administrator access:', error);
+    return 'I could not verify your administrator access with Supabase. Please sign in again and retry.';
+  }
+  if (!approvedAdmin) {
     return 'Searching across Supabase records is available to approved administrators only.';
   }
 
   const tables = getSearchableTables(query);
   const terms = getSearchTerms(query, tables);
-  const tableResults = new Array(tables.length);
-  let nextIndex = 0;
-
-  async function readNextTable() {
-    while (nextIndex < tables.length) {
-      const index = nextIndex++;
-      const entry = tables[index];
-      try {
-        tableResults[index] = { entry, rows: await readAllRowsFromTable(entry.table) };
-      } catch (error) {
-        console.warn(`Mae could not read ${entry.table}:`, error);
-        tableResults[index] = { entry, error };
-      }
-    }
+  const { data, error } = await supabase.rpc('mae_search_supabase_data', {
+    target_tables: tables.map(entry => entry.table),
+    search_terms: terms
+  });
+  if (error) {
+    console.error('Mae Supabase search RPC failed:', error);
+    return 'I could not search Supabase. Confirm the chatbot search migration is installed and retry.';
   }
 
-  await Promise.all(Array.from({ length: Math.min(4, tables.length) }, readNextTable));
-
-  const failedTables = tableResults.filter(result => result.error);
-  const scannedCount = tableResults.reduce((total, result) => total + (result.rows?.length || 0), 0);
-  const matches = [];
-  tableResults.forEach(result => {
-    if (!result.rows) return;
-    result.rows.forEach(row => {
-      const searchableText = normalizeSearchText(JSON.stringify(row));
-      if (terms.every(term => searchableText.includes(term))) {
-        matches.push({ label: result.entry.label, row });
-      }
-    });
-  });
-
-  matches.sort((a, b) => {
-    const dateA = new Date(a.row.updated_at || a.row.created_at || a.row.request_date || 0).getTime();
-    const dateB = new Date(b.row.updated_at || b.row.created_at || b.row.request_date || 0).getTime();
-    return dateB - dateA;
-  });
+  const tableLabels = new Map(tables.map(entry => [entry.table, entry.label]));
+  const tableResults = data || [];
+  const failedTables = tableResults.filter(result => Number(result.match_count) < 0);
+  const searchedTableCount = tableResults.length - failedTables.length;
+  const matchCount = tableResults.reduce((total, result) =>
+    total + Math.max(0, Number(result.match_count) || 0), 0);
+  const matches = tableResults.flatMap(result =>
+    (Array.isArray(result.records) ? result.records : []).map(row => ({
+      label: tableLabels.get(result.table_name) || result.table_name,
+      row
+    }))
+  );
 
   const incompleteNotice = failedTables.length
-    ? `<br><br><em>Some tables could not be read: ${failedTables.map(result => escapeHtml(result.entry.label)).join(', ')}. Results may be incomplete.</em>`
+    ? `<br><br><em>Some tables were not available: ${failedTables.map(result => escapeHtml(tableLabels.get(result.table_name) || result.table_name)).join(', ')}. Results may be incomplete.</em>`
     : '';
-  if (matches.length === 0) {
-    return `I searched ${scannedCount} Supabase record(s) across ${tables.length} table(s), but found no matching records.${incompleteNotice}`;
+  if (matchCount === 0) {
+    return `I searched ${searchedTableCount} Supabase table(s), but found no matching records.${incompleteNotice}`;
   }
 
+  matches.sort((a, b) => getRecordTimestamp(b.row) - getRecordTimestamp(a.row));
   const resultHtml = matches.slice(0, 8).map(match => {
     const rowText = JSON.stringify(match.row, null, 2);
     const shortRow = rowText.length > 1200 ? `${rowText.slice(0, 1200)}…` : rowText;
     return `<div style="margin-top:8px;"><strong>${escapeHtml(match.label)}</strong><pre style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:180px;overflow:auto;background:#f8fafc;padding:8px;border-radius:6px;">${escapeHtml(shortRow)}</pre></div>`;
   }).join('');
 
-  return `I searched ${scannedCount} Supabase record(s) across ${tables.length} table(s) and found <strong>${matches.length}</strong> match(es). Showing up to 8, newest first:${resultHtml}${incompleteNotice}`;
+  return `I searched ${searchedTableCount} Supabase table(s) and found <strong>${matchCount}</strong> matching record(s). Showing up to 8, newest first:${resultHtml}${incompleteNotice}`;
 }
 
 // --- QUERY DISPATCHER ---
@@ -348,8 +369,9 @@ async function processUserMessage(rawText) {
     || lower.includes('status of my')
     || lower.includes('check my')
     || lower.includes('did my')
-    || lower.includes('is my');
-  const hasDataLookupIntent = /\b(search|find|look up|show|list|display|count|how many|who|which|total|all records|all data|tell me about)\b/i.test(text);
+    || lower.includes('is my')
+    || /\bmy\b.*\b(requests?|pending|approved|status)\b/.test(lower);
+  const hasDataLookupIntent = /\b(search|find|look up|show|list|display|count|how many|who|which|total|all records|all data|tell me about|status|records|requests)\b/i.test(text);
   if (hasDataLookupIntent && !dateInfo && !isPersonalRequestLookup) {
     return await searchSupabaseData(text);
   }
@@ -709,6 +731,7 @@ async function processUserMessage(rawText) {
   if (lower.includes('hello') || lower.includes('hi') || lower.includes('hey') || lower.includes('good morning') || lower.includes('good afternoon')) {
     return `
       Hello! 😊 I'm <strong>Mae</strong>, your AI Assistant connected live to our database.<br><br>
+      Approved administrators can also ask me to search Supabase records, such as <em>"Find supplier Acme"</em> or <em>"List pending vehicle requests"</em>.<br><br>
       Here are a few things you can ask me:
       <div class="ai-chip-container" style="display:flex; flex-direction:column; gap:5px; margin-top:8px;">
         <span class="ai-chip-prompt" style="background:#f1f5f9; padding:5px 10px; border-radius:6px; font-size:0.78rem; cursor:pointer; border:1px solid #cbd5e1; color:#1E355F;" onclick="window.maeSendPrompt('Is the conference room available tomorrow?')">📅 "Is the conference room available tomorrow?"</span>
