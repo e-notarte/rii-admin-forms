@@ -5591,6 +5591,12 @@
         </span>
         <span class="nav-title">LTO OR Renewals</span>
       </a>
+      <a href="#" class="nav-link" data-vehicle-insurance onclick="return switchView('view-vehicle-insurance', this)">
+        <span class="nav-icon-wrapper">
+          <i class="fa-solid fa-shield-halved"></i>
+        </span>
+        <span class="nav-title">Vehicle Insurance</span>
+      </a>
     </nav>
 
 
@@ -8075,6 +8081,261 @@
         </div>
       </div>
 
+      <!-- VEHICLE INSURANCE MONITORING VIEW -->
+      <div id="view-vehicle-insurance" class="view-section">
+        <div class="page-header"
+          style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:14px; margin-bottom:18px;">
+          <div>
+            <h1 style="margin:0;"><i class="fa-solid fa-shield-halved" style="color:var(--accent);"></i> Vehicle Insurance Monitoring</h1>
+            <p style="margin:4px 0 0; color:var(--text-muted); font-size:0.86rem;">
+              Comprehensive &amp; CTPL policy registry, expiry radar, renewal history, and KPI attachments synced across all accounts.
+            </p>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <button type="button" id="btnVehInsToggleForm" class="btn-primary" onclick="openVehicleInsuranceForm()"
+              style="padding:8px 14px; font-size:0.8rem; background:#16a34a; font-weight:700;">
+              <i class="fa-solid fa-plus"></i> Record Policy
+            </button>
+            <button type="button" id="btnSyncVehInsCloud" class="btn-primary" onclick="syncVehicleInsuranceToSupabase()"
+              style="padding:8px 14px; font-size:0.8rem; background:#6366f1; font-weight:700;">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Sync Cloud
+            </button>
+            <button type="button" class="btn-primary" onclick="printVehicleInsuranceKpiPdf()"
+              style="padding:8px 14px; font-size:0.8rem; background:#d97706; font-weight:700;">
+              <i class="fa-solid fa-file-pdf"></i> Print KPI Attachment (PDF)
+            </button>
+            <button type="button" class="btn-primary" onclick="exportVehicleInsuranceCSV()"
+              style="padding:8px 14px; font-size:0.8rem; background:#0284c7; font-weight:700;">
+              <i class="fa-solid fa-file-csv"></i> Export CSV
+            </button>
+            <button type="button" class="btn-primary" onclick="exportVehicleInsuranceJSON()"
+              style="padding:8px 14px; font-size:0.8rem; background:#0f172a; font-weight:700;">
+              <i class="fa-solid fa-download"></i> Export JSON
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Insurance Compliance Radar KPI Cards -->
+        <div class="lto-ren-stat-grid" style="grid-template-columns: repeat(5, minmax(0, 1fr));">
+          <div class="lto-ren-stat" style="border-left-color:#16a34a; cursor:pointer;" onclick="quickFilterVehInsStatus('ACTIVE')" title="Click to filter Active policies">
+            <div class="lbl">Active Insured (&gt;60d)</div>
+            <div class="val" id="vehInsStatActive" style="color:#15803d;">0</div>
+            <div class="sub">Valid comprehensive units</div>
+          </div>
+          <div class="lto-ren-stat" style="border-left-color:#d97706; cursor:pointer;" onclick="quickFilterVehInsStatus('EXPIRING_60')" title="Click to filter Expiring Soon">
+            <div class="lbl">Expiring Soon (&le;60d)</div>
+            <div class="val" id="vehInsStatExpiring" style="color:#b45309;">0</div>
+            <div class="sub">Process renewal now</div>
+          </div>
+          <div class="lto-ren-stat" style="border-left-color:#dc2626; cursor:pointer;" onclick="quickFilterVehInsStatus('EXPIRED')" title="Click to filter Expired policies">
+            <div class="lbl">Expired / Overdue</div>
+            <div class="val" id="vehInsStatExpired" style="color:#b91c1c;">0</div>
+            <div class="sub">Needs urgent renewal check</div>
+          </div>
+          <div class="lto-ren-stat" style="border-left-color:#0284c7;">
+            <div class="lbl">Active Annual Premiums</div>
+            <div class="val" id="vehInsStatTotalPrem" style="color:#0369a1; font-size:1.2rem;">&#8369;0.00</div>
+            <div class="sub" id="vehInsStatPremSub">Current active policies</div>
+          </div>
+          <div class="lto-ren-stat" style="border-left-color:#64748b; cursor:pointer;" onclick="quickFilterVehInsStatus('UNINSURED')" title="Click to filter Uninsured / Blank">
+            <div class="lbl">Uninsured / CTPL Only</div>
+            <div class="val" id="vehInsStatUninsured" style="color:#475569;">0</div>
+            <div class="sub">Motorcycles / blank policies</div>
+          </div>
+        </div>
+
+        <!-- Collapsible Record / Renew Policy Form -->
+        <div id="vehInsFormWrap" class="data-card" style="display:none; padding:22px; margin-bottom:20px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:16px;">
+            <div>
+              <h3 id="vehInsFormTitle" style="margin:0; font-size:1.05rem; color:var(--primary); display:flex; align-items:center; gap:8px;">
+                <i class="fa-solid fa-plus-circle" style="color:#16a34a;"></i> Record Vehicle Insurance Policy
+              </h3>
+              <span style="font-size:0.78rem; color:var(--text-muted);">
+                Pick a vehicle to auto-fill details, or click <strong>Renew</strong> on an existing row to add next year's policy while keeping full history.
+              </span>
+            </div>
+            <button type="button" onclick="closeVehicleInsuranceForm()"
+              style="padding:6px 12px; border:1px solid var(--border); border-radius:6px; background:white; color:#475569; font-size:0.78rem; font-weight:600; cursor:pointer;">
+              <i class="fa-solid fa-xmark"></i> Close Form
+            </button>
+          </div>
+
+          <form id="vehInsForm" onsubmit="saveVehicleInsuranceForm(event)">
+            <input type="hidden" id="vehInsEditId" value="">
+            <div class="lto-ren-form-grid">
+              <label class="lto-ren-field" style="grid-column: span 2;">
+                Quick Pick Company Vehicle
+                <select id="vehInsVehiclePicker" onchange="onVehInsVehicleSelected()">
+                  <option value="">-- Select from Fleet / Existing Vehicles (or type manually) --</option>
+                </select>
+              </label>
+              <label class="lto-ren-field">
+                Plate No. *
+                <input type="text" id="vehInsPlateNo" required placeholder="e.g. NHM-3386" style="font-family:monospace; font-weight:700; text-transform:uppercase;">
+              </label>
+              <label class="lto-ren-field">
+                CS / MV File No.
+                <input type="text" id="vehInsCsNo" placeholder="e.g. S9A101 (optional)" style="font-family:monospace; text-transform:uppercase;">
+              </label>
+
+              <label class="lto-ren-field">
+                Car User / Assignee *
+                <input type="text" id="vehInsCarUser" required placeholder="e.g. HRAD / Employee Name">
+              </label>
+              <label class="lto-ren-field">
+                Department / Project
+                <input type="text" id="vehInsDept" placeholder="e.g. HRAD, 180MLD, QCESNP2">
+              </label>
+              <label class="lto-ren-field">
+                Vehicle Make &amp; Model *
+                <input type="text" id="vehInsMakeModel" required placeholder="e.g. 2024 Toyota Innova 2.8 E DSL AT">
+              </label>
+              <label class="lto-ren-field">
+                Year Model
+                <input type="text" id="vehInsYearModel" placeholder="e.g. 2024">
+              </label>
+
+              <label class="lto-ren-field">
+                Insurance Company
+                <input type="text" id="vehInsCompany" list="vehInsCompanyList" placeholder="e.g. FPG Insurance Co., Inc.">
+                <datalist id="vehInsCompanyList">
+                  <option value="FPG Insurance Co., Inc.">
+                  <option value="Standard Insurance Co., Inc.">
+                  <option value="Peoples General Insurance Corp.">
+                  <option value="PhilBritish Insurance">
+                  <option value="OONA Insurance">
+                  <option value="AXA Philippines Life and General Insurance">
+                  <option value="Malayan Insurance Co., Inc.">
+                  <option value="Milestone Guaranty &amp; Assurance Corp.">
+                </datalist>
+              </label>
+              <label class="lto-ren-field">
+                Policy Number
+                <input type="text" id="vehInsPolicyNo" placeholder="Optional policy #" style="font-family:monospace;">
+              </label>
+              <label class="lto-ren-field">
+                Coverage Type
+                <select id="vehInsCoverage">
+                  <option value="Comprehensive">Comprehensive</option>
+                  <option value="CTPL Only">CTPL Only</option>
+                  <option value="Uninsured / CTPL Only">Uninsured / CTPL Only</option>
+                </select>
+              </label>
+              <label class="lto-ren-field">
+                Annual Premium (&#8369;)
+                <input type="number" id="vehInsPremium" step="0.01" min="0" value="0.00" placeholder="0.00">
+              </label>
+
+              <label class="lto-ren-field">
+                <span>Policy Start Date <small id="vehInsStartDatePreview" style="color:var(--primary); font-family:monospace; font-weight:700; margin-left:6px;"></small></span>
+                <input type="date" id="vehInsStartDate" onchange="onVehInsStartDateChanged()">
+              </label>
+              <label class="lto-ren-field">
+                <span>Expiration Date <small id="vehInsExpiryDatePreview" style="color:var(--primary); font-family:monospace; font-weight:700; margin-left:6px;"></small></span>
+                <input type="date" id="vehInsExpiryDate" onchange="updateVehInsDatePreviews()">
+              </label>
+              <label class="lto-ren-field">
+                RFP / Payment Ref #
+                <input type="text" id="vehInsRfpRef" placeholder="e.g. RFP-38240">
+              </label>
+              <label class="lto-ren-field">
+                Asset Code
+                <input type="text" id="vehInsAssetCode" placeholder="Optional RII Asset Code" style="font-family:monospace;">
+              </label>
+
+              <label class="lto-ren-field" style="grid-column: span 4;">
+                Remarks / Notes
+                <input type="text" id="vehInsRemarks" placeholder="Optional coverage notes, deductible, claims, or pending billing remarks...">
+              </label>
+            </div>
+
+            <div style="display:flex; justify-content:flex-end; align-items:center; gap:10px; margin-top:16px; padding-top:14px; border-top:1px dashed var(--border);">
+              <button type="button" class="btn-secondary" onclick="closeVehicleInsuranceForm()" style="padding:9px 18px; font-size:0.84rem;">Cancel</button>
+              <button type="submit" id="btnSaveVehInsPolicy" class="btn-primary"
+                style="padding:9px 22px; font-size:0.85rem; background:#16a34a; font-weight:700;">
+                <i class="fa-solid fa-floppy-disk"></i> Save Insurance Policy
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Master Vehicle Insurance Table Card -->
+        <div class="data-card" style="padding:20px;">
+          <div class="lto-ren-filter-bar" style="grid-template-columns: 2fr 1.2fr 1.1fr 1fr;">
+            <input type="search" id="vehInsSearchInput" aria-label="Search vehicle insurance"
+              placeholder="Search plate #, car user, vehicle model, insurer, policy #..." oninput="filterVehicleInsurance()">
+            <select id="vehInsFilterInsurer" aria-label="Filter by insurance company" onchange="filterVehicleInsurance()">
+              <option value="ALL">All Insurance Companies</option>
+            </select>
+            <select id="vehInsFilterStatus" aria-label="Filter by policy status" onchange="filterVehicleInsurance()">
+              <option value="ALL">All Statuses</option>
+              <option value="EXPIRED">Expired / Overdue</option>
+              <option value="EXPIRING_30">Expiring &le; 30 Days</option>
+              <option value="EXPIRING_60">Expiring &le; 60 Days</option>
+              <option value="ACTIVE">Active (&gt; 60 Days)</option>
+              <option value="UNINSURED">Uninsured / No Expiry</option>
+            </select>
+            <select id="vehInsFilterExpMonth" aria-label="Filter by expiration month" onchange="filterVehicleInsurance()">
+              <option value="ALL">All Expiry Months</option>
+              <option value="01">January</option>
+              <option value="02">February</option>
+              <option value="03">March</option>
+              <option value="04">April</option>
+              <option value="05">May</option>
+              <option value="06">June</option>
+              <option value="07">July</option>
+              <option value="08">August</option>
+              <option value="09">September</option>
+              <option value="10">October</option>
+              <option value="11">November</option>
+              <option value="12">December</option>
+            </select>
+          </div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px; font-size:0.8rem;">
+            <div style="display:flex; align-items:center; gap:14px; flex-wrap:wrap;">
+              <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer; font-weight:700; color:var(--primary);">
+                <input type="checkbox" id="vehInsLatestOnlyToggle" class="rfp-select-checkbox" checked onchange="filterVehicleInsurance()">
+                Latest policy per vehicle only (hide superseded past years)
+              </label>
+              <span id="vehInsCountSummary" style="color:var(--text-muted); font-weight:600;">Showing 0 policies</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span id="vehInsCloudStatus" style="font-size:0.76rem; color:var(--text-muted);">Ready</span>
+              <button type="button" onclick="resetVehicleInsuranceFilters()"
+                style="padding:4px 10px; border:1px solid var(--border); border-radius:6px; background:white; color:#475569; font-size:0.75rem; font-weight:600; cursor:pointer;">
+                <i class="fa-solid fa-filter-circle-xmark"></i> Reset
+              </button>
+            </div>
+          </div>
+
+          <div tabindex="0" role="region" aria-labelledby="vehInsTableCaption" class="asset-table-wrapper">
+            <table class="asset-registry-table">
+              <caption id="vehInsTableCaption" class="sr-only">Company Vehicle Insurance Monitoring Registry</caption>
+              <thead>
+                <tr>
+                  <th style="width:170px;">Plate No. &amp; Vehicle</th>
+                  <th style="width:165px;">Car User &amp; Dept</th>
+                  <th style="width:190px;">Insurance Company</th>
+                  <th style="width:175px;">Policy Period &amp; Expiry</th>
+                  <th style="width:130px; text-align:right;">Annual Premium</th>
+                  <th style="min-width:165px;">Remarks</th>
+                  <th style="width:155px; text-align:center;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="vehInsTableBody">
+                <tr>
+                  <td colspan="7" style="text-align:center; padding:32px; color:#64748b;">
+                    <i class="fa-solid fa-spinner fa-spin" style="margin-right:6px;"></i> Loading Vehicle Insurance policies...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <!-- DATA REGISTRY VIEW -->
       <div id="view-lessees" class="view-section">
         <!-- Header Banner -->
@@ -10215,6 +10476,11 @@
         pin: '016',
         editors: ['System Admin', 'Clarisa P. Lasam', 'Emmanuel Notarte', 'Marlyn A. Bergantin', 'Mark Edgar Tomagan']
       },
+      'view-vehicle-insurance': {
+        name: 'Vehicle Insurance',
+        pin: '016',
+        editors: ['System Admin', 'Clarisa P. Lasam', 'Emmanuel Notarte', 'Marlyn A. Bergantin', 'Mark Edgar Tomagan']
+      },
       'view-petty-cash': {
         name: 'Petty Cash Entry',
         pin: null,
@@ -10443,6 +10709,8 @@
         loadTripTicketRegistry();
       } else if (viewId === 'view-lto-renewals' && typeof window.loadLtoRenewalsModule === 'function') {
         window.loadLtoRenewalsModule();
+      } else if (viewId === 'view-vehicle-insurance' && typeof window.loadVehicleInsuranceModule === 'function') {
+        window.loadVehicleInsuranceModule();
       }
 
       return false;
@@ -25503,6 +25771,849 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       }
     };
 
+    // ========================================================
+    // VEHICLE INSURANCE MONITORING ENGINE (SUPABASE + REALTIME)
+    // ========================================================
+    const VEH_INS_CACHE_KEY = 'rii_vehicle_insurance_cache_v1';
+    const VEH_INS_DELETED_KEY = 'rii_vehicle_insurance_deleted_v1';
+    window.allVehicleInsurancePolicies = [];
+    let vehInsFiltered = [];
+    let vehInsLoading = false;
+    let vehInsSaving = false;
+    let vehInsLastSaveSig = '';
+    let vehInsLastSaveAt = 0;
+
+    function normVehInsPlate(p) {
+      return String(p || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    }
+
+    function getVehInsPolicyHealth(rec) {
+      const exp = String(rec?.expiry_date || '').trim();
+      if (!exp || !/^\d{4}-\d{2}-\d{2}/.test(exp)) {
+        return { code: 'UNINSURED', label: 'Uninsured / No Policy', pillClass: 'muted', daysLeft: null };
+      }
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const tMs = new Date(todayIso + 'T00:00:00Z').getTime();
+      const eMs = new Date(exp.slice(0, 10) + 'T00:00:00Z').getTime();
+      const daysLeft = Math.round((eMs - tMs) / 86400000);
+      if (daysLeft < 0) {
+        return { code: 'EXPIRED', label: `Expired (${Math.abs(daysLeft)}d ago)`, pillClass: 'danger', daysLeft };
+      }
+      if (daysLeft <= 30) {
+        return { code: 'EXPIRING_30', label: `Due in ${daysLeft}d`, pillClass: 'warn', daysLeft };
+      }
+      if (daysLeft <= 60) {
+        return { code: 'EXPIRING_60', label: `Expiring in ${daysLeft}d`, pillClass: 'warn', daysLeft };
+      }
+      return { code: 'ACTIVE', label: `Valid (${daysLeft}d left)`, pillClass: 'ok', daysLeft };
+    }
+
+    function getLatestPolicyPerVehicle(records) {
+      const byPlate = new Map();
+      (records || []).forEach(r => {
+        const key = normVehInsPlate(r.plate_no) || String(r.id);
+        if (!byPlate.has(key)) byPlate.set(key, []);
+        byPlate.get(key).push(r);
+      });
+      const latest = [];
+      byPlate.forEach(arr => {
+        arr.sort((a, b) => {
+          const ea = String(a.expiry_date || '');
+          const eb = String(b.expiry_date || '');
+          if (ea !== eb) return eb.localeCompare(ea);
+          return String(b.updated_at || b.id || '').localeCompare(String(a.updated_at || a.id || ''));
+        });
+        latest.push({ ...arr[0], _historyCount: arr.length });
+      });
+      return latest;
+    }
+
+    function normalizeVehInsForSupabase(r) {
+      const nowIso = new Date().toISOString();
+      const cleanDate = (v) => (v && /^\d{4}-\d{2}-\d{2}/.test(String(v))) ? String(v).slice(0, 10) : null;
+      const exp = cleanDate(r.expiry_date);
+      return {
+        id: String(r.id || `ins_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`),
+        plate_no: String(r.plate_no || '').trim().toUpperCase(),
+        cs_no: String(r.cs_no || '').trim().toUpperCase(),
+        asset_code: String(r.asset_code || '').trim(),
+        car_user: String(r.car_user || '').trim(),
+        department_project: String(r.department_project || '').trim(),
+        vehicle_make_model: String(r.vehicle_make_model || '').trim(),
+        year_model: String(r.year_model || '').trim(),
+        insurance_company: String(r.insurance_company || '').trim(),
+        policy_no: String(r.policy_no || '').trim(),
+        coverage_type: String(r.coverage_type || (exp ? 'Comprehensive' : 'Uninsured / CTPL Only')).trim(),
+        start_date: cleanDate(r.start_date),
+        expiry_date: exp,
+        premium_amount: Math.round((parseFloat(r.premium_amount) || 0) * 100) / 100,
+        rfp_reference: String(r.rfp_reference || '').trim(),
+        status: String(r.status || (exp ? 'Active' : 'Uninsured')).trim(),
+        remarks: String(r.remarks || '').trim(),
+        updated_at: nowIso
+      };
+    }
+
+    function populateVehInsVehiclePicker() {
+      const sel = document.getElementById('vehInsVehiclePicker');
+      if (!sel) return;
+      const prev = sel.value;
+      const map = new Map();
+      (window.companyVehiclesMaster || companyVehiclesData || []).forEach(v => {
+        const plate = String(v.plate_no || '').trim().toUpperCase();
+        if (!plate || plate === 'N/A') return;
+        map.set(normVehInsPlate(plate), {
+          plate,
+          model: `${v.brand_make || ''} ${v.model_description || ''}`.trim(),
+          year: v.year_model || '',
+          user: v.assignee_name || '',
+          dept: v.department_project || v.division || '',
+          assetCode: v.asset_code || ''
+        });
+      });
+      (window.allVehicleInsurancePolicies || []).forEach(r => {
+        const plate = String(r.plate_no || '').trim().toUpperCase();
+        const k = normVehInsPlate(plate);
+        if (!k || map.has(k)) return;
+        map.set(k, {
+          plate,
+          model: r.vehicle_make_model || '',
+          year: r.year_model || '',
+          user: r.car_user || '',
+          dept: r.department_project || '',
+          assetCode: r.asset_code || ''
+        });
+      });
+      const sorted = Array.from(map.values()).sort((a, b) => a.plate.localeCompare(b.plate));
+      sel.innerHTML = '<option value="">-- Select from Fleet / Existing Vehicles (or type manually) --</option>' +
+        sorted.map(v => `<option value="${escapeBmHtml(v.plate)}" data-model="${escapeBmHtml(v.model)}" data-year="${escapeBmHtml(v.year)}" data-user="${escapeBmHtml(v.user)}" data-dept="${escapeBmHtml(v.dept)}" data-asset="${escapeBmHtml(v.assetCode)}">${escapeBmHtml(v.plate)} — ${escapeBmHtml(v.model)} (${escapeBmHtml(v.user || 'Unassigned')})</option>`).join('');
+      if (prev) sel.value = prev;
+    }
+
+    function populateVehInsInsurerFilter() {
+      const sel = document.getElementById('vehInsFilterInsurer');
+      if (!sel) return;
+      const prev = sel.value || 'ALL';
+      const insurers = Array.from(new Set((window.allVehicleInsurancePolicies || [])
+        .map(r => String(r.insurance_company || '').trim()).filter(Boolean)))
+        .sort((a, b) => a.localeCompare(b));
+      sel.innerHTML = '<option value="ALL">All Insurance Companies</option>' +
+        insurers.map(ins => `<option value="${escapeBmHtml(ins)}">${escapeBmHtml(ins)}</option>`).join('') +
+        '<option value="__BLANK__">(Uninsured / Blank)</option>';
+      sel.value = prev;
+    }
+
+    window.onVehInsVehicleSelected = function () {
+      const sel = document.getElementById('vehInsVehiclePicker');
+      const opt = sel?.options?.[sel.selectedIndex];
+      if (!opt || !opt.value) return;
+      const setV = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ''; };
+      setV('vehInsPlateNo', opt.value);
+      setV('vehInsMakeModel', opt.dataset.model || '');
+      setV('vehInsYearModel', opt.dataset.year || '');
+      setV('vehInsCarUser', opt.dataset.user || '');
+      setV('vehInsDept', opt.dataset.dept || '');
+      setV('vehInsAssetCode', opt.dataset.asset || '');
+    };
+
+    window.updateVehInsDatePreviews = function () {
+      const sVal = document.getElementById('vehInsStartDate')?.value || '';
+      const eVal = document.getElementById('vehInsExpiryDate')?.value || '';
+      const sEl = document.getElementById('vehInsStartDatePreview');
+      const eEl = document.getElementById('vehInsExpiryDatePreview');
+      if (sEl) sEl.textContent = sVal ? formatLtoShortDate(sVal) : '';
+      if (eEl) eEl.textContent = eVal ? formatLtoShortDate(eVal) : '';
+    };
+
+    window.onVehInsStartDateChanged = function () {
+      const sVal = document.getElementById('vehInsStartDate')?.value || '';
+      const expEl = document.getElementById('vehInsExpiryDate');
+      if (sVal && expEl && /^\d{4}-\d{2}-\d{2}$/.test(sVal)) {
+        const [y, m, d] = sVal.split('-').map(Number);
+        expEl.value = `${y + 1}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      }
+      updateVehInsDatePreviews();
+    };
+
+    window.openVehicleInsuranceForm = function (preset = null) {
+      const wrap = document.getElementById('vehInsFormWrap');
+      const form = document.getElementById('vehInsForm');
+      const title = document.getElementById('vehInsFormTitle');
+      if (!wrap || !form) return;
+      populateVehInsVehiclePicker();
+      form.reset();
+      const setV = (id, val) => { const el = document.getElementById(id); if (el) el.value = val ?? ''; };
+      setV('vehInsEditId', preset?.editId || '');
+      setV('vehInsPlateNo', preset?.plate_no || '');
+      setV('vehInsCsNo', preset?.cs_no || '');
+      setV('vehInsCarUser', preset?.car_user || '');
+      setV('vehInsDept', preset?.department_project || '');
+      setV('vehInsMakeModel', preset?.vehicle_make_model || '');
+      setV('vehInsYearModel', preset?.year_model || '');
+      setV('vehInsCompany', preset?.insurance_company || '');
+      setV('vehInsPolicyNo', preset?.policy_no || '');
+      setV('vehInsCoverage', preset?.coverage_type || 'Comprehensive');
+      setV('vehInsPremium', preset?.premium_amount != null ? Number(preset.premium_amount).toFixed(2) : '0.00');
+      setV('vehInsStartDate', preset?.start_date || '');
+      setV('vehInsExpiryDate', preset?.expiry_date || '');
+      setV('vehInsRfpRef', preset?.rfp_reference || '');
+      setV('vehInsAssetCode', preset?.asset_code || '');
+      setV('vehInsRemarks', preset?.remarks || '');
+
+      if (title) {
+        if (preset?.mode === 'renew') {
+          title.innerHTML = `<i class="fa-solid fa-rotate" style="color:#16a34a;"></i> Renew Insurance Policy — ${escapeBmHtml(preset.plate_no)}`;
+        } else if (preset?.editId) {
+          title.innerHTML = `<i class="fa-solid fa-pen-to-square" style="color:#0284c7;"></i> Edit Insurance Policy — ${escapeBmHtml(preset.plate_no)}`;
+        } else {
+          title.innerHTML = '<i class="fa-solid fa-plus-circle" style="color:#16a34a;"></i> Record Vehicle Insurance Policy';
+        }
+      }
+      updateVehInsDatePreviews();
+      wrap.style.display = 'block';
+      wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+
+    window.closeVehicleInsuranceForm = function () {
+      const wrap = document.getElementById('vehInsFormWrap');
+      if (wrap) wrap.style.display = 'none';
+      const editIdEl = document.getElementById('vehInsEditId');
+      if (editIdEl) editIdEl.value = '';
+    };
+
+    window.quickFilterVehInsStatus = function (statusCode) {
+      const sel = document.getElementById('vehInsFilterStatus');
+      if (sel) {
+        sel.value = (sel.value === statusCode) ? 'ALL' : statusCode;
+      }
+      filterVehicleInsurance();
+    };
+
+    window.resetVehicleInsuranceFilters = function () {
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setV('vehInsSearchInput', '');
+      setV('vehInsFilterInsurer', 'ALL');
+      setV('vehInsFilterStatus', 'ALL');
+      setV('vehInsFilterExpMonth', 'ALL');
+      const chk = document.getElementById('vehInsLatestOnlyToggle');
+      if (chk) chk.checked = true;
+      filterVehicleInsurance();
+    };
+
+    function updateVehicleInsuranceStats() {
+      const latest = getLatestPolicyPerVehicle(window.allVehicleInsurancePolicies || []);
+      let active = 0, expiring = 0, expired = 0, uninsured = 0, activePrem = 0, activeWithPrem = 0;
+      latest.forEach(r => {
+        const h = getVehInsPolicyHealth(r);
+        if (h.code === 'EXPIRED') {
+          expired++;
+        } else if (h.code === 'EXPIRING_30' || h.code === 'EXPIRING_60') {
+          expiring++;
+          activePrem += Number(r.premium_amount || 0);
+          if (Number(r.premium_amount || 0) > 0) activeWithPrem++;
+        } else if (h.code === 'ACTIVE') {
+          active++;
+          activePrem += Number(r.premium_amount || 0);
+          if (Number(r.premium_amount || 0) > 0) activeWithPrem++;
+        } else {
+          uninsured++;
+        }
+      });
+      const setT = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+      setT('vehInsStatActive', active.toLocaleString());
+      setT('vehInsStatExpiring', expiring.toLocaleString());
+      setT('vehInsStatExpired', expired.toLocaleString());
+      setT('vehInsStatUninsured', uninsured.toLocaleString());
+      setT('vehInsStatTotalPrem', `₱${activePrem.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+      setT('vehInsStatPremSub', `${activeWithPrem} active unit(s) w/ encoded premium`);
+    }
+
+    window.loadVehicleInsuranceModule = async function () {
+      if (vehInsLoading) return;
+      vehInsLoading = true;
+      const badge = document.getElementById('vehInsCloudStatus');
+      if (badge) badge.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Syncing with Supabase...';
+
+      let localCache = [];
+      let deletedIds = new Set();
+      try {
+        localCache = JSON.parse(localStorage.getItem(VEH_INS_CACHE_KEY) || '[]');
+        if (!Array.isArray(localCache)) localCache = [];
+        deletedIds = new Set(JSON.parse(localStorage.getItem(VEH_INS_DELETED_KEY) || '[]').map(String));
+      } catch (_) { localCache = []; }
+
+      if (localCache.length > 0 && window.allVehicleInsurancePolicies.length === 0) {
+        window.allVehicleInsurancePolicies = localCache.filter(r => !deletedIds.has(String(r.id)));
+        populateVehInsVehiclePicker();
+        populateVehInsInsurerFilter();
+        updateVehicleInsuranceStats();
+        filterVehicleInsurance();
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from('vehicle_insurance_policies')
+          .select('*')
+          .order('expiry_date', { ascending: true, nullsFirst: false })
+          .limit(2000);
+
+        if (error) {
+          console.warn('Vehicle Insurance Supabase fetch notice:', error);
+          if (badge) badge.innerHTML = '<span style="color:#b45309;"><i class="fa-solid fa-triangle-exclamation"></i> Run supabase_vehicle_insurance.sql in Supabase</span>';
+          window.allVehicleInsurancePolicies = localCache.filter(r => !deletedIds.has(String(r.id)));
+        } else {
+          const map = new Map();
+          (data || []).forEach(r => { if (r && r.id && !deletedIds.has(String(r.id))) map.set(String(r.id), r); });
+          const unsyncedLocal = [];
+          localCache.forEach(r => {
+            if (r && r.id && !deletedIds.has(String(r.id)) && !map.has(String(r.id))) {
+              map.set(String(r.id), r);
+              unsyncedLocal.push(r);
+            }
+          });
+          window.allVehicleInsurancePolicies = Array.from(map.values());
+          if (unsyncedLocal.length > 0) {
+            supabase.from('vehicle_insurance_policies').upsert(unsyncedLocal.map(normalizeVehInsForSupabase), { onConflict: 'id' });
+          }
+          try { localStorage.setItem(VEH_INS_CACHE_KEY, JSON.stringify(window.allVehicleInsurancePolicies)); } catch (_) { }
+          if (badge) badge.innerHTML = `<span style="color:#15803d;"><i class="fa-solid fa-cloud-check"></i> Synced (${window.allVehicleInsurancePolicies.length} policies)</span>`;
+        }
+
+        populateVehInsVehiclePicker();
+        populateVehInsInsurerFilter();
+        updateVehicleInsuranceStats();
+        filterVehicleInsurance();
+      } catch (err) {
+        console.error('loadVehicleInsuranceModule error:', err);
+        if (badge) badge.innerHTML = '<span style="color:#b91c1c;">Offline cache</span>';
+      } finally {
+        vehInsLoading = false;
+      }
+    };
+
+    window.filterVehicleInsurance = function () {
+      const q = (document.getElementById('vehInsSearchInput')?.value || '').trim().toLowerCase();
+      const insurerF = document.getElementById('vehInsFilterInsurer')?.value || 'ALL';
+      const statusF = document.getElementById('vehInsFilterStatus')?.value || 'ALL';
+      const monthF = document.getElementById('vehInsFilterExpMonth')?.value || 'ALL';
+      const latestOnly = Boolean(document.getElementById('vehInsLatestOnlyToggle')?.checked);
+
+      const source = latestOnly
+        ? getLatestPolicyPerVehicle(window.allVehicleInsurancePolicies || [])
+        : (window.allVehicleInsurancePolicies || []).slice();
+
+      vehInsFiltered = source.filter(r => {
+        const health = getVehInsPolicyHealth(r);
+        if (insurerF === '__BLANK__' && String(r.insurance_company || '').trim()) return false;
+        if (insurerF !== 'ALL' && insurerF !== '__BLANK__' && String(r.insurance_company || '').trim() !== insurerF) return false;
+        if (statusF === 'EXPIRED' && health.code !== 'EXPIRED') return false;
+        if (statusF === 'EXPIRING_30' && health.code !== 'EXPIRING_30') return false;
+        if (statusF === 'EXPIRING_60' && health.code !== 'EXPIRING_30' && health.code !== 'EXPIRING_60') return false;
+        if (statusF === 'ACTIVE' && health.code !== 'ACTIVE') return false;
+        if (statusF === 'UNINSURED' && health.code !== 'UNINSURED') return false;
+        if (monthF !== 'ALL') {
+          const expM = String(r.expiry_date || '').slice(5, 7);
+          if (expM !== monthF) return false;
+        }
+        if (q) {
+          const hay = [
+            r.plate_no, r.cs_no, r.asset_code, r.car_user, r.department_project,
+            r.vehicle_make_model, r.year_model, r.insurance_company, r.policy_no,
+            r.coverage_type, r.rfp_reference, r.remarks,
+            formatLtoShortDate(r.start_date), formatLtoShortDate(r.expiry_date)
+          ].join(' ').toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      }).sort((a, b) => {
+        const ha = getVehInsPolicyHealth(a);
+        const hb = getVehInsPolicyHealth(b);
+        const rank = (h) => h.code === 'EXPIRING_30' ? 0 : (h.code === 'EXPIRING_60' ? 1 : (h.code === 'EXPIRED' ? 2 : (h.code === 'ACTIVE' ? 3 : 4)));
+        if (rank(ha) !== rank(hb)) return rank(ha) - rank(hb);
+        return String(a.expiry_date || '9999-99-99').localeCompare(String(b.expiry_date || '9999-99-99'));
+      });
+
+      renderVehicleInsuranceTable();
+    };
+
+    function renderVehicleInsuranceTable() {
+      const tbody = document.getElementById('vehInsTableBody');
+      const countEl = document.getElementById('vehInsCountSummary');
+      if (!tbody) return;
+
+      const subtotal = vehInsFiltered.reduce((s, r) => s + (Number(r.premium_amount) || 0), 0);
+      if (countEl) {
+        countEl.textContent = `Showing ${vehInsFiltered.length.toLocaleString()} of ${(window.allVehicleInsurancePolicies || []).length.toLocaleString()} policy record(s) • Subtotal: ₱${subtotal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+      }
+
+      if (vehInsFiltered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center; padding:32px; color:#64748b;">
+          <i class="fa-solid fa-shield-halved" style="font-size:1.7rem; color:#cbd5e1; display:block; margin-bottom:8px;"></i>
+          No vehicle insurance policies match your current filter. Click <strong>+ Record Policy</strong> to add one.
+        </td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = vehInsFiltered.map(r => {
+        const safeId = escapeBmHtml(r.id);
+        const health = getVehInsPolicyHealth(r);
+        const prem = Number(r.premium_amount || 0);
+        const histTag = (r._historyCount && r._historyCount > 1)
+          ? `<span class="asset-pill info" style="margin-left:4px; font-size:0.64rem;" title="Uncheck 'Latest policy per vehicle only' to view all ${r._historyCount} policy records">${r._historyCount} yrs</span>`
+          : '';
+        const csLine = [r.cs_no ? `CS: ${r.cs_no}` : '', r.asset_code || ''].filter(Boolean).join(' • ');
+
+        return `<tr>
+          <th scope="row">
+            <div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;">
+              <span style="font-family:monospace; font-weight:800; color:var(--primary); font-size:0.84rem;">${escapeBmHtml(r.plate_no)}</span>
+              ${histTag}
+            </div>
+            <div style="font-size:0.76rem; color:var(--text-main); font-weight:600; margin-top:2px;">${escapeBmHtml(r.vehicle_make_model || '-')}</div>
+            <div style="font-size:0.7rem; color:var(--text-muted);">${r.year_model ? `Year: ${escapeBmHtml(r.year_model)}` : ''}${csLine ? (r.year_model ? ' • ' : '') + escapeBmHtml(csLine) : ''}</div>
+          </th>
+          <td>
+            <div style="font-weight:700; color:var(--text-main); font-size:0.8rem;">${escapeBmHtml(r.car_user || '-')}</div>
+            <div style="font-size:0.73rem; color:var(--text-muted);">${escapeBmHtml(r.department_project || '-')}</div>
+            ${r.rfp_reference ? `<div style="font-size:0.7rem; color:#1d4ed8; font-weight:600;">Ref: ${escapeBmHtml(r.rfp_reference)}</div>` : ''}
+          </td>
+          <td>
+            <div style="font-weight:700; color:var(--primary); font-size:0.8rem;">${escapeBmHtml(r.insurance_company || 'Uninsured / Blank')}</div>
+            <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">${escapeBmHtml(r.coverage_type || 'Comprehensive')}${r.policy_no ? ' • Pol#: ' + escapeBmHtml(r.policy_no) : ''}</div>
+          </td>
+          <td style="white-space:nowrap;">
+            <div style="font-size:0.76rem; color:var(--text-muted);">Start: <strong style="color:var(--text-main); font-family:monospace;">${escapeBmHtml(formatLtoShortDate(r.start_date))}</strong></div>
+            <div style="font-size:0.78rem; color:var(--text-muted);">Exp: <strong style="color:var(--primary); font-family:monospace;">${escapeBmHtml(formatLtoShortDate(r.expiry_date))}</strong></div>
+            <span class="asset-pill ${health.pillClass}" style="margin-top:4px;">${escapeBmHtml(health.label)}</span>
+          </td>
+          <td style="text-align:right; white-space:nowrap;">
+            <div style="font-weight:800; color:${prem > 0 ? '#15803d' : '#94a3b8'}; font-size:0.86rem;">
+              ${prem > 0 ? '₱' + prem.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}
+            </div>
+          </td>
+          <td style="font-size:0.75rem; color:var(--text-muted); line-height:1.35;">
+            ${escapeBmHtml(r.remarks || '-')}
+          </td>
+          <td style="text-align:center; white-space:nowrap;">
+            <div style="display:inline-flex; gap:5px; align-items:center;">
+              <button type="button" onclick="renewVehicleInsuranceRecord('${safeId}')" title="Renew Policy (+1 Year)"
+                style="padding:5px 8px; border:none; border-radius:5px; background:#16a34a; color:white; cursor:pointer; font-size:0.74rem;">
+                <i class="fa-solid fa-rotate"></i>
+              </button>
+              <button type="button" onclick="printVehicleInsuranceSlip('${safeId}')" title="Print Policy Slip"
+                style="padding:5px 8px; border:none; border-radius:5px; background:#1E355F; color:white; cursor:pointer; font-size:0.74rem;">
+                <i class="fa-solid fa-print"></i>
+              </button>
+              <button type="button" onclick="editVehicleInsuranceRecord('${safeId}')" title="Edit Policy"
+                style="padding:5px 8px; border:none; border-radius:5px; background:#0284c7; color:white; cursor:pointer; font-size:0.74rem;">
+                <i class="fa-solid fa-pen-to-square"></i>
+              </button>
+              <button type="button" onclick="deleteVehicleInsuranceRecord('${safeId}')" title="Delete Policy"
+                style="padding:5px 8px; border:none; border-radius:5px; background:#ef4444; color:white; cursor:pointer; font-size:0.74rem;">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </td>
+        </tr>`;
+      }).join('');
+    }
+
+    window.saveVehicleInsuranceForm = async function (event) {
+      if (event) event.preventDefault();
+      if (vehInsSaving) return;
+
+      const getV = (id) => (document.getElementById(id)?.value || '').trim();
+      const editId = getV('vehInsEditId');
+      const plateNo = getV('vehInsPlateNo').toUpperCase();
+      const carUser = getV('vehInsCarUser');
+      const makeModel = getV('vehInsMakeModel');
+      const expiryDate = getV('vehInsExpiryDate');
+      const premium = parseFloat(getV('vehInsPremium')) || 0;
+
+      if (!plateNo || !carUser || !makeModel) {
+        if (typeof window.showSystemAlert === 'function') {
+          window.showSystemAlert('Required Fields', 'Plate No., Car User, and Vehicle Make & Model are required.', 'warning');
+        }
+        return;
+      }
+
+      const sig = `${editId || 'NEW'}|${normVehInsPlate(plateNo)}|${expiryDate}|${premium.toFixed(2)}`;
+      const nowMs = Date.now();
+      if (sig === vehInsLastSaveSig && (nowMs - vehInsLastSaveAt) < 5000) return;
+
+      if (!editId && expiryDate) {
+        const dup = (window.allVehicleInsurancePolicies || []).find(r =>
+          normVehInsPlate(r.plate_no) === normVehInsPlate(plateNo) && String(r.expiry_date || '') === expiryDate
+        );
+        if (dup) {
+          if (typeof window.showSystemAlert === 'function') {
+            window.showSystemAlert('Duplicate Policy Detected', `An insurance policy for ${plateNo} expiring on ${formatLtoShortDate(expiryDate)} is already recorded. Click Edit on that row instead.`, 'warning');
+          }
+          return;
+        }
+      }
+
+      vehInsSaving = true;
+      vehInsLastSaveSig = sig;
+      vehInsLastSaveAt = nowMs;
+
+      const btn = document.getElementById('btnSaveVehInsPolicy');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) {
+        btn.disabled = true;
+        btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+      }
+
+      const record = normalizeVehInsForSupabase({
+        id: editId || `ins_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        plate_no: plateNo,
+        cs_no: getV('vehInsCsNo'),
+        asset_code: getV('vehInsAssetCode'),
+        car_user: carUser,
+        department_project: getV('vehInsDept'),
+        vehicle_make_model: makeModel,
+        year_model: getV('vehInsYearModel'),
+        insurance_company: getV('vehInsCompany'),
+        policy_no: getV('vehInsPolicyNo'),
+        coverage_type: getV('vehInsCoverage') || 'Comprehensive',
+        start_date: getV('vehInsStartDate') || null,
+        expiry_date: expiryDate || null,
+        premium_amount: premium,
+        rfp_reference: getV('vehInsRfpRef'),
+        status: expiryDate ? 'Active' : 'Uninsured',
+        remarks: getV('vehInsRemarks')
+      });
+
+      try {
+        const idx = window.allVehicleInsurancePolicies.findIndex(r => String(r.id) === String(record.id));
+        if (idx >= 0) window.allVehicleInsurancePolicies[idx] = record;
+        else window.allVehicleInsurancePolicies.unshift(record);
+        try { localStorage.setItem(VEH_INS_CACHE_KEY, JSON.stringify(window.allVehicleInsurancePolicies)); } catch (_) { }
+
+        const { error } = await supabase.from('vehicle_insurance_policies').upsert([record], { onConflict: 'id' });
+        populateVehInsVehiclePicker();
+        populateVehInsInsurerFilter();
+        updateVehicleInsuranceStats();
+        filterVehicleInsurance();
+        closeVehicleInsuranceForm();
+
+        if (typeof window.showSystemAlert === 'function') {
+          window.showSystemAlert(
+            editId ? 'Policy Updated' : 'Insurance Policy Saved',
+            error
+              ? `Saved ${plateNo} locally. Run supabase_vehicle_insurance.sql in Supabase to enable cloud sync.`
+              : `Saved insurance policy for ${plateNo} (${record.insurance_company || 'Uninsured'}) and synced across all accounts.`,
+            error ? 'warning' : 'success'
+          );
+        }
+      } finally {
+        vehInsSaving = false;
+        if (btn) {
+          btn.disabled = false;
+          btn.innerHTML = origHtml;
+        }
+      }
+    };
+
+    window.editVehicleInsuranceRecord = function (id) {
+      const rec = (window.allVehicleInsurancePolicies || []).find(r => String(r.id) === String(id));
+      if (!rec) return;
+      openVehicleInsuranceForm({ ...rec, editId: rec.id, mode: 'edit' });
+    };
+
+    window.renewVehicleInsuranceRecord = function (id) {
+      const rec = (window.allVehicleInsurancePolicies || []).find(r => String(r.id) === String(id));
+      if (!rec) return;
+      const baseStart = (rec.expiry_date && /^\d{4}-\d{2}-\d{2}$/.test(rec.expiry_date))
+        ? rec.expiry_date
+        : new Date().toISOString().slice(0, 10);
+      const [y, m, d] = baseStart.split('-').map(Number);
+      const nextExp = `${y + 1}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+      openVehicleInsuranceForm({
+        ...rec,
+        editId: '',
+        mode: 'renew',
+        policy_no: '',
+        start_date: baseStart,
+        expiry_date: nextExp,
+        rfp_reference: '',
+        remarks: `Renewed from previous policy expiring ${formatLtoShortDate(rec.expiry_date)}`
+      });
+    };
+
+    window.deleteVehicleInsuranceRecord = function (id) {
+      const rec = (window.allVehicleInsurancePolicies || []).find(r => String(r.id) === String(id));
+      if (!rec) return;
+      const doDelete = async () => {
+        window.allVehicleInsurancePolicies = window.allVehicleInsurancePolicies.filter(r => String(r.id) !== String(rec.id));
+        try {
+          localStorage.setItem(VEH_INS_CACHE_KEY, JSON.stringify(window.allVehicleInsurancePolicies));
+          const del = JSON.parse(localStorage.getItem(VEH_INS_DELETED_KEY) || '[]');
+          if (!del.includes(rec.id)) del.push(rec.id);
+          localStorage.setItem(VEH_INS_DELETED_KEY, JSON.stringify(del));
+        } catch (_) { }
+        await supabase.from('vehicle_insurance_policies').delete().eq('id', rec.id);
+        populateVehInsInsurerFilter();
+        updateVehicleInsuranceStats();
+        filterVehicleInsurance();
+        if (typeof window.showSystemAlert === 'function') {
+          window.showSystemAlert('Policy Deleted', `Removed insurance policy for ${rec.plate_no}.`, 'success');
+        }
+      };
+      if (typeof window.showAdminConfirmModal === 'function') {
+        window.showAdminConfirmModal({
+          title: 'Delete Insurance Policy',
+          message: `Permanently delete the insurance policy for ${rec.plate_no} (Exp: ${formatLtoShortDate(rec.expiry_date)})?`,
+          confirmText: 'Yes, Delete',
+          confirmColor: '#dc2626',
+          icon: 'fa-trash-can',
+          iconColor: '#dc2626',
+          iconBg: '#fee2e2',
+          onConfirm: doDelete
+        });
+      } else if (confirm(`Delete insurance policy for ${rec.plate_no}?`)) {
+        doDelete();
+      }
+    };
+
+    window.syncVehicleInsuranceToSupabase = async function () {
+      const btn = document.getElementById('btnSyncVehInsCloud');
+      const origHtml = btn ? btn.innerHTML : '';
+      if (btn) { btn.disabled = true; btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Syncing...'; }
+      try {
+        const rows = (window.allVehicleInsurancePolicies || []).map(normalizeVehInsForSupabase);
+        if (rows.length > 0) {
+          const { error } = await supabase.from('vehicle_insurance_policies').upsert(rows, { onConflict: 'id' });
+          if (error) {
+            if (typeof window.showSystemAlert === 'function') {
+              window.showSystemAlert('Sync Error', `Could not sync Vehicle Insurance to Supabase: ${error.message || error}. Run supabase_vehicle_insurance.sql first.`, 'error');
+            }
+            return;
+          }
+        }
+        await loadVehicleInsuranceModule();
+        if (typeof window.showSystemAlert === 'function') {
+          window.showSystemAlert('Synced', `Vehicle Insurance synced (${(window.allVehicleInsurancePolicies || []).length} policies).`, 'success');
+        }
+      } finally {
+        if (btn) { btn.disabled = false; btn.innerHTML = origHtml; }
+      }
+    };
+
+    window.printVehicleInsuranceSlip = function (id) {
+      const r = (window.allVehicleInsurancePolicies || []).find(x => String(x.id) === String(id));
+      if (!r) return;
+      const health = getVehInsPolicyHealth(r);
+      const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><title>Vehicle Insurance Slip - ${escapeBmHtml(r.plate_no)}</title>
+        <style>
+          body { font-family: Arial, sans-serif; padding: 28px; color: #0f172a; }
+          .hdr { display:flex; justify-content:space-between; align-items:center; border-bottom:2px solid #1E355F; padding-bottom:10px; margin-bottom:16px; }
+          h1 { margin:0; font-size:17px; color:#1E355F; }
+          table { width:100%; border-collapse:collapse; font-size:12.5px; margin-bottom:20px; }
+          th, td { border:1px solid #cbd5e1; padding:8px 10px; text-align:left; }
+          th { background:#f1f5f9; width:22%; color:#334155; }
+          @media print { .no-print { display:none; } body { padding:0; } }
+        </style></head><body>
+        <div class="no-print" style="margin-bottom:14px;">
+          <button onclick="window.print()" style="padding:8px 16px; background:#16a34a; color:#fff; border:none; border-radius:4px; font-weight:700; cursor:pointer;">Print Slip</button>
+          <button onclick="window.close()" style="padding:8px 14px; background:#64748b; color:#fff; border:none; border-radius:4px; margin-left:8px; cursor:pointer;">Close</button>
+        </div>
+        <div class="hdr">
+          <div><h1>R-II BUILDERS, INC.</h1><div style="font-size:12px; color:#475569;">VEHICLE INSURANCE POLICY RECORD</div></div>
+          <div style="text-align:right;"><strong style="font-family:monospace; font-size:16px; color:#1E355F;">${escapeBmHtml(r.plate_no)}</strong><div style="font-size:11.5px; color:#475569;">${escapeBmHtml(health.label)}</div></div>
+        </div>
+        <table>
+          <tr><th>Vehicle Make &amp; Model</th><td>${escapeBmHtml(r.vehicle_make_model || '-')}</td><th>Year Model</th><td>${escapeBmHtml(r.year_model || '-')}</td></tr>
+          <tr><th>Car User / Assignee</th><td><strong>${escapeBmHtml(r.car_user || '-')}</strong></td><th>Department / Project</th><td>${escapeBmHtml(r.department_project || '-')}</td></tr>
+          <tr><th>Insurance Company</th><td><strong>${escapeBmHtml(r.insurance_company || 'Uninsured')}</strong></td><th>Coverage Type</th><td>${escapeBmHtml(r.coverage_type || '-')}</td></tr>
+          <tr><th>Policy Number</th><td>${escapeBmHtml(r.policy_no || '-')}</td><th>RFP / Payment Ref</th><td>${escapeBmHtml(r.rfp_reference || '-')}</td></tr>
+          <tr><th>Policy Start Date</th><td>${escapeBmHtml(formatLtoShortDate(r.start_date))}</td><th>Expiration Date</th><td><strong>${escapeBmHtml(formatLtoShortDate(r.expiry_date))}</strong></td></tr>
+          <tr><th>Annual Premium</th><td colspan="3"><strong>₱${Number(r.premium_amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</strong></td></tr>
+          <tr><th>Remarks</th><td colspan="3">${escapeBmHtml(r.remarks || '-')}</td></tr>
+        </table>
+      </body></html>`;
+      const win = window.open('', '_blank', 'width=880,height=640');
+      if (win) { win.document.open(); win.document.write(html); win.document.close(); win.focus(); setTimeout(() => { try { win.print(); } catch (_) { } }, 300); }
+    };
+
+    window.printVehicleInsuranceKpiPdf = function () {
+      const rows = (vehInsFiltered && vehInsFiltered.length > 0) ? vehInsFiltered : getLatestPolicyPerVehicle(window.allVehicleInsurancePolicies || []);
+      if (rows.length === 0) {
+        if (typeof window.showSystemAlert === 'function') window.showSystemAlert('Nothing to Print', 'No Vehicle Insurance policies match your current filter.', 'info');
+        return;
+      }
+
+      const insurerVal = document.getElementById('vehInsFilterInsurer')?.value || 'ALL';
+      const statusVal = document.getElementById('vehInsFilterStatus')?.value || 'ALL';
+      const monthVal = document.getElementById('vehInsFilterExpMonth')?.value || 'ALL';
+      const scopeParts = [];
+      if (insurerVal !== 'ALL') scopeParts.push(`Insurer: ${insurerVal === '__BLANK__' ? 'Uninsured' : insurerVal}`);
+      if (statusVal !== 'ALL') scopeParts.push(`Status: ${statusVal}`);
+      if (monthVal !== 'ALL') scopeParts.push(`Expiry Month: ${monthVal}`);
+      const scopeLabel = scopeParts.length ? scopeParts.join(' • ') : 'All Monitored Company Vehicles (Latest Policy)';
+
+      let activeCnt = 0, expSoonCnt = 0, expiredCnt = 0, uninsCnt = 0, totalPrem = 0;
+      const bodyRows = rows.map((r, i) => {
+        const h = getVehInsPolicyHealth(r);
+        const prem = Number(r.premium_amount || 0);
+        totalPrem += prem;
+        if (h.code === 'EXPIRED') expiredCnt++;
+        else if (h.code === 'EXPIRING_30' || h.code === 'EXPIRING_60') expSoonCnt++;
+        else if (h.code === 'ACTIVE') activeCnt++;
+        else uninsCnt++;
+        const badgeStyle = h.code === 'EXPIRED'
+          ? 'background:#fee2e2;color:#b91c1c;border:1px solid #fca5a5;'
+          : (h.code === 'EXPIRING_30' || h.code === 'EXPIRING_60'
+            ? 'background:#fef3c7;color:#b45309;border:1px solid #fcd34d;'
+            : (h.code === 'ACTIVE'
+              ? 'background:#dcfce7;color:#15803d;border:1px solid #86efac;'
+              : 'background:#f1f5f9;color:#475569;border:1px solid #cbd5e1;'));
+        return `<tr>
+          <td style="text-align:center;font-weight:700;">${i + 1}</td>
+          <td style="font-family:monospace;font-weight:800;color:#1E355F;white-space:nowrap;">${escapeBmHtml(r.plate_no)}</td>
+          <td>${escapeBmHtml(r.vehicle_make_model || '-')}${r.year_model ? ' (' + escapeBmHtml(r.year_model) + ')' : ''}</td>
+          <td><strong>${escapeBmHtml(r.car_user || '-')}</strong></td>
+          <td>${escapeBmHtml(r.insurance_company || 'Uninsured')}</td>
+          <td style="white-space:nowrap;font-family:monospace;">${escapeBmHtml(formatLtoShortDate(r.start_date))}</td>
+          <td style="white-space:nowrap;font-family:monospace;font-weight:700;">${escapeBmHtml(formatLtoShortDate(r.expiry_date))}</td>
+          <td style="text-align:right;font-weight:700;white-space:nowrap;">${prem > 0 ? '₱' + prem.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : '—'}</td>
+          <td style="text-align:center;white-space:nowrap;"><span style="display:inline-block;padding:2px 6px;border-radius:4px;font-size:8.5px;font-weight:700;${badgeStyle}">${escapeBmHtml(h.label)}</span></td>
+        </tr>`;
+      }).join('');
+
+      const logoUrl = new URL('RII_Logo.png', window.location.href).href;
+      const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+        <title>KPI Attachment - Vehicle Insurance Monitoring</title>
+        <style>
+          @page { size: landscape; margin: 10mm 12mm; }
+          * { box-sizing: border-box; }
+          body { font-family: Arial, Helvetica, sans-serif; color:#0f172a; margin:0; padding:16px; background:#fff; }
+          .no-print { display:flex; justify-content:space-between; align-items:center; background:#f8fafc; border:1px solid #cbd5e1; padding:10px 14px; border-radius:8px; margin-bottom:16px; }
+          .hdr { display:flex; justify-content:space-between; align-items:center; border-bottom:3px solid #1E355F; padding-bottom:10px; margin-bottom:14px; }
+          .hdr-left { display:flex; align-items:center; gap:12px; }
+          .hdr-left img { height:42px; width:auto; object-fit:contain; }
+          .hdr-title { margin:0; font-size:17px; color:#1E355F; font-weight:800; }
+          .hdr-sub { margin:2px 0 0; font-size:10.5px; color:#475569; }
+          .badge { display:inline-block; background:#F2A900; color:#1E355F; font-weight:800; font-size:10px; padding:4px 10px; border-radius:4px; letter-spacing:0.4px; }
+          .kpi-row { display:grid; grid-template-columns: repeat(5, 1fr); gap:10px; margin-bottom:14px; }
+          .kpi-box { border:1px solid #cbd5e1; border-top:3px solid #1E355F; border-radius:6px; padding:8px 10px; background:#f8fafc; }
+          .kpi-box .k-lbl { font-size:9px; text-transform:uppercase; color:#64748b; font-weight:700; }
+          .kpi-box .k-val { font-size:16px; font-weight:800; color:#1E355F; margin-top:2px; }
+          table { width:100%; border-collapse:collapse; font-size:9.5px; }
+          thead th { background:#1E355F; color:#fff; padding:6px 7px; text-align:left; font-size:9px; text-transform:uppercase; border:1px solid #1E355F; }
+          tbody td { border:1px solid #cbd5e1; padding:5px 7px; vertical-align:middle; }
+          tbody tr:nth-child(even) { background:#f8fafc; }
+          tfoot td { background:#eff6ff; font-weight:800; border:1px solid #1E355F; padding:7px; color:#1E355F; }
+          .sigs { display:grid; grid-template-columns: repeat(2, 1fr); gap:48px; margin-top:28px; page-break-inside:avoid; }
+          .sig-lbl { font-size:9.5px; color:#64748b; margin-bottom:28px; }
+          .sig-line { border-top:1px solid #0f172a; padding-top:5px; font-size:10.5px; font-weight:800; text-align:center; color:#0f172a; }
+          .sig-title { font-size:9.5px; color:#475569; text-align:center; margin-top:2px; }
+          @media print { .no-print { display:none !important; } body { padding:0; } thead { display:table-header-group; } tr { page-break-inside:avoid; } }
+        </style></head><body>
+        <div class="no-print">
+          <div style="font-size:12.5px; font-weight:700; color:#1E355F;">KPI Attachment Preview — Vehicle Insurance Monitoring (${rows.length} record${rows.length === 1 ? '' : 's'})</div>
+          <div style="display:flex; gap:8px;">
+            <button onclick="window.print()" style="padding:8px 16px; background:#d97706; color:#fff; border:none; border-radius:6px; font-weight:700; cursor:pointer;">Save as PDF / Print</button>
+            <button onclick="window.close()" style="padding:8px 14px; background:#64748b; color:#fff; border:none; border-radius:6px; font-weight:600; cursor:pointer;">Close</button>
+          </div>
+        </div>
+        <div class="hdr">
+          <div class="hdr-left">
+            <img src="${logoUrl}" alt="R-II Builders Logo" onerror="this.style.display='none'">
+            <div>
+              <h1 class="hdr-title">R-II BUILDERS, INC.</h1>
+              <p class="hdr-sub">Administrative Services — Fleet Management Division</p>
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div class="badge">KPI ATTACHMENT — VEHICLE INSURANCE MONITORING</div>
+            <div style="font-size:10px; color:#334155; margin-top:4px;"><strong>Coverage:</strong> ${escapeBmHtml(scopeLabel)}</div>
+          </div>
+        </div>
+        <div class="kpi-row">
+          <div class="kpi-box" style="border-top-color:#16a34a;"><div class="k-lbl">Active Insured</div><div class="k-val" style="color:#15803d;">${activeCnt}</div></div>
+          <div class="kpi-box" style="border-top-color:#d97706;"><div class="k-lbl">Expiring (&le;60d)</div><div class="k-val" style="color:#b45309;">${expSoonCnt}</div></div>
+          <div class="kpi-box" style="border-top-color:#dc2626;"><div class="k-lbl">Expired / Overdue</div><div class="k-val" style="color:#b91c1c;">${expiredCnt}</div></div>
+          <div class="kpi-box" style="border-top-color:#64748b;"><div class="k-lbl">Uninsured / Blank</div><div class="k-val" style="color:#475569;">${uninsCnt}</div></div>
+          <div class="kpi-box" style="border-top-color:#0284c7;"><div class="k-lbl">Total Premiums</div><div class="k-val" style="color:#0369a1;font-size:14px;">₱${totalPrem.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></div>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th style="width:28px;text-align:center;">#</th>
+              <th>Plate No.</th>
+              <th>Vehicle Make &amp; Model</th>
+              <th>Car User / Assignee</th>
+              <th>Insurance Company</th>
+              <th>Start Date</th>
+              <th>Expiry Date</th>
+              <th style="text-align:right;">Annual Premium</th>
+              <th style="text-align:center;">Status</th>
+            </tr>
+          </thead>
+          <tbody>${bodyRows}</tbody>
+          <tfoot>
+            <tr>
+              <td colspan="7" style="text-align:right;">TOTAL ANNUAL PREMIUM (${rows.length} RECORD${rows.length === 1 ? '' : 'S'})</td>
+              <td style="text-align:right;">₱${totalPrem.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+              <td></td>
+            </tr>
+          </tfoot>
+        </table>
+        <div class="sigs">
+          <div>
+            <div class="sig-lbl">Prepared By:</div>
+            <div class="sig-line">EMMANUEL NOTARTE</div>
+            <div class="sig-title">Fleet Management / Admin Staff</div>
+          </div>
+          <div>
+            <div class="sig-lbl">Reviewed &amp; Verified By:</div>
+            <div class="sig-line">CLARISA P. LASAM</div>
+            <div class="sig-title">Admin Supervisor — HRAD</div>
+          </div>
+        </div>
+      </body></html>`;
+
+      const win = window.open('', '_blank', 'width=1120,height=780');
+      if (win) { win.document.open(); win.document.write(html); win.document.close(); win.focus(); setTimeout(() => { try { win.print(); } catch (_) { } }, 400); }
+    };
+
+    window.exportVehicleInsuranceCSV = function () {
+      const rows = vehInsFiltered.length > 0 ? vehInsFiltered : (window.allVehicleInsurancePolicies || []);
+      if (rows.length === 0) return;
+      const esc = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const headers = ['Plate No.', 'CS No.', 'Asset Code', 'Car User', 'Dept/Project', 'Make & Model', 'Year', 'Insurance Company', 'Policy No.', 'Coverage', 'Start Date', 'Expiry Date', 'Premium (PHP)', 'Status', 'RFP Ref', 'Remarks'];
+      const lines = [headers.map(esc).join(',')];
+      rows.forEach(r => {
+        const h = getVehInsPolicyHealth(r);
+        lines.push([
+          r.plate_no, r.cs_no, r.asset_code, r.car_user, r.department_project, r.vehicle_make_model,
+          r.year_model, r.insurance_company, r.policy_no, r.coverage_type,
+          formatLtoShortDate(r.start_date), formatLtoShortDate(r.expiry_date),
+          Number(r.premium_amount || 0).toFixed(2), h.label, r.rfp_reference, r.remarks
+        ].map(esc).join(','));
+      });
+      const blob = new Blob([lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Vehicle_Insurance_Monitoring_${new Date().toISOString().slice(0, 10)}.csv`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    };
+
+    window.exportVehicleInsuranceJSON = function () {
+      const rows = window.allVehicleInsurancePolicies || [];
+      if (rows.length === 0) return;
+      const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), total_records: rows.length, items: rows }, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Vehicle_Insurance_Monitoring_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    };
+
     function isUserActivelyEditingUi() {
       if (document.querySelector('dialog[open], .veh-passport-modal-backdrop.open, .dispatch-modal-backdrop.open')) {
         return true;
@@ -25595,6 +26706,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         'company_vehicles',
         'driver_trip_tickets',
         'lto_or_renewals',
+        'vehicle_insurance_policies',
         'driver_monthly_lto',
         'driver_trip_kpi',
         'driver_feedback',
@@ -25623,6 +26735,10 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             }
             if (table === 'lto_or_renewals' && document.getElementById('view-lto-renewals')?.classList.contains('active') && typeof window.loadLtoRenewalsModule === 'function') {
               window.loadLtoRenewalsModule();
+              return;
+            }
+            if (table === 'vehicle_insurance_policies' && document.getElementById('view-vehicle-insurance')?.classList.contains('active') && typeof window.loadVehicleInsuranceModule === 'function') {
+              window.loadVehicleInsuranceModule();
               return;
             }
             if (table === 'asset_registry') {
