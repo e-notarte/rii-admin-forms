@@ -6014,17 +6014,6 @@
       </nav>
     </div>
 
-    <div class="nav-label">SYSTEMS</div>
-    <nav>
-      <a href="https://e-notarte.github.io/rii_fleet_mgt_system/fleet-dashboard.html?view=view-vehicle" class="nav-link" target="_blank" rel="noopener noreferrer">
-        <span class="nav-icon-wrapper">
-          <i class="fa-solid fa-car-side"></i>
-        </span>
-        <span class="nav-title">Fleet Mgt System</span>
-      </a>
-    </nav>
-
-
     <div class="nav-label">TRANSMITTAL MANAGEMENT</div>
     <nav>
       <a href="#" class="nav-link" data-transmittal onclick="return switchView('view-transmittal', this)">
@@ -8207,6 +8196,57 @@
             <input type="text" id="tripTicketSearch" oninput="filterTripTicketRegistry()"
               placeholder="Search DTT no., vehicle, driver, destination, or reason..."
               style="width:min(380px,100%); padding:8px 12px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
+          </div>
+
+          <div id="fleetTripTicketFilters"
+            style="display:none; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); align-items:end; gap:8px; margin-bottom:12px;">
+            <label style="display:flex; flex-direction:column; gap:4px; font-size:0.72rem; font-weight:600; color:var(--text-muted);">
+              Trip Date From
+              <input type="date" id="fleetTripTicketDateFrom" onchange="filterTripTicketRegistry()"
+                style="width:100%; min-width:0; padding:7px 8px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
+            </label>
+            <label style="display:flex; flex-direction:column; gap:4px; font-size:0.72rem; font-weight:600; color:var(--text-muted);">
+              Trip Date To
+              <input type="date" id="fleetTripTicketDateTo" onchange="filterTripTicketRegistry()"
+                style="width:100%; min-width:0; padding:7px 8px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
+            </label>
+            <label style="display:flex; flex-direction:column; gap:4px; font-size:0.72rem; font-weight:600; color:var(--text-muted);">
+              Driver
+              <select id="fleetTripTicketDriverFilter" onchange="filterTripTicketRegistry()"
+                style="width:100%; min-width:0; padding:7px 8px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
+                <option value="">All drivers</option>
+              </select>
+            </label>
+            <label style="display:flex; flex-direction:column; gap:4px; font-size:0.72rem; font-weight:600; color:var(--text-muted);">
+              Vehicle
+              <select id="fleetTripTicketVehicleFilter" onchange="filterTripTicketRegistry()"
+                style="width:100%; min-width:0; padding:7px 8px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
+                <option value="">All vehicles</option>
+              </select>
+            </label>
+            <label style="display:flex; flex-direction:column; gap:4px; font-size:0.72rem; font-weight:600; color:var(--text-muted);">
+              Completion
+              <select id="fleetTripTicketCompletionFilter" onchange="filterTripTicketRegistry()"
+                style="width:100%; min-width:0; padding:7px 8px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
+                <option value="">All completion statuses</option>
+                <option value="Completed">Completed</option>
+                <option value="Incomplete">Incomplete</option>
+              </select>
+            </label>
+            <label style="display:flex; flex-direction:column; gap:4px; font-size:0.72rem; font-weight:600; color:var(--text-muted);">
+              Submission Status
+              <select id="fleetTripTicketSubmissionFilter" onchange="filterTripTicketRegistry()"
+                style="width:100%; min-width:0; padding:7px 8px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
+                <option value="">All submission statuses</option>
+                <option value="On-Time">On-Time</option>
+                <option value="Late">Late</option>
+                <option value="Pending">Pending</option>
+              </select>
+            </label>
+            <button type="button" onclick="clearFleetTripTicketFilters()"
+              style="min-height:34px; padding:7px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main); font-weight:600; cursor:pointer;">
+              Clear Filters
+            </button>
           </div>
 
           <div style="overflow-x:auto;">
@@ -14552,16 +14592,44 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       return '';
     }
 
-    function getAllTripTicketsForKra() {
-      if (Array.isArray(tripTicketRegistry) && tripTicketRegistry.length > 0) {
-        return tripTicketRegistry;
-      }
+    function getFleetPortalLegacySubmissionMap() {
       try {
-        const cached = JSON.parse(localStorage.getItem('rii_driver_trip_tickets') || '[]');
-        return Array.isArray(cached) ? cached : [];
+        const raw = localStorage.getItem('fleet_trip_ticket_submission_status_v1');
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
       } catch (e) {
-        return [];
+        return {};
       }
+    }
+
+    function resolveTripTicketSubmissionStatus(record) {
+      const explicit = String(record?.submission_status || '').trim();
+      if (explicit && explicit !== 'On-Time') return explicit;
+      const legacyMap = getFleetPortalLegacySubmissionMap();
+      const legacyVal = legacyMap[String(record?.id || '')];
+      if (legacyVal === 'overdue') return 'Late';
+      if (legacyVal === 'on-time') return 'On-Time';
+      return explicit || 'On-Time';
+    }
+
+    function getAllTripTicketsForKra() {
+      let rows = [];
+      if (Array.isArray(tripTicketRegistry) && tripTicketRegistry.length > 0) {
+        rows = tripTicketRegistry;
+      } else {
+        try {
+          const cached = JSON.parse(localStorage.getItem('rii_driver_trip_tickets') || '[]');
+          rows = Array.isArray(cached) ? cached : [];
+        } catch (e) {
+          rows = [];
+        }
+      }
+      return rows.map(r => ({
+        ...r,
+        completion_status: String(r.completion_status || 'Completed').trim(),
+        submission_status: resolveTripTicketSubmissionStatus(r)
+      }));
     }
 
     function getMonthlyTripTicketsForKra(driverCode, monthYear) {
@@ -23177,15 +23245,76 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       renderTripTicketRegistry();
     };
 
+    function updateFleetTripTicketFilterOptions(selectId, placeholder, values) {
+      const select = document.getElementById(selectId);
+      if (!select) return;
+
+      const uniqueValues = [...new Set(values.map(value => String(value || '').trim()).filter(Boolean))]
+        .sort((a, b) => a.localeCompare(b));
+      const signature = JSON.stringify(uniqueValues);
+      if (select.dataset.optionsSignature === signature) return;
+
+      const selectedValue = select.value;
+      while (select.firstChild) select.removeChild(select.firstChild);
+
+      const allOption = document.createElement('option');
+      allOption.value = '';
+      allOption.textContent = placeholder;
+      select.appendChild(allOption);
+      uniqueValues.forEach(value => {
+        const option = document.createElement('option');
+        option.value = value;
+        option.textContent = value;
+        select.appendChild(option);
+      });
+
+      select.dataset.optionsSignature = signature;
+      select.value = uniqueValues.includes(selectedValue) ? selectedValue : '';
+    }
+
+    window.clearFleetTripTicketFilters = function () {
+      [
+        'tripTicketSearch',
+        'fleetTripTicketDateFrom',
+        'fleetTripTicketDateTo',
+        'fleetTripTicketDriverFilter',
+        'fleetTripTicketVehicleFilter',
+        'fleetTripTicketCompletionFilter',
+        'fleetTripTicketSubmissionFilter'
+      ].forEach(id => {
+        const filter = document.getElementById(id);
+        if (filter) filter.value = '';
+      });
+      renderTripTicketRegistry();
+    };
+
     window.renderTripTicketRegistry = function () {
       const tbody = document.getElementById('tripTicketTableBody');
       const countEl = document.getElementById('tripTicketResultCount');
       if (!tbody) return;
 
+      if (isFleetPortal) {
+        updateFleetTripTicketFilterOptions(
+          'fleetTripTicketDriverFilter',
+          'All drivers',
+          tripTicketRegistry.map(record => record.driver_name)
+        );
+        updateFleetTripTicketFilterOptions(
+          'fleetTripTicketVehicleFilter',
+          'All vehicles',
+          tripTicketRegistry.map(record => record.vehicle)
+        );
+      }
+
       const query = (document.getElementById('tripTicketSearch')?.value || '').trim().toLowerCase();
+      const dateFrom = isFleetPortal ? document.getElementById('fleetTripTicketDateFrom')?.value || '' : '';
+      const dateTo = isFleetPortal ? document.getElementById('fleetTripTicketDateTo')?.value || '' : '';
+      const driverFilter = isFleetPortal ? document.getElementById('fleetTripTicketDriverFilter')?.value || '' : '';
+      const vehicleFilter = isFleetPortal ? document.getElementById('fleetTripTicketVehicleFilter')?.value || '' : '';
+      const completionFilter = isFleetPortal ? document.getElementById('fleetTripTicketCompletionFilter')?.value || '' : '';
+      const submissionFilter = isFleetPortal ? document.getElementById('fleetTripTicketSubmissionFilter')?.value || '' : '';
       const filtered = tripTicketRegistry.filter(record => {
-        if (!query) return true;
-        return [
+        const matchesQuery = !query || [
           record.trip_date,
           record.dtt_no,
           record.vehicle,
@@ -23195,6 +23324,21 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           record.going_to,
           record.reason
         ].join(' ').toLowerCase().includes(query);
+        if (!matchesQuery) return false;
+
+        if (!isFleetPortal) return true;
+
+        const tripDate = String(record.trip_date || '').slice(0, 10);
+        const driver = String(record.driver_name || '').trim();
+        const vehicle = String(record.vehicle || '').trim();
+        const completionStatus = String(record.completion_status || 'Completed').trim().toLowerCase();
+        const submissionStatus = String(record.submission_status || 'On-Time').trim().toLowerCase();
+        return (!dateFrom || (tripDate && tripDate >= dateFrom))
+          && (!dateTo || (tripDate && tripDate <= dateTo))
+          && (!driverFilter || driver === driverFilter)
+          && (!vehicleFilter || vehicle === vehicleFilter)
+          && (!completionFilter || completionStatus === completionFilter.toLowerCase())
+          && (!submissionFilter || submissionStatus === submissionFilter.toLowerCase());
       });
 
       if (countEl) {
@@ -23284,6 +23428,15 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       const updated = { ...tripTicketRegistry[idx], [field]: value };
       tripTicketRegistry[idx] = updated;
       try { localStorage.setItem('rii_driver_trip_tickets', JSON.stringify(tripTicketRegistry)); } catch (_) { }
+      if (field === 'submission_status') {
+        try {
+          const legacyMap = JSON.parse(localStorage.getItem('fleet_trip_ticket_submission_status_v1') || '{}');
+          if (legacyMap && typeof legacyMap === 'object' && !Array.isArray(legacyMap)) {
+            legacyMap[String(updated.id)] = String(value).toLowerCase() === 'on-time' ? 'on-time' : 'overdue';
+            localStorage.setItem('fleet_trip_ticket_submission_status_v1', JSON.stringify(legacyMap));
+          }
+        } catch (_) { }
+      }
       renderTripTicketRegistry();
       if (typeof window.renderDriverKpiBoard === 'function') window.renderDriverKpiBoard();
       if (supabase) {
@@ -27986,6 +28139,11 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     }
 
     function initDashboard() {
+      const fleetTripTicketFilters = document.getElementById('fleetTripTicketFilters');
+      if (fleetTripTicketFilters) {
+        fleetTripTicketFilters.style.display = isFleetPortal ? 'grid' : 'none';
+      }
+
       if (isFleetPortal) {
         document.title = 'Fleet Mgt System - R-II Builders';
         document.querySelectorAll('.sidebar .nav-link').forEach(link => {
