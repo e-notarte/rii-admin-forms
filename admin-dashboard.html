@@ -23054,6 +23054,27 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     window.loadTripTicketRegistry = async function () {
       const requestId = ++tripTicketLoadRequest;
       let records = [];
+      let localCachedTickets = [];
+      let deletedIds = [];
+      try {
+        localCachedTickets = JSON.parse(localStorage.getItem('rii_driver_trip_tickets') || '[]');
+        if (!Array.isArray(localCachedTickets)) localCachedTickets = [];
+        deletedIds = JSON.parse(localStorage.getItem('rii_driver_trip_tickets_deleted') || '[]');
+        if (!Array.isArray(deletedIds)) deletedIds = [];
+      } catch (_) {
+        localCachedTickets = [];
+        deletedIds = [];
+      }
+
+      const deletedSet = new Set(deletedIds.map(String));
+      if (isFleetPortal && localCachedTickets.length > 0) {
+        tripTicketRegistry = localCachedTickets
+          .filter(record => record && !deletedSet.has(String(record.id)))
+          .map(record => ({ ...record, id: record.id != null ? String(record.id) : '' }))
+          .sort((a, b) => String(b.trip_date || '').localeCompare(String(a.trip_date || '')));
+        populateTripTicketVehicleList();
+        renderTripTicketRegistry();
+      }
 
       if (supabase) {
         try {
@@ -23079,19 +23100,6 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       }
 
       if (requestId !== tripTicketLoadRequest) return;
-      let localCachedTickets = [];
-      let deletedIds = [];
-      try {
-        localCachedTickets = JSON.parse(localStorage.getItem('rii_driver_trip_tickets') || '[]');
-        if (!Array.isArray(localCachedTickets)) localCachedTickets = [];
-        deletedIds = JSON.parse(localStorage.getItem('rii_driver_trip_tickets_deleted') || '[]');
-        if (!Array.isArray(deletedIds)) deletedIds = [];
-      } catch (_) {
-        localCachedTickets = [];
-        deletedIds = [];
-      }
-
-      const deletedSet = new Set(deletedIds.map(String));
 
       if (records.length === 0) {
         records = localCachedTickets.filter(r => r && !deletedSet.has(String(r.id)));
@@ -28005,10 +28013,12 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       }
 
 
-      // Single clean initial load (no duplicate calls)
-      window.loadFleetMonthlyKpi();
-      window.loadFleetBreakdownReports();
-      refreshDashboardData({ background: false });
+      // Fleet panels load their own data when activated; skip unrelated Admin dashboard requests.
+      if (!isFleetPortal) {
+        window.loadFleetMonthlyKpi();
+        window.loadFleetBreakdownReports();
+        refreshDashboardData({ background: false });
+      }
       subscribeToDashboardChanges();
       // Gentle fallback polling (60s) ONLY when Supabase Realtime is not connected
       dashboardPollingTimer = setInterval(() => {
