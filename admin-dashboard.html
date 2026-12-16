@@ -5933,7 +5933,7 @@
 
     <div class="nav-label">SYSTEMS</div>
     <nav>
-      <a href="Fleet%20Mgt%20System/index.html" class="nav-link" target="_blank" rel="noopener">
+      <a href="https://e-notarte.github.io/rii_fleet_mgt_system/fleet-dashboard.html?view=view-vehicle" class="nav-link" target="_blank" rel="noopener noreferrer">
         <span class="nav-icon-wrapper">
           <i class="fa-solid fa-car-side"></i>
         </span>
@@ -7528,7 +7528,7 @@
         </div>
       </div>
 
-      <!-- FLEET MANAGEMENT - LIST OF COMPANY VEHICLES MASTER VIEW -->
+      <!-- FLEET MANAGEMENT - AVAILABILITY AND DOWNTIME VIEW -->
       <div id="view-company-vehicles" class="view-section">
         <style>
           #fleetBreakdownForm .fleet-breakdown-grid {
@@ -7824,6 +7824,9 @@
           </div>
         </div>
 
+      </div>
+
+      <div id="view-fleet-inventory" class="view-section">
         <!-- Master Registry Table Card -->
         <div class="data-card" style="padding: 24px;">
           <!-- Search & Filter Controls -->
@@ -10721,6 +10724,7 @@
       'view-vehicle',
       'view-driver-kra',
       'view-company-vehicles',
+      'view-fleet-inventory',
       'view-trip-tickets',
       'view-lto-renewals',
       'view-vehicle-insurance'
@@ -10790,7 +10794,12 @@
         editors: ['System Admin', 'Clarisa P. Lasam', 'Emmanuel Notarte', 'Marlyn A. Bergantin']
       },
       'view-company-vehicles': {
-        name: 'List of Company Vehicles',
+        name: 'Fleet Availability & Dispatch',
+        pin: '016',
+        editors: ['System Admin', 'Clarisa P. Lasam', 'Emmanuel Notarte', 'Marlyn A. Bergantin']
+      },
+      'view-fleet-inventory': {
+        name: 'Master Fleet Inventory',
         pin: '016',
         editors: ['System Admin', 'Clarisa P. Lasam', 'Emmanuel Notarte', 'Marlyn A. Bergantin']
       },
@@ -10936,7 +10945,7 @@
     window.switchView = function (viewId, menuItem) {
       if (isFleetPortal && !fleetPortalViews.has(viewId)) return false;
       if (!isFleetPortal && fleetManagementViews.has(viewId)) {
-        window.location.href = `Fleet%20Mgt%20System/index.html?view=${encodeURIComponent(viewId)}`;
+        window.location.href = `https://e-notarte.github.io/rii_fleet_mgt_system/fleet-dashboard.html?view=${encodeURIComponent(viewId)}`;
         return false;
       }
 
@@ -11035,10 +11044,11 @@
         loadTransmittalDocPanel('PRF');
       } else if (viewId === 'view-liquidation-docs' && typeof loadTransmittalDocPanel === 'function') {
         loadTransmittalDocPanel('LIQUIDATION');
-      } else if (viewId === 'view-company-vehicles' && typeof loadCompanyVehicles === 'function') {
-        loadCompanyVehicles();
+      } else if (viewId === 'view-company-vehicles') {
         if (typeof window.loadFleetMonthlyKpi === 'function') window.loadFleetMonthlyKpi();
         if (typeof window.loadFleetBreakdownReports === 'function') window.loadFleetBreakdownReports();
+      } else if (viewId === 'view-fleet-inventory' && typeof loadCompanyVehicles === 'function') {
+        loadCompanyVehicles();
       } else if (viewId === 'view-trip-tickets' && typeof loadTripTicketRegistry === 'function') {
         loadTripTicketRegistry();
       } else if (viewId === 'view-lto-renewals' && typeof window.loadLtoRenewalsModule === 'function') {
@@ -14558,35 +14568,76 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           </div>`;
       }
 
-      // 2. KRA 1 LTO Monthly Summary
+      // 2. KRA 1 LTO Monthly Summary (Structured Table Rows per Driver)
       const ltoSummaryEl = document.getElementById('ltoVerificationSummary');
       if (ltoSummaryEl) {
         const ltoData = getLocalKpiData(KPI_STORAGE_KEY_LTO);
-        if (selectedKpiDriverCode === 'all') {
-          let rows = dispatchDrivers.map(d => {
-            const rec = ltoData[`${d.id}_${monthYear}`] || { violations_count: 0, reference_no: 'None reported', notes: 'No violations on record' };
-            const countNum = Number(rec.violations_count || 0);
-            const countStyle = countNum > 0 ? 'color:#b91c1c; font-weight:700;' : 'color:#15803d; font-weight:600;';
-            const refText = escapeDispatchHtml(rec.reference_no || 'None reported');
-            return `<strong>${escapeDispatchHtml(d.name)}:</strong> <span style="${countStyle}">${countNum} violation(s)</span> (${refText})`;
-          }).join(' &nbsp;|&nbsp; ');
-          ltoSummaryEl.innerHTML = `<div style="background:#f8fafc; padding:10px 14px; border-radius:6px; border:1px solid var(--border);">${rows}</div>`;
-        } else {
-          const rec = ltoData[`${selectedKpiDriverCode}_${monthYear}`];
-          if (rec) {
-            ltoSummaryEl.innerHTML = `
-              <div style="background:#f8fafc; padding:10px 14px; border-radius:6px; border:1px solid var(--border); display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px;">
-                <span><strong>Recorded Violations:</strong> ${rec.violations_count} violation(s)</span>
-                <span><strong>Verification Ref / Date:</strong> ${escapeDispatchHtml(rec.reference_no || '-')}</span>
-                <span><strong>Notes:</strong> ${escapeDispatchHtml(rec.notes || 'Clean record')}</span>
-              </div>`;
-          } else {
-            ltoSummaryEl.innerHTML = `
-              <div style="background:#f8fafc; padding:10px 14px; border-radius:6px; border:1px solid var(--border); color:#64748b;">
-                No violations logged for this month. Default status is <strong>0 Traffic Violations (100% compliance)</strong>. Click "Log / Verify LTO Status" to update.
-              </div>`;
-          }
-        }
+        const targetDrivers = selectedKpiDriverCode === 'all'
+          ? dispatchDrivers
+          : dispatchDrivers.filter(d => d.id === selectedKpiDriverCode);
+
+        const rowsHtml = targetDrivers.map(d => {
+          const rec = ltoData[`${d.id}_${monthYear}`] || null;
+          const countNum = Number(rec?.violations_count || 0);
+          const driverScore = countNum === 0 ? 100 : Math.max(0, 100 - (countNum * 25));
+          const hasViolation = countNum > 0;
+          const refText = escapeDispatchHtml((rec?.reference_no || '').trim() || 'None reported');
+          const notesText = escapeDispatchHtml((rec?.notes || '').trim() || (hasViolation ? 'Violation recorded (no details entered)' : 'No violations on record'));
+          const safeDriverId = escapeDispatchHtml(d.id);
+          const countPill = hasViolation
+            ? `<span style="display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; background:#fee2e2; color:#b91c1c; font-weight:700; font-size:0.76rem;">${countNum} violation(s)</span>`
+            : `<span style="display:inline-flex; align-items:center; gap:5px; padding:3px 9px; border-radius:999px; background:#dcfce7; color:#15803d; font-weight:700; font-size:0.76rem;">0 violation(s)</span>`;
+          const statusPill = hasViolation
+            ? `<span style="display:inline-block; padding:3px 9px; border-radius:999px; background:#fef2f2; border:1px solid #fecaca; color:#b91c1c; font-weight:700; font-size:0.74rem;">With Violation</span>`
+            : `<span style="display:inline-block; padding:3px 9px; border-radius:999px; background:#f0fdf4; border:1px solid #bbf7d0; color:#15803d; font-weight:700; font-size:0.74rem;">Compliant</span>`;
+          const scoreStyle = hasViolation ? 'color:#b91c1c; font-weight:800;' : 'color:#15803d; font-weight:800;';
+          const rowBg = hasViolation ? 'background:#fff5f5;' : '';
+
+          return `<tr style="${rowBg}">
+            <td style="padding:10px 12px; font-weight:700; color:var(--primary); border-bottom:1px solid #e2e8f0; white-space:nowrap;">
+              ${escapeDispatchHtml(d.name)}
+            </td>
+            <td style="padding:10px 12px; border-bottom:1px solid #e2e8f0; white-space:nowrap;">
+              ${countPill}
+            </td>
+            <td style="padding:10px 12px; border-bottom:1px solid #e2e8f0; white-space:nowrap; ${scoreStyle}">
+              ${driverScore}%
+            </td>
+            <td style="padding:10px 12px; border-bottom:1px solid #e2e8f0; font-family:monospace; font-size:0.8rem; color:#334155;">
+              ${refText}
+            </td>
+            <td style="padding:10px 12px; border-bottom:1px solid #e2e8f0; color:${hasViolation ? '#7f1d1d' : '#475569'}; font-weight:${hasViolation ? '600' : '400'};">
+              ${notesText}
+            </td>
+            <td style="padding:10px 12px; border-bottom:1px solid #e2e8f0; text-align:center; white-space:nowrap;">
+              ${statusPill}
+            </td>
+            <td style="padding:10px 12px; border-bottom:1px solid #e2e8f0; text-align:center; white-space:nowrap;">
+              <button type="button" onclick="openLtoRecordModal('${safeDriverId}')"
+                style="padding:4px 10px; border:1px solid #cbd5e1; border-radius:6px; background:#ffffff; color:#1e293b; font-size:0.74rem; font-weight:600; cursor:pointer;">
+                <i class="fa-regular fa-pen-to-square"></i> Edit
+              </button>
+            </td>
+          </tr>`;
+        }).join('');
+
+        ltoSummaryEl.innerHTML = `
+          <div style="overflow-x:auto; border:1px solid var(--border); border-radius:8px; background:#ffffff;">
+            <table style="width:100%; border-collapse:collapse; font-size:0.82rem; min-width:680px;">
+              <thead>
+                <tr style="background:#1E355F; color:#ffffff; text-align:left; font-size:0.75rem;">
+                  <th style="padding:9px 12px; width:155px;">Driver</th>
+                  <th style="padding:9px 12px; width:125px;">Violations</th>
+                  <th style="padding:9px 12px; width:95px;">KRA 1 Score</th>
+                  <th style="padding:9px 12px; width:160px;">LTO Notice / Ref #</th>
+                  <th style="padding:9px 12px;">Violation Details / Remarks</th>
+                  <th style="padding:9px 12px; width:120px; text-align:center;">Status</th>
+                  <th style="padding:9px 12px; width:85px; text-align:center;">Action</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>`;
       }
 
       // 3. Trip-by-Trip KRA Verification Board
@@ -14912,10 +14963,10 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     };
 
     // Monthly LTO Traffic Violations Logger (KRA 1)
-    window.openLtoRecordModal = function () {
+    window.openLtoRecordModal = function (presetDriverCode = null) {
       const monthInput = document.getElementById('kpiMonthPicker');
       const monthYear = monthInput?.value || kpiEvaluationMonth;
-      const driverCode = selectedKpiDriverCode === 'all' ? 'd1' : selectedKpiDriverCode;
+      const driverCode = presetDriverCode || (selectedKpiDriverCode === 'all' ? 'd1' : selectedKpiDriverCode);
 
       const driverSel = document.getElementById('modalLtoDriver');
       const monthEl = document.getElementById('modalLtoMonth');
@@ -27020,7 +27071,10 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           ];
           if (activeViewId === 'view-driver-kra' && typeof window.syncDriverLtoViolationsFromSupabase === 'function') {
             tasks.push(window.syncDriverLtoViolationsFromSupabase({ pushLocal: true, silent: true }));
-          } else if (activeViewId === 'view-company-vehicles' && typeof loadCompanyVehicles === 'function') {
+          } else if (activeViewId === 'view-company-vehicles') {
+            if (typeof window.loadFleetMonthlyKpi === 'function') tasks.push(window.loadFleetMonthlyKpi());
+            if (typeof window.loadFleetBreakdownReports === 'function') tasks.push(window.loadFleetBreakdownReports());
+          } else if (activeViewId === 'view-fleet-inventory' && typeof loadCompanyVehicles === 'function') {
             tasks.push(loadCompanyVehicles());
           } else if (activeViewId === 'view-trip-tickets' && typeof loadTripTicketRegistry === 'function') {
             tasks.push(loadTripTicketRegistry());
