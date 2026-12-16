@@ -2920,6 +2920,89 @@
       color: #b91c1c;
     }
 
+    /* Driver KRA 1-5 Detail Tables (Explicit Navy Header to override global th light background) */
+    .kra-detail-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--card-bg, #ffffff);
+    }
+
+    .kra-detail-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+      min-width: 680px;
+    }
+
+    .kra-detail-table thead tr {
+      background: #1E355F !important;
+    }
+
+    .kra-detail-table thead th {
+      background: #1E355F !important;
+      color: #ffffff !important;
+      border-bottom: 1px solid #1E355F !important;
+      padding: 9px 12px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-align: left;
+      white-space: nowrap;
+      letter-spacing: 0.02em;
+    }
+
+    .kra-detail-table tbody td {
+      padding: 9px 12px;
+      border-bottom: 1px solid var(--border, #e2e8f0);
+      vertical-align: middle;
+      color: var(--text-main, #1e293b);
+    }
+
+    .kra-detail-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .kra-detail-table tbody tr:hover {
+      background: rgba(30, 53, 95, 0.035);
+    }
+
+    .kra-summary-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .kra-driver-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--border, #e2e8f0);
+      background: #f8fafc;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    body.dark-mode .kra-detail-wrap {
+      background: #0f172a;
+      border-color: #334155;
+    }
+
+    body.dark-mode .kra-detail-table tbody td {
+      border-bottom-color: #1e293b;
+      color: #e2e8f0;
+    }
+
+    body.dark-mode .kra-driver-pill {
+      background: #1e293b;
+      border-color: #334155;
+      color: #e2e8f0;
+    }
+
     /* Modals */
     .dispatch-modal-backdrop {
       position: fixed;
@@ -7487,42 +7570,99 @@
             </div>
           </div>
 
-          <!-- Trip-by-Trip KRA Verification Board (KRA 2, 3, 4, 5) -->
+          <!-- KRA 2: Safe Trip Completion & Preventable Incidents -->
           <div class="data-card" style="padding: 20px;">
             <div
-              style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 10px;">
+              style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
               <div>
                 <h3 style="margin: 0; color: var(--primary); font-size: 1.05rem;">
-                  <i class="fa-solid fa-clipboard-check" style="color: #10b981;"></i> Trip Performance &amp; Post-Trip
-                  KRA Audit
+                  <i class="fa-solid fa-triangle-exclamation" style="color: #dc2626;"></i> KRA 2: Safe Trip Completion &amp; Preventable Incidents
                 </h3>
                 <p style="margin: 3px 0 0; font-size: 0.8rem; color: #64748b;">
-                  KRA 2 reviewed upon arrival; KRA 3 via passenger feedback; KRA 4 via Driver Trip Ticket form; KRA 5
-                  verified after day of trip.
+                  KPI: Ensure all assigned trips are completed safely, with zero preventable incidents. Log an entry if any incident occurred.
                 </p>
               </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-primary" onclick="openKra2IncidentModal()"
+                  style="font-size: 0.8rem; padding: 6px 12px; background: #dc2626;">
+                  <i class="fa-solid fa-plus"></i> Record Incident
+                </button>
+              </div>
             </div>
+            <div id="kra2IncidentsSummary" style="font-size: 0.85rem; color: #334155;">
+              <!-- Rendered KRA 2 incident log -->
+            </div>
+          </div>
 
-            <div class="dispatch-table-wrap">
-              <table class="dispatch-table" style="min-width: 950px;">
-                <thead>
-                  <tr>
-                    <th>Trip ID</th>
-                    <th>Driver</th>
-                    <th>Date &amp; Destination</th>
-                    <th>KRA 2: Arrival Negligence / Incident</th>
-                    <th>KRA 3: Passenger Feedback &amp; Cleanliness</th>
-                    <th>KRA 4: Trip Ticket &amp; Checklist (Odometer/Fuel)</th>
-                    <th>KRA 5: Docs Submitted Day After Trip</th>
-                    <th>Action</th>
-                  </tr>
-                </thead>
-                <tbody id="driverKpiTripTableBody">
-                  <tr>
-                    <td colspan="8" style="text-align: center;">Loading trips for KRA evaluation...</td>
-                  </tr>
-                </tbody>
-              </table>
+          <!-- KRA 3: Passenger Feedback & Vehicle Cleanliness (Dispatcher Entry) -->
+          <div class="data-card" style="padding: 20px;">
+            <div
+              style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <h3 style="margin: 0; color: var(--primary); font-size: 1.05rem;">
+                  <i class="fa-solid fa-spray-can-sparkles" style="color: #f59e0b;"></i> KPI 3: Passenger Feedback &amp; Vehicle Cleanliness
+                </h3>
+                <p style="margin: 3px 0 0; font-size: 0.8rem; color: #64748b;">
+                  KPI: Achieves &gt;90% positive passenger feedback on vehicle cleanliness before and after trips. Recorded by Dispatcher whenever a report is received.
+                </p>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-primary" onclick="openKra3FeedbackModal()"
+                  style="font-size: 0.8rem; padding: 6px 12px; background: #d97706;">
+                  <i class="fa-solid fa-plus"></i> Record Feedback Report
+                </button>
+              </div>
+            </div>
+            <div id="kra3FeedbackSummary" style="font-size: 0.85rem; color: #334155;">
+              <!-- Rendered KRA 3 feedback log -->
+            </div>
+          </div>
+
+          <!-- KPI 4: Driver's Trip Ticket Completion (Consolidated from Trip Ticket Registry) -->
+          <div class="data-card" style="padding: 20px;">
+            <div
+              style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <h3 style="margin: 0; color: var(--primary); font-size: 1.05rem;">
+                  <i class="fa-solid fa-clipboard-check" style="color: #10b981;"></i> KPI 4: Driver&apos;s Trip Ticket Completion (Completed vs. Incomplete)
+                </h3>
+                <p style="margin: 3px 0 0; font-size: 0.8rem; color: #64748b;">
+                  Consolidated live from Driver&apos;s Trip Ticket Registry for the selected month and driver. Update completion status inline or in the Trip Ticket Registry.
+                </p>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-primary" onclick="switchView('view-trip-tickets')"
+                  style="font-size: 0.8rem; padding: 6px 12px;">
+                  <i class="fa-solid fa-ticket"></i> Open Trip Tickets
+                </button>
+              </div>
+            </div>
+            <div id="kra4TripCompletionSummary" style="font-size: 0.85rem; color: #334155;">
+              <!-- Consolidated KPI 4 Trip Ticket completion table -->
+            </div>
+          </div>
+
+          <!-- KPI 5: Driver's Trip Ticket Submission Status (Consolidated from Trip Ticket Registry) -->
+          <div class="data-card" style="padding: 20px;">
+            <div
+              style="display:flex; justify-content: space-between; align-items: center; margin-bottom: 12px; flex-wrap: wrap; gap: 10px;">
+              <div>
+                <h3 style="margin: 0; color: var(--primary); font-size: 1.05rem;">
+                  <i class="fa-solid fa-file-circle-check" style="color: #7c3aed;"></i> KPI 5: Driver&apos;s Trip Ticket Submission Status
+                </h3>
+                <p style="margin: 3px 0 0; font-size: 0.8rem; color: #64748b;">
+                  Consolidated live from Driver&apos;s Trip Ticket Registry &mdash; tracks Submission Status (On-Time / Late / Pending) per driver.
+                </p>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <button type="button" class="btn-primary" onclick="switchView('view-trip-tickets')"
+                  style="font-size: 0.8rem; padding: 6px 12px; background: #7c3aed;">
+                  <i class="fa-solid fa-ticket"></i> Open Trip Tickets
+                </button>
+              </div>
+            </div>
+            <div id="kra5SubmissionStatusSummary" style="font-size: 0.85rem; color: #334155;">
+              <!-- Consolidated KPI 5 Trip Ticket submission status table -->
             </div>
           </div>
         </div>
@@ -8027,6 +8167,21 @@
                     placeholder="Enter reason / purpose of trip..."
                     style="height:38px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
                 </label>
+                <label style="display:flex; flex-direction:column; gap:5px; font-size:0.78rem; font-weight:700;">Completion Status (KPI 4)
+                  <select id="tripTicketCompletionStatus"
+                    style="height:38px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main); font-weight:600;">
+                    <option value="Completed">Completed</option>
+                    <option value="Incomplete">Incomplete</option>
+                  </select>
+                </label>
+                <label style="display:flex; flex-direction:column; gap:5px; font-size:0.78rem; font-weight:700;">Submission Status (KPI 5)
+                  <select id="tripTicketSubmissionStatus"
+                    style="height:38px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main); font-weight:600;">
+                    <option value="On-Time">On-Time</option>
+                    <option value="Late">Late</option>
+                    <option value="Pending">Pending</option>
+                  </select>
+                </label>
               </div>
               <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:14px;">
                 <button type="button" class="btn-primary" onclick="closeTripTicketForm()"
@@ -8068,13 +8223,15 @@
                   <th style="text-align:right;">Odo Start</th>
                   <th style="text-align:right;">Odo Finish</th>
                   <th style="text-align:right;">Total Odo</th>
-                  <th style="min-width:180px;">Reason</th>
+                  <th style="min-width:170px;">Reason</th>
+                  <th style="width:125px; text-align:center;">Completion</th>
+                  <th style="width:130px; text-align:center;">Submission Status</th>
                   <th style="width:105px; text-align:center;">Action</th>
                 </tr>
               </thead>
               <tbody id="tripTicketTableBody">
                 <tr>
-                  <td colspan="12" style="text-align:center; padding:24px; color:var(--text-muted);">
+                  <td colspan="14" style="text-align:center; padding:24px; color:var(--text-muted);">
                     <i class="fa-solid fa-spinner fa-spin" style="margin-right:8px;"></i> Loading trip tickets...
                   </td>
                 </tr>
@@ -10999,15 +11156,21 @@
         if (monthPicker && !monthPicker.value && typeof kpiEvaluationMonth !== 'undefined') {
           monthPicker.value = kpiEvaluationMonth;
         }
-        if (typeof loadVehicleDispatchBoard === 'function' && (!vehicleRequests || vehicleRequests.length === 0)) {
-          loadVehicleDispatchBoard().then(() => {
+        if (typeof renderDriverKpiBoard === 'function') renderDriverKpiBoard();
+        const kraTasks = [];
+        if (typeof loadTripTicketRegistry === 'function') {
+          kraTasks.push(loadTripTicketRegistry());
+        }
+        if (typeof window.syncDriverLtoViolationsFromSupabase === 'function') {
+          kraTasks.push(window.syncDriverLtoViolationsFromSupabase({ pushLocal: true, silent: true }));
+        }
+        if (typeof window.syncDriverKra2AndKra3FromSupabase === 'function') {
+          kraTasks.push(window.syncDriverKra2AndKra3FromSupabase({ silent: true }));
+        }
+        if (kraTasks.length > 0) {
+          Promise.allSettled(kraTasks).then(() => {
             if (typeof renderDriverKpiBoard === 'function') renderDriverKpiBoard();
           });
-        } else {
-          if (typeof renderDriverKpiBoard === 'function') renderDriverKpiBoard();
-          if (typeof window.syncDriverLtoViolationsFromSupabase === 'function') {
-            window.syncDriverLtoViolationsFromSupabase({ pushLocal: true, silent: true });
-          }
         }
       } else if ((viewId === 'view-calendar' || viewId === 'view-facility-form') && typeof loadFacilityRequests === 'function') {
         loadFacilityRequests();
@@ -11595,6 +11758,8 @@
     const KPI_STORAGE_KEY_LTO = 'rii_driver_monthly_lto';
     const KPI_STORAGE_KEY_TRIPS = 'rii_driver_trip_kpi';
     const KPI_STORAGE_KEY_FEEDBACK = 'rii_driver_feedback';
+    const KPI_STORAGE_KEY_KRA2 = 'rii_driver_kra2_incidents';
+    const KPI_STORAGE_KEY_KRA3 = 'rii_driver_kra3_feedback';
 
     function getLocalKpiData(key) {
       try {
@@ -14352,21 +14517,93 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       renderDriverKpiBoard();
     };
 
+    function getLocalKraList(key) {
+      try {
+        const parsed = JSON.parse(localStorage.getItem(key) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function setLocalKraList(key, arr) {
+      try {
+        localStorage.setItem(key, JSON.stringify(Array.isArray(arr) ? arr : []));
+      } catch (e) {
+        console.error('Storage error', e);
+      }
+    }
+
+    function matchTripTicketDriverCode(driverName) {
+      const normalized = String(driverName || '').trim().toLowerCase().replace(/\s+/g, ' ');
+      if (!normalized) return '';
+      for (const d of dispatchDrivers) {
+        const target = String(d.name || '').trim().toLowerCase();
+        if (normalized === target || normalized.includes(target) || target.includes(normalized)) {
+          return d.id;
+        }
+        const parts = target.split(' ').filter(Boolean);
+        const lastName = parts[parts.length - 1] || '';
+        const firstName = parts[0] || '';
+        if (lastName.length >= 4 && normalized.includes(lastName) && (firstName.length < 3 || normalized.includes(firstName.slice(0, 3)))) {
+          return d.id;
+        }
+      }
+      return '';
+    }
+
+    function getAllTripTicketsForKra() {
+      if (Array.isArray(tripTicketRegistry) && tripTicketRegistry.length > 0) {
+        return tripTicketRegistry;
+      }
+      try {
+        const cached = JSON.parse(localStorage.getItem('rii_driver_trip_tickets') || '[]');
+        return Array.isArray(cached) ? cached : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function getMonthlyTripTicketsForKra(driverCode, monthYear) {
+      const allTickets = getAllTripTicketsForKra();
+      return allTickets.filter(t => {
+        const dStr = String(t.trip_date || '').trim();
+        if (!dStr || !dStr.startsWith(monthYear)) return false;
+        if (driverCode !== 'all') {
+          return matchTripTicketDriverCode(t.driver_name) === driverCode;
+        }
+        return true;
+      }).sort((a, b) => String(b.trip_date || '').localeCompare(String(a.trip_date || '')));
+    }
+
+    function formatKraShortDate(dateVal) {
+      if (typeof formatLtoShortDate === 'function') {
+        return formatLtoShortDate(dateVal);
+      }
+      const raw = String(dateVal || '').trim();
+      if (!raw) return '-';
+      const d = new Date(raw.length === 10 ? `${raw}T00:00:00` : raw);
+      if (Number.isNaN(d.getTime())) return raw;
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      return `${String(d.getDate()).padStart(2, '0')}${months[d.getMonth()]}${d.getFullYear()}`;
+    }
+
+    function formatKraMonthLabel(monthYear) {
+      const parts = String(monthYear || '').split('-');
+      if (parts.length !== 2) return monthYear || '';
+      const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const mIdx = parseInt(parts[1], 10) - 1;
+      return (mIdx >= 0 && mIdx < 12) ? `${months[mIdx]} ${parts[0]}` : monthYear;
+    }
+
     window.computeDriverKpi = function (driverCode, monthYear) {
       const ltoData = getLocalKpiData(KPI_STORAGE_KEY_LTO);
-      const tripKpiData = getLocalKpiData(KPI_STORAGE_KEY_TRIPS);
-      const feedbackData = getLocalKpiData(KPI_STORAGE_KEY_FEEDBACK);
+      const allKra2 = getLocalKraList(KPI_STORAGE_KEY_KRA2);
+      const allKra3 = getLocalKraList(KPI_STORAGE_KEY_KRA3);
 
-      // Filter all approved or completed trips assigned to this driver in target month
-      const driverTrips = vehicleRequests.filter(req => {
-        if (!req.request_date || !req.request_date.startsWith(monthYear)) return false;
-        const status = String(req.status || '').toLowerCase();
-        if (status !== 'approved' && status !== 'completed') return false;
-        if (driverCode !== 'all' && req.driver !== driverCode) return false;
-        return true;
-      });
-
-      const totalTrips = driverTrips.length;
+      // Pull monthly trips directly from Driver's Trip Ticket Registry
+      const monthlyTickets = getMonthlyTripTicketsForKra(driverCode, monthYear);
+      const totalTrips = monthlyTickets.length;
 
       // KRA 1: Monthly Traffic Violations (Target: 0 violations)
       let trafficViolations = 0;
@@ -14381,60 +14618,63 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       }
       const kra1Score = trafficViolations === 0 ? 100 : Math.max(0, 100 - (trafficViolations * 25));
 
-      // KRA 2: Incident/Accident on Negligence (Target: 0 incidents)
-      let incidentFreeTrips = 0;
-      driverTrips.forEach(req => {
-        const audit = tripKpiData[req.id];
-        if (!audit || audit.incident_free !== false) {
-          incidentFreeTrips += 1;
-        }
-      });
-      const kra2Score = totalTrips === 0 ? 100 : Math.round((incidentFreeTrips / totalTrips) * 100);
+      // KRA 2: Safe Trip Completion & Zero Preventable Incidents
+      const monthIncidents = allKra2.filter(item => {
+        const recMonth = String(item.month_year || String(item.incident_date || '').slice(0, 7));
+        if (recMonth !== monthYear) return false;
+        if (driverCode !== 'all' && item.driver_code !== driverCode) return false;
+        return true;
+      }).sort((a, b) => String(b.incident_date || '').localeCompare(String(a.incident_date || '')));
 
-      // KRA 3: Passenger Complaints & Cleanliness (Target: 0 complaints)
-      let feedbackList = [];
-      let totalRatings = 0;
-      let complaintCount = 0;
-      let evaluatedFeedbacks = 0;
+      const preventableIncidents = monthIncidents.filter(item => item.preventable !== false).length;
+      const incidentFreeTrips = Math.max(0, totalTrips - preventableIncidents);
+      const kra2Score = preventableIncidents === 0
+        ? 100
+        : (totalTrips > 0
+          ? Math.max(0, Math.round(((totalTrips - preventableIncidents) / totalTrips) * 100))
+          : Math.max(0, 100 - (preventableIncidents * 25)));
 
-      driverTrips.forEach(req => {
-        const fb = feedbackData[req.id];
-        const audit = tripKpiData[req.id];
-        if (fb) {
-          feedbackList.push(fb);
-          evaluatedFeedbacks += 1;
-          const avgStars = ((Number(fb.rating_attitude || 5) + Number(fb.rating_cleanliness || 5)) / 2);
-          totalRatings += avgStars;
-          if (fb.has_complaint || fb.rating_attitude < 3 || fb.rating_cleanliness < 3) {
-            complaintCount += 1;
-          }
-        } else if (audit && audit.passenger_complaint) {
-          complaintCount += 1;
-          evaluatedFeedbacks += 1;
-        }
-      });
-      const avgStarRating = evaluatedFeedbacks > 0 ? (totalRatings / evaluatedFeedbacks).toFixed(1) : '5.0';
-      const kra3Score = evaluatedFeedbacks === 0 ? 100 : Math.round(((evaluatedFeedbacks - complaintCount) / evaluatedFeedbacks) * 100);
+      // KPI 3: Passenger Feedback & Vehicle Cleanliness (>90% Positive Target, Dispatcher-Logged)
+      const monthFeedbacks = allKra3.filter(item => {
+        const recMonth = String(item.month_year || String(item.trip_date || '').slice(0, 7));
+        if (recMonth !== monthYear) return false;
+        if (driverCode !== 'all' && item.driver_code !== driverCode) return false;
+        return true;
+      }).sort((a, b) => String(b.trip_date || '').localeCompare(String(a.trip_date || '')));
 
-      // KRA 4: Vehicle Checklist Completed (Odometer, fuel, signature)
-      let checklistCompletedTrips = 0;
-      driverTrips.forEach(req => {
-        const audit = tripKpiData[req.id];
-        if (!audit || audit.checklist_completed !== false) {
-          checklistCompletedTrips += 1;
-        }
-      });
-      const kra4Score = totalTrips === 0 ? 100 : Math.round((checklistCompletedTrips / totalTrips) * 100);
+      const negativeFeedbacks = monthFeedbacks.filter(f =>
+        String(f.feedback_type || '').toLowerCase() === 'negative' || Number(f.cleanliness_rating || 5) <= 2
+      );
+      const complaintCount = negativeFeedbacks.length;
+      const feedbackDenominator = Math.max(totalTrips, monthFeedbacks.length);
+      const positiveCount = Math.max(0, feedbackDenominator - complaintCount);
+      const kra3Score = complaintCount === 0
+        ? 100
+        : (feedbackDenominator > 0
+          ? Math.max(0, Math.round((positiveCount / feedbackDenominator) * 100))
+          : Math.max(0, 100 - (complaintCount * 20)));
+      const avgStarRating = monthFeedbacks.length > 0
+        ? (monthFeedbacks.reduce((s, f) => s + Number(f.cleanliness_rating || 5), 0) / monthFeedbacks.length).toFixed(1)
+        : '5.0';
 
-      // KRA 5: Trip Docs Submitted Day After Trip
-      let docsOnTimeTrips = 0;
-      driverTrips.forEach(req => {
-        const audit = tripKpiData[req.id];
-        if (!audit || audit.docs_submitted_ontime !== false) {
-          docsOnTimeTrips += 1;
-        }
-      });
-      const kra5Score = totalTrips === 0 ? 100 : Math.round((docsOnTimeTrips / totalTrips) * 100);
+      // KPI 4: Driver's Trip Ticket Completion (Completed vs. Incomplete)
+      const completedTickets = monthlyTickets.filter(t =>
+        String(t.completion_status || 'Completed').trim().toLowerCase() !== 'incomplete'
+      ).length;
+      const incompleteTickets = totalTrips - completedTickets;
+      const kra4Score = totalTrips === 0 ? 100 : Math.round((completedTickets / totalTrips) * 100);
+
+      // KPI 5: Driver's Trip Ticket Submission Status (On-Time / Late / Pending)
+      const onTimeTickets = monthlyTickets.filter(t =>
+        String(t.submission_status || 'On-Time').trim().toLowerCase() === 'on-time'
+      ).length;
+      const lateTickets = monthlyTickets.filter(t =>
+        String(t.submission_status || 'On-Time').trim().toLowerCase() === 'late'
+      ).length;
+      const pendingTickets = monthlyTickets.filter(t =>
+        String(t.submission_status || 'On-Time').trim().toLowerCase() === 'pending'
+      ).length;
+      const kra5Score = totalTrips === 0 ? 100 : Math.round((onTimeTickets / totalTrips) * 100);
 
       // Overall Score (Equal weight of 5 KRAs: 20% each)
       const overallScore = Math.round((kra1Score + kra2Score + kra3Score + kra4Score + kra5Score) / 5);
@@ -14452,27 +14692,37 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         totalTrips,
         trafficViolations,
         kra1Score,
+        monthIncidents,
+        preventableIncidents,
         incidentFreeTrips,
         kra2Score,
+        monthFeedbacks,
         avgStarRating,
         complaintCount,
         kra3Score,
-        checklistCompletedTrips,
+        completedTickets,
+        incompleteTickets,
         kra4Score,
-        docsOnTimeTrips,
+        onTimeTickets,
+        lateTickets,
+        pendingTickets,
         kra5Score,
         overallScore,
         ratingBadge,
-        driverTrips
+        monthlyTickets
       };
     };
 
     window.renderDriverKpiBoard = function () {
       const monthInput = document.getElementById('kpiMonthPicker');
       const monthYear = monthInput?.value || kpiEvaluationMonth;
+      const monthLabel = formatKraMonthLabel(monthYear);
       const kpi = computeDriverKpi(selectedKpiDriverCode, monthYear);
+      const targetDrivers = selectedKpiDriverCode === 'all'
+        ? dispatchDrivers
+        : dispatchDrivers.filter(d => d.id === selectedKpiDriverCode);
 
-      // 1. Metric Cards Grid
+      // 1. Metric Cards Grid (6 KPI Cards)
       const cardsGrid = document.getElementById('kpiMetricCards');
       if (cardsGrid) {
         const driverTitle = selectedKpiDriverCode === 'all'
@@ -14488,7 +14738,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               <div class="kpi-subtext">${kpi.ratingBadge.stars} ${kpi.ratingBadge.text}</div>
             </div>
             <div style="margin-top: 6px; font-size: 0.7rem; color: #cbd5e1;">
-              Total Scheduled Trips: <strong>${kpi.totalTrips}</strong>
+              Trip Tickets (${escapeDispatchHtml(monthLabel)}): <strong>${kpi.totalTrips}</strong>
             </div>
           </div>
 
@@ -14497,7 +14747,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             <div>
               <div class="kpi-label">KRA 1: Traffic Violations</div>
               <div class="kpi-value" style="color: ${kpi.trafficViolations > 0 ? '#b91c1c' : '#10b981'};">
-                ${kpi.trafficViolations} <small style="font-size: 0.75rem; font-weight: normal; color: #64748b;">(Target: 0)</small>
+                ${kpi.trafficViolations} <small style="font-size: 0.72rem; font-weight: normal; color: #64748b;">(Target: 0)</small>
               </div>
               <div class="kpi-subtext">Verified Monthly via LTO Portal</div>
             </div>
@@ -14510,11 +14760,11 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           <!-- KRA 2 Card -->
           <div class="kpi-card">
             <div>
-              <div class="kpi-label">KRA 2: Incident-Free</div>
-              <div class="kpi-value" style="color: #2563eb;">
-                ${kpi.incidentFreeTrips}/${kpi.totalTrips}
+              <div class="kpi-label">KRA 2: Safe Trips / Incidents</div>
+              <div class="kpi-value" style="color: ${kpi.preventableIncidents > 0 ? '#b91c1c' : '#2563eb'};">
+                ${kpi.preventableIncidents} <small style="font-size: 0.72rem; font-weight: normal; color: #64748b;">Preventable (Target: 0)</small>
               </div>
-              <div class="kpi-subtext">Arrival Negligence Inspection</div>
+              <div class="kpi-subtext">${kpi.incidentFreeTrips}/${kpi.totalTrips} Safe Trip(s)</div>
             </div>
             <div>
               <div class="kra-badge ${kpi.kra2Score >= 90 ? 'success' : 'danger'}">Score: ${kpi.kra2Score}%</div>
@@ -14522,47 +14772,47 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             </div>
           </div>
 
-          <!-- KRA 3 Card -->
+          <!-- KPI 3 Card -->
           <div class="kpi-card">
             <div>
-              <div class="kpi-label">KRA 3: Passenger Rating</div>
-              <div class="kpi-value" style="color: #f59e0b;">
-                ${kpi.avgStarRating}★
+              <div class="kpi-label">KPI 3: Cleanliness Feedback</div>
+              <div class="kpi-value" style="color: ${kpi.kra3Score > 90 ? '#10b981' : '#d97706'};">
+                ${kpi.kra3Score}% <small style="font-size: 0.72rem; font-weight: normal; color: #64748b;">(Target: &gt;90%)</small>
               </div>
-              <div class="kpi-subtext">${kpi.complaintCount} Complaints recorded</div>
+              <div class="kpi-subtext">${kpi.complaintCount} Negative / ${kpi.monthFeedbacks.length} Report(s)</div>
             </div>
             <div>
-              <div class="kra-badge ${kpi.kra3Score >= 90 ? 'success' : 'warning'}">Cleanliness &amp; Attitude: ${kpi.kra3Score}%</div>
-              <div class="kpi-bar"><div class="kpi-bar-fill ${kpi.kra3Score >= 90 ? 'green' : 'amber'}" style="width: ${kpi.kra3Score}%;"></div></div>
+              <div class="kra-badge ${kpi.kra3Score > 90 ? 'success' : 'warning'}">${kpi.kra3Score > 90 ? 'Target Met' : 'Below >90% Target'}</div>
+              <div class="kpi-bar"><div class="kpi-bar-fill ${kpi.kra3Score > 90 ? 'green' : 'amber'}" style="width: ${kpi.kra3Score}%;"></div></div>
             </div>
           </div>
 
-          <!-- KRA 4 Card -->
+          <!-- KPI 4 Card -->
           <div class="kpi-card">
             <div>
-              <div class="kpi-label">KRA 4: Trip Ticket &amp; Checklist</div>
+              <div class="kpi-label">KPI 4: Trip Ticket Completion</div>
               <div class="kpi-value" style="color: #10b981;">
-                ${kpi.checklistCompletedTrips}/${kpi.totalTrips}
+                ${kpi.completedTickets}/${kpi.totalTrips}
               </div>
-              <div class="kpi-subtext">Odometer, Fuel &amp; Signature Complete</div>
+              <div class="kpi-subtext">${kpi.incompleteTickets} Incomplete &middot; From Trip Tickets</div>
             </div>
             <div>
-              <div class="kra-badge ${kpi.kra4Score >= 90 ? 'success' : 'warning'}">Score: ${kpi.kra4Score}%</div>
+              <div class="kra-badge ${kpi.kra4Score >= 90 ? 'success' : 'warning'}">Completion: ${kpi.kra4Score}%</div>
               <div class="kpi-bar"><div class="kpi-bar-fill ${kpi.kra4Score >= 90 ? 'green' : 'amber'}" style="width: ${kpi.kra4Score}%;"></div></div>
             </div>
           </div>
 
-          <!-- KRA 5 Card -->
+          <!-- KPI 5 Card -->
           <div class="kpi-card">
             <div>
-              <div class="kpi-label">KRA 5: Next-Day Docs</div>
+              <div class="kpi-label">KPI 5: Submission Status</div>
               <div class="kpi-value" style="color: #7c3aed;">
-                ${kpi.docsOnTimeTrips}/${kpi.totalTrips}
+                ${kpi.onTimeTickets}/${kpi.totalTrips}
               </div>
-              <div class="kpi-subtext">Submitted to Admin Day After Trip</div>
+              <div class="kpi-subtext">${kpi.lateTickets} Late &middot; ${kpi.pendingTickets} Pending</div>
             </div>
             <div>
-              <div class="kra-badge ${kpi.kra5Score >= 90 ? 'success' : 'warning'}">Score: ${kpi.kra5Score}%</div>
+              <div class="kra-badge ${kpi.kra5Score >= 90 ? 'success' : 'warning'}">On-Time: ${kpi.kra5Score}%</div>
               <div class="kpi-bar"><div class="kpi-bar-fill ${kpi.kra5Score >= 90 ? 'green' : 'amber'}" style="width: ${kpi.kra5Score}%;"></div></div>
             </div>
           </div>`;
@@ -14572,10 +14822,6 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       const ltoSummaryEl = document.getElementById('ltoVerificationSummary');
       if (ltoSummaryEl) {
         const ltoData = getLocalKpiData(KPI_STORAGE_KEY_LTO);
-        const targetDrivers = selectedKpiDriverCode === 'all'
-          ? dispatchDrivers
-          : dispatchDrivers.filter(d => d.id === selectedKpiDriverCode);
-
         const rowsHtml = targetDrivers.map(d => {
           const rec = ltoData[`${d.id}_${monthYear}`] || null;
           const countNum = Number(rec?.violations_count || 0);
@@ -14594,25 +14840,13 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           const rowBg = hasViolation ? 'background:#fff5f5;' : '';
 
           return `<tr style="${rowBg}">
-            <td style="padding:10px 12px; font-weight:700; color:var(--primary); border-bottom:1px solid #e2e8f0; white-space:nowrap;">
-              ${escapeDispatchHtml(d.name)}
-            </td>
-            <td style="padding:10px 12px; border-bottom:1px solid #e2e8f0; white-space:nowrap;">
-              ${countPill}
-            </td>
-            <td style="padding:10px 12px; border-bottom:1px solid #e2e8f0; white-space:nowrap; ${scoreStyle}">
-              ${driverScore}%
-            </td>
-            <td style="padding:10px 12px; border-bottom:1px solid #e2e8f0; font-family:monospace; font-size:0.8rem; color:#334155;">
-              ${refText}
-            </td>
-            <td style="padding:10px 12px; border-bottom:1px solid #e2e8f0; color:${hasViolation ? '#7f1d1d' : '#475569'}; font-weight:${hasViolation ? '600' : '400'};">
-              ${notesText}
-            </td>
-            <td style="padding:10px 12px; border-bottom:1px solid #e2e8f0; text-align:center; white-space:nowrap;">
-              ${statusPill}
-            </td>
-            <td style="padding:10px 12px; border-bottom:1px solid #e2e8f0; text-align:center; white-space:nowrap;">
+            <td style="font-weight:700; color:var(--primary); white-space:nowrap;">${escapeDispatchHtml(d.name)}</td>
+            <td style="white-space:nowrap;">${countPill}</td>
+            <td style="white-space:nowrap; ${scoreStyle}">${driverScore}%</td>
+            <td style="font-family:monospace; font-size:0.8rem;">${refText}</td>
+            <td style="color:${hasViolation ? '#7f1d1d' : '#475569'}; font-weight:${hasViolation ? '600' : '400'};">${notesText}</td>
+            <td style="text-align:center; white-space:nowrap;">${statusPill}</td>
+            <td style="text-align:center; white-space:nowrap;">
               <button type="button" onclick="openLtoRecordModal('${safeDriverId}')"
                 style="padding:4px 10px; border:1px solid #cbd5e1; border-radius:6px; background:#ffffff; color:#1e293b; font-size:0.74rem; font-weight:600; cursor:pointer;">
                 <i class="fa-regular fa-pen-to-square"></i> Edit
@@ -14622,17 +14856,17 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         }).join('');
 
         ltoSummaryEl.innerHTML = `
-          <div style="overflow-x:auto; border:1px solid var(--border); border-radius:8px; background:#ffffff;">
-            <table style="width:100%; border-collapse:collapse; font-size:0.82rem; min-width:680px;">
+          <div class="kra-detail-wrap">
+            <table class="kra-detail-table">
               <thead>
-                <tr style="background:#1E355F; color:#ffffff; text-align:left; font-size:0.75rem;">
-                  <th style="padding:9px 12px; width:155px;">Driver</th>
-                  <th style="padding:9px 12px; width:125px;">Violations</th>
-                  <th style="padding:9px 12px; width:95px;">KRA 1 Score</th>
-                  <th style="padding:9px 12px; width:160px;">LTO Notice / Ref #</th>
-                  <th style="padding:9px 12px;">Violation Details / Remarks</th>
-                  <th style="padding:9px 12px; width:120px; text-align:center;">Status</th>
-                  <th style="padding:9px 12px; width:85px; text-align:center;">Action</th>
+                <tr>
+                  <th style="width:155px;">Driver</th>
+                  <th style="width:125px;">Violations</th>
+                  <th style="width:95px;">KRA 1 Score</th>
+                  <th style="width:160px;">LTO Notice / Ref #</th>
+                  <th>Violation Details / Remarks</th>
+                  <th style="width:120px; text-align:center;">Status</th>
+                  <th style="width:85px; text-align:center;">Action</th>
                 </tr>
               </thead>
               <tbody>${rowsHtml}</tbody>
@@ -14640,78 +14874,541 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           </div>`;
       }
 
-      // 3. Trip-by-Trip KRA Verification Board
-      const tripTableBody = document.getElementById('driverKpiTripTableBody');
-      if (tripTableBody) {
-        const tripKpiData = getLocalKpiData(KPI_STORAGE_KEY_TRIPS);
-        const feedbackData = getLocalKpiData(KPI_STORAGE_KEY_FEEDBACK);
+      // 3. KRA 2: Safe Trip Completion & Preventable Incidents
+      const kra2El = document.getElementById('kra2IncidentsSummary');
+      if (kra2El) {
+        const allKra2 = getLocalKraList(KPI_STORAGE_KEY_KRA2);
+        const summaryPills = targetDrivers.map(d => {
+          const dInc = allKra2.filter(item =>
+            String(item.month_year || String(item.incident_date || '').slice(0, 7)) === monthYear &&
+            item.driver_code === d.id &&
+            item.preventable !== false
+          ).length;
+          const badgeColor = dInc > 0 ? '#b91c1c' : '#15803d';
+          return `<span class="kra-driver-pill"><span>${escapeDispatchHtml(d.name)}:</span> <strong style="color:${badgeColor};">${dInc} preventable</strong></span>`;
+        }).join('');
 
-        if (kpi.driverTrips.length === 0) {
-          tripTableBody.innerHTML = '<tr><td colspan="8" style="text-align: center; padding: 24px; color: #94a3b8;">No scheduled trips recorded for this driver in this month.</td></tr>';
-          return;
-        }
-
-        tripTableBody.innerHTML = kpi.driverTrips.map(trip => {
-          const rowId = escapeDispatchHtml(trip.id);
-          const reqId = escapeDispatchHtml(dispatchRequestId(trip));
-          const audit = tripKpiData[trip.id] || {
-            incident_free: true,
-            checklist_completed: true,
-            docs_submitted_ontime: true,
-            passenger_complaint: false
-          };
-          const fb = feedbackData[trip.id];
-          const driverName = dispatchDrivers.find(d => d.id === trip.driver)?.name || 'Unassigned';
-
-          // KRA 3 feedback display
-          let feedbackDisplay = '<span style="color:#94a3b8; font-size:0.8rem;">No feedback submitted</span>';
-          if (fb) {
-            feedbackDisplay = `
-              <button type="button" class="btn-primary" onclick="viewPassengerFeedback('${rowId}')" style="font-size:0.75rem; padding:3px 8px; background:#f59e0b;">
-                <i class="fa-solid fa-star"></i> Att: ${fb.rating_attitude}★ | Clean: ${fb.rating_cleanliness}★
-              </button>`;
-          }
-
-          return `
-            <tr>
-              <td><strong>${reqId}</strong><br><small style="color:#64748b;">${escapeDispatchHtml(trip.requestor_name || '')}</small></td>
-              <td><strong>${escapeDispatchHtml(driverName)}</strong></td>
+        if (kpi.monthIncidents.length === 0) {
+          kra2El.innerHTML = `
+            <div class="kra-summary-strip">${summaryPills}</div>
+            <div style="padding:14px 16px; border-radius:8px; border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-weight:600; display:flex; align-items:center; gap:8px;">
+              <i class="fa-solid fa-circle-check"></i>
+              Zero preventable incidents recorded for ${escapeDispatchHtml(monthLabel)} (100% Safe Trip Completion). Click &ldquo;Record Incident&rdquo; only if an incident occurred.
+            </div>`;
+        } else {
+          const incRows = kpi.monthIncidents.map(inc => {
+            const safeId = escapeDispatchHtml(inc.id);
+            const isPrev = inc.preventable !== false;
+            const dName = inc.driver_name || dispatchDrivers.find(d => d.id === inc.driver_code)?.name || inc.driver_code;
+            const typeBadge = isPrev
+              ? `<span style="display:inline-block; padding:3px 9px; border-radius:999px; background:#fee2e2; color:#b91c1c; font-weight:700; font-size:0.73rem;">Preventable</span>`
+              : `<span style="display:inline-block; padding:3px 9px; border-radius:999px; background:#e2e8f0; color:#475569; font-weight:700; font-size:0.73rem;">Non-Preventable</span>`;
+            return `<tr style="${isPrev ? 'background:#fff5f5;' : ''}">
+              <td style="white-space:nowrap; font-weight:600;">${escapeDispatchHtml(formatKraShortDate(inc.incident_date))}</td>
+              <td style="font-weight:700; color:var(--primary); white-space:nowrap;">${escapeDispatchHtml(dName)}</td>
+              <td>${escapeDispatchHtml(inc.vehicle_plate || '-')}</td>
+              <td>${escapeDispatchHtml(inc.trip_ref || '-')}</td>
+              <td style="text-align:center; white-space:nowrap;">${typeBadge}</td>
               <td>
-                <strong>${escapeDispatchHtml(formatDispatchDate(trip.request_date))}</strong><br>
-                <small>${escapeDispatchHtml(trip.destination || '')}</small>
+                <div style="font-weight:600; color:${isPrev ? '#7f1d1d' : '#1e293b'};">${escapeDispatchHtml(inc.description || '-')}</div>
+                ${inc.action_taken ? `<div style="font-size:0.76rem; color:#64748b; margin-top:2px;"><strong>Action:</strong> ${escapeDispatchHtml(inc.action_taken)}</div>` : ''}
               </td>
-              <td>
-                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
-                  <input type="checkbox" id="kpi_inc_${rowId}" ${audit.incident_free !== false ? 'checked' : ''}>
-                  <span style="font-size:0.82rem; font-weight:600; color:#15803d;">Incident-Free</span>
-                </label>
-              </td>
-              <td>
-                ${feedbackDisplay}
-                <label style="display:block; margin-top:4px; font-size:0.75rem; color:#b91c1c; cursor:pointer;">
-                  <input type="checkbox" id="kpi_comp_${rowId}" ${audit.passenger_complaint ? 'checked' : ''}> Complaint Flag
-                </label>
-              </td>
-              <td>
-                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
-                  <input type="checkbox" id="kpi_chk_${rowId}" ${audit.checklist_completed !== false ? 'checked' : ''}>
-                  <span style="font-size:0.82rem; font-weight:600; color:#2563eb;">Checklist Completed</span>
-                </label>
-              </td>
-              <td>
-                <label style="display:inline-flex; align-items:center; gap:6px; cursor:pointer;">
-                  <input type="checkbox" id="kpi_doc_${rowId}" ${audit.docs_submitted_ontime !== false ? 'checked' : ''}>
-                  <span style="font-size:0.82rem; font-weight:600; color:#7c3aed;">On-Time Day After</span>
-                </label>
-              </td>
-              <td>
-                <button type="button" class="dispatch-action approve" onclick="saveTripKpiVerification('${rowId}')" title="Save post-trip KRA audit">
-                  <i class="fa-solid fa-floppy-disk"></i> Save KRA
+              <td style="text-align:center; white-space:nowrap;">
+                <button type="button" onclick="openKra2IncidentModal('${safeId}')"
+                  style="padding:4px 8px; border:1px solid #cbd5e1; border-radius:6px; background:#ffffff; color:#1e293b; font-size:0.73rem; font-weight:600; cursor:pointer; margin-right:4px;">
+                  <i class="fa-regular fa-pen-to-square"></i> Edit
+                </button>
+                <button type="button" onclick="deleteKra2Incident('${safeId}')"
+                  style="padding:4px 8px; border:1px solid #fecaca; border-radius:6px; background:#fef2f2; color:#b91c1c; font-size:0.73rem; font-weight:600; cursor:pointer;" title="Delete incident">
+                  <i class="fa-solid fa-trash"></i>
                 </button>
               </td>
             </tr>`;
-        }).join('');
+          }).join('');
+
+          kra2El.innerHTML = `
+            <div class="kra-summary-strip">${summaryPills}</div>
+            <div class="kra-detail-wrap">
+              <table class="kra-detail-table">
+                <thead>
+                  <tr>
+                    <th style="width:105px;">Date</th>
+                    <th style="width:145px;">Driver</th>
+                    <th style="width:155px;">Vehicle / Plate</th>
+                    <th style="width:150px;">Trip Ref / Destination</th>
+                    <th style="width:125px; text-align:center;">Classification</th>
+                    <th>Incident Description &amp; Action Taken</th>
+                    <th style="width:115px; text-align:center;">Action</th>
+                  </tr>
+                </thead>
+                <tbody>${incRows}</tbody>
+              </table>
+            </div>`;
+        }
       }
+
+      // 4. KPI 3: Passenger Feedback & Vehicle Cleanliness (Dispatcher Entry)
+      const kra3El = document.getElementById('kra3FeedbackSummary');
+      if (kra3El) {
+        const allKra3 = getLocalKraList(KPI_STORAGE_KEY_KRA3);
+        const fbSummaryPills = targetDrivers.map(d => {
+          const dTickets = getMonthlyTripTicketsForKra(d.id, monthYear).length;
+          const dLogs = allKra3.filter(item =>
+            String(item.month_year || String(item.trip_date || '').slice(0, 7)) === monthYear &&
+            item.driver_code === d.id
+          );
+          const dNeg = dLogs.filter(f => String(f.feedback_type || '').toLowerCase() === 'negative' || Number(f.cleanliness_rating || 5) <= 2).length;
+          const denom = Math.max(dTickets, dLogs.length);
+          const pct = dNeg === 0 ? 100 : (denom > 0 ? Math.max(0, Math.round(((denom - dNeg) / denom) * 100)) : Math.max(0, 100 - dNeg * 20));
+          const clr = pct > 90 ? '#15803d' : '#b45309';
+          return `<span class="kra-driver-pill"><span>${escapeDispatchHtml(d.name)}:</span> <strong style="color:${clr};">${pct}% positive</strong> <small style="color:#64748b;">(${dNeg} neg)</small></span>`;
+        }).join('');
+
+        if (kpi.monthFeedbacks.length === 0) {
+          kra3El.innerHTML = `
+            <div class="kra-summary-strip">${fbSummaryPills}</div>
+            <div style="padding:14px 16px; border-radius:8px; border:1px solid #bbf7d0; background:#f0fdf4; color:#15803d; font-weight:600; display:flex; align-items:center; gap:8px;">
+              <i class="fa-solid fa-circle-check"></i>
+              No cleanliness complaints reported to Dispatcher for ${escapeDispatchHtml(monthLabel)} (100% Positive Cleanliness &mdash; &gt;90% Target Met).
+            </div>`;
+        } else {
+          const fbRows = kpi.monthFeedbacks.map(fb => {
+            const safeId = escapeDispatchHtml(fb.id);
+            const isNeg = String(fb.feedback_type || '').toLowerCase() === 'negative' || Number(fb.cleanliness_rating || 5) <= 2;
+            const dName = fb.driver_name || dispatchDrivers.find(d => d.id === fb.driver_code)?.name || fb.driver_code;
+            const ratingNum = Math.min(5, Math.max(1, Number(fb.cleanliness_rating || 5)));
+            const stars = '★'.repeat(ratingNum) + '☆'.repeat(5 - ratingNum);
+            const typeBadge = isNeg
+              ? `<span style="display:inline-block; padding:3px 9px; border-radius:999px; background:#fee2e2; color:#b91c1c; font-weight:700; font-size:0.73rem;">Negative</span>`
+              : `<span style="display:inline-block; padding:3px 9px; border-radius:999px; background:#dcfce7; color:#15803d; font-weight:700; font-size:0.73rem;">Positive</span>`;
+            return `<tr style="${isNeg ? 'background:#fffbeb;' : ''}">
+              <td style="white-space:nowrap; font-weight:600;">${escapeDispatchHtml(formatKraShortDate(fb.trip_date))}</td>
+              <td style="font-weight:700; color:var(--primary); white-space:nowrap;">${escapeDispatchHtml(dName)}</td>
+              <td style="font-weight:600;">${escapeDispatchHtml(fb.passenger_name || '-')}</td>
+              <td>${escapeDispatchHtml(fb.vehicle_plate || '-')}</td>
+              <td style="white-space:nowrap;">${escapeDispatchHtml(fb.check_stage || 'Before & After Trip')}</td>
+              <td style="white-space:nowrap;">${typeBadge} <span style="color:#f59e0b; margin-left:4px;">${stars}</span></td>
+              <td>${escapeDispatchHtml(fb.details || '-')}</td>
+              <td style="text-align:center; white-space:nowrap;">
+                <button type="button" onclick="openKra3FeedbackModal('${safeId}')"
+                  style="padding:4px 8px; border:1px solid #cbd5e1; border-radius:6px; background:#ffffff; color:#1e293b; font-size:0.73rem; font-weight:600; cursor:pointer; margin-right:4px;">
+                  <i class="fa-regular fa-pen-to-square"></i> Edit
+                </button>
+                <button type="button" onclick="deleteKra3Feedback('${safeId}')"
+                  style="padding:4px 8px; border:1px solid #fecaca; border-radius:6px; background:#fef2f2; color:#b91c1c; font-size:0.73rem; font-weight:600; cursor:pointer;" title="Delete feedback report">
+                  <i class="fa-solid fa-trash"></i>
+                </button>
+              </td>
+            </tr>`;
+          }).join('');
+
+          kra3El.innerHTML = `
+            <div class="kra-summary-strip">${fbSummaryPills}</div>
+            <div class="kra-detail-wrap">
+              <table class="kra-detail-table">
+                <thead>
+                  <tr>
+                    <th style="width:100px;">Trip Date</th>
+                    <th style="width:140px;">Driver</th>
+                    <th style="width:140px;">Passenger</th>
+                    <th style="width:140px;">Vehicle</th>
+                    <th style="width:130px;">Check Stage</th>
+                    <th style="width:165px;">Type &amp; Rating</th>
+                    <th>Dispatcher Feedback Report</th>
+                    <th style="width:115px; text-align:center;">Action</th>
+                  </tr>
+                </thead>
+                <tbody>${fbRows}</tbody>
+              </table>
+            </div>`;
+        }
+      }
+
+      // 5. KPI 4: Driver's Trip Ticket Completion (Consolidated from Trip Ticket Registry)
+      const kra4El = document.getElementById('kra4TripCompletionSummary');
+      if (kra4El) {
+        const k4Pills = targetDrivers.map(d => {
+          const dRows = getMonthlyTripTicketsForKra(d.id, monthYear);
+          const comp = dRows.filter(t => String(t.completion_status || 'Completed').trim().toLowerCase() !== 'incomplete').length;
+          const pct = dRows.length === 0 ? 100 : Math.round((comp / dRows.length) * 100);
+          const clr = pct >= 90 ? '#15803d' : '#b45309';
+          return `<span class="kra-driver-pill"><span>${escapeDispatchHtml(d.name)}:</span> <strong style="color:${clr};">${comp}/${dRows.length} Completed (${pct}%)</strong></span>`;
+        }).join('');
+
+        if (kpi.monthlyTickets.length === 0) {
+          kra4El.innerHTML = `
+            <div class="kra-summary-strip">${k4Pills}</div>
+            <div style="padding:14px 16px; border-radius:8px; border:1px solid var(--border); background:#f8fafc; color:#64748b; text-align:center;">
+              No Driver&apos;s Trip Tickets recorded for ${escapeDispatchHtml(monthLabel)} yet.
+            </div>`;
+        } else {
+          const k4Rows = kpi.monthlyTickets.map(t => {
+            const safeId = escapeDispatchHtml(t.id);
+            const compStatus = String(t.completion_status || 'Completed').trim();
+            const isInc = compStatus.toLowerCase() === 'incomplete';
+            const selStyle = isInc
+              ? 'background:#fee2e2; color:#b91c1c; border-color:#fca5a5;'
+              : 'background:#dcfce7; color:#15803d; border-color:#86efac;';
+            const diff = typeof computeTripTicketTotalOdo === 'function' ? computeTripTicketTotalOdo(t.odo_start, t.odo_finish) : null;
+            const odoText = diff === null ? '-' : `${Number(diff).toLocaleString()} km`;
+            return `<tr style="${isInc ? 'background:#fff5f5;' : ''}">
+              <td style="white-space:nowrap;">${escapeDispatchHtml(formatKraShortDate(t.trip_date))}</td>
+              <td style="font-weight:700; color:#0284c7; white-space:nowrap;">${escapeDispatchHtml(t.dtt_no || '-')}</td>
+              <td style="font-weight:700; color:var(--primary); white-space:nowrap;">${escapeDispatchHtml(t.driver_name || '-')}</td>
+              <td>${escapeDispatchHtml(t.vehicle || '-')}</td>
+              <td>${escapeDispatchHtml(t.going_to || '-')}</td>
+              <td style="font-family:monospace; text-align:right; white-space:nowrap;">${escapeDispatchHtml(odoText)}</td>
+              <td style="text-align:center; white-space:nowrap;">
+                <select aria-label="KPI 4 Completion Status" onchange="quickUpdateTripTicketStatus('${safeId}','completion_status',this.value)"
+                  style="padding:4px 8px; border-radius:6px; border:1px solid; font-size:0.75rem; font-weight:700; cursor:pointer; ${selStyle}">
+                  <option value="Completed" ${!isInc ? 'selected' : ''}>Completed</option>
+                  <option value="Incomplete" ${isInc ? 'selected' : ''}>Incomplete</option>
+                </select>
+              </td>
+            </tr>`;
+          }).join('');
+
+          kra4El.innerHTML = `
+            <div class="kra-summary-strip">${k4Pills}</div>
+            <div class="kra-detail-wrap" style="max-height:360px; overflow-y:auto;">
+              <table class="kra-detail-table">
+                <thead>
+                  <tr>
+                    <th style="width:105px;">Trip Date</th>
+                    <th style="width:125px;">DTT No.</th>
+                    <th style="width:155px;">Driver</th>
+                    <th style="width:165px;">Vehicle</th>
+                    <th>Destination / Going To</th>
+                    <th style="width:100px; text-align:right;">Total Odo</th>
+                    <th style="width:140px; text-align:center;">Completion Status</th>
+                  </tr>
+                </thead>
+                <tbody>${k4Rows}</tbody>
+              </table>
+            </div>`;
+        }
+      }
+
+      // 6. KPI 5: Driver's Trip Ticket Submission Status (Consolidated from Trip Ticket Registry)
+      const kra5El = document.getElementById('kra5SubmissionStatusSummary');
+      if (kra5El) {
+        const k5Pills = targetDrivers.map(d => {
+          const dRows = getMonthlyTripTicketsForKra(d.id, monthYear);
+          const onTime = dRows.filter(t => String(t.submission_status || 'On-Time').trim().toLowerCase() === 'on-time').length;
+          const late = dRows.filter(t => String(t.submission_status || 'On-Time').trim().toLowerCase() === 'late').length;
+          const pend = dRows.filter(t => String(t.submission_status || 'On-Time').trim().toLowerCase() === 'pending').length;
+          const pct = dRows.length === 0 ? 100 : Math.round((onTime / dRows.length) * 100);
+          const clr = pct >= 90 ? '#15803d' : '#b45309';
+          return `<span class="kra-driver-pill"><span>${escapeDispatchHtml(d.name)}:</span> <strong style="color:${clr};">${onTime}/${dRows.length} On-Time (${pct}%)</strong> <small style="color:#64748b;">(${late} late, ${pend} pending)</small></span>`;
+        }).join('');
+
+        if (kpi.monthlyTickets.length === 0) {
+          kra5El.innerHTML = `
+            <div class="kra-summary-strip">${k5Pills}</div>
+            <div style="padding:14px 16px; border-radius:8px; border:1px solid var(--border); background:#f8fafc; color:#64748b; text-align:center;">
+              No Driver&apos;s Trip Tickets recorded for ${escapeDispatchHtml(monthLabel)} yet.
+            </div>`;
+        } else {
+          const k5Rows = kpi.monthlyTickets.map(t => {
+            const safeId = escapeDispatchHtml(t.id);
+            const subStatus = String(t.submission_status || 'On-Time').trim();
+            const lower = subStatus.toLowerCase();
+            const selStyle = lower === 'late'
+              ? 'background:#fef3c7; color:#b45309; border-color:#fcd34d;'
+              : (lower === 'pending'
+                ? 'background:#fee2e2; color:#b91c1c; border-color:#fca5a5;'
+                : 'background:#dcfce7; color:#15803d; border-color:#86efac;');
+            const rowBg = lower === 'pending' ? 'background:#fff5f5;' : (lower === 'late' ? 'background:#fffbeb;' : '');
+            return `<tr style="${rowBg}">
+              <td style="white-space:nowrap;">${escapeDispatchHtml(formatKraShortDate(t.trip_date))}</td>
+              <td style="font-weight:700; color:#0284c7; white-space:nowrap;">${escapeDispatchHtml(t.dtt_no || '-')}</td>
+              <td style="font-weight:700; color:var(--primary); white-space:nowrap;">${escapeDispatchHtml(t.driver_name || '-')}</td>
+              <td>${escapeDispatchHtml(t.vehicle || '-')}</td>
+              <td>${escapeDispatchHtml(t.going_to || '-')}</td>
+              <td style="font-size:0.78rem; color:#475569;">${escapeDispatchHtml(t.reason || '-')}</td>
+              <td style="text-align:center; white-space:nowrap;">
+                <select aria-label="KPI 5 Submission Status" onchange="quickUpdateTripTicketStatus('${safeId}','submission_status',this.value)"
+                  style="padding:4px 8px; border-radius:6px; border:1px solid; font-size:0.75rem; font-weight:700; cursor:pointer; ${selStyle}">
+                  <option value="On-Time" ${lower === 'on-time' ? 'selected' : ''}>On-Time</option>
+                  <option value="Late" ${lower === 'late' ? 'selected' : ''}>Late</option>
+                  <option value="Pending" ${lower === 'pending' ? 'selected' : ''}>Pending</option>
+                </select>
+              </td>
+            </tr>`;
+          }).join('');
+
+          kra5El.innerHTML = `
+            <div class="kra-summary-strip">${k5Pills}</div>
+            <div class="kra-detail-wrap" style="max-height:360px; overflow-y:auto;">
+              <table class="kra-detail-table">
+                <thead>
+                  <tr>
+                    <th style="width:105px;">Trip Date</th>
+                    <th style="width:125px;">DTT No.</th>
+                    <th style="width:155px;">Driver</th>
+                    <th style="width:165px;">Vehicle</th>
+                    <th>Destination / Going To</th>
+                    <th>Reason / Remarks</th>
+                    <th style="width:135px; text-align:center;">Submission Status</th>
+                  </tr>
+                </thead>
+                <tbody>${k5Rows}</tbody>
+              </table>
+            </div>`;
+        }
+      }
+    };
+
+    // =========================================================================
+    // KRA 2 (PREVENTABLE INCIDENTS) & KPI 3 (DISPATCHER PASSENGER FEEDBACK)
+    // =========================================================================
+    window.syncDriverKra2AndKra3FromSupabase = async function (options = {}) {
+      const { silent = true } = options || {};
+      try {
+        const [incRes, fbRes] = await Promise.all([
+          supabase.from('driver_kra2_incidents').select('*').order('incident_date', { ascending: false }),
+          supabase.from('driver_kra3_feedback').select('*').order('trip_date', { ascending: false })
+        ]);
+
+        if (!incRes.error && Array.isArray(incRes.data)) {
+          const localInc = getLocalKraList(KPI_STORAGE_KEY_KRA2);
+          const mergedMap = new Map();
+          incRes.data.forEach(r => mergedMap.set(String(r.id), r));
+          localInc.forEach(r => {
+            if (r && r.id && !mergedMap.has(String(r.id))) mergedMap.set(String(r.id), r);
+          });
+          setLocalKraList(KPI_STORAGE_KEY_KRA2, Array.from(mergedMap.values()));
+        } else if (incRes.error && !silent) {
+          console.warn('KRA 2 incidents Supabase sync warning:', incRes.error);
+        }
+
+        if (!fbRes.error && Array.isArray(fbRes.data)) {
+          const localFb = getLocalKraList(KPI_STORAGE_KEY_KRA3);
+          const mergedMap = new Map();
+          fbRes.data.forEach(r => mergedMap.set(String(r.id), r));
+          localFb.forEach(r => {
+            if (r && r.id && !mergedMap.has(String(r.id))) mergedMap.set(String(r.id), r);
+          });
+          setLocalKraList(KPI_STORAGE_KEY_KRA3, Array.from(mergedMap.values()));
+        } else if (fbRes.error && !silent) {
+          console.warn('KPI 3 feedback Supabase sync warning:', fbRes.error);
+        }
+
+        if (typeof renderDriverKpiBoard === 'function') {
+          renderDriverKpiBoard();
+        }
+      } catch (err) {
+        console.warn('KRA 2 / KPI 3 Supabase sync exception:', err);
+      }
+    };
+
+    window.openKra2IncidentModal = function (editId = null, presetDriver = null) {
+      const list = getLocalKraList(KPI_STORAGE_KEY_KRA2);
+      const existing = editId ? list.find(r => String(r.id) === String(editId)) : null;
+      const monthVal = document.getElementById('kpiMonthPicker')?.value || kpiEvaluationMonth;
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const defaultDate = todayIso.startsWith(monthVal) ? todayIso : `${monthVal}-01`;
+
+      document.getElementById('kra2ModalTitle').innerHTML = existing
+        ? '<i class="fa-solid fa-triangle-exclamation" style="color: #fde047;"></i> Edit Trip Incident (KRA 2)'
+        : '<i class="fa-solid fa-triangle-exclamation" style="color: #fde047;"></i> Record Trip Incident (KRA 2)';
+      document.getElementById('modalKra2Id').value = existing ? existing.id : '';
+      document.getElementById('modalKra2Driver').value = existing?.driver_code || presetDriver || (selectedKpiDriverCode === 'all' ? 'd1' : selectedKpiDriverCode);
+      document.getElementById('modalKra2Date').value = existing?.incident_date || defaultDate;
+      document.getElementById('modalKra2Vehicle').value = existing?.vehicle_plate || '';
+      document.getElementById('modalKra2TripRef').value = existing?.trip_ref || '';
+      document.getElementById('modalKra2Preventable').value = existing ? String(existing.preventable !== false) : 'true';
+      document.getElementById('modalKra2Desc').value = existing?.description || '';
+      document.getElementById('modalKra2Action').value = existing?.action_taken || '';
+
+      openDispatchModal('kra2IncidentModal');
+    };
+
+    window.saveKra2Incident = async function () {
+      const editId = (document.getElementById('modalKra2Id')?.value || '').trim();
+      const driver_code = document.getElementById('modalKra2Driver')?.value || 'd1';
+      const incident_date = (document.getElementById('modalKra2Date')?.value || '').trim();
+      const vehicle_plate = (document.getElementById('modalKra2Vehicle')?.value || '').trim();
+      const trip_ref = (document.getElementById('modalKra2TripRef')?.value || '').trim();
+      const preventable = document.getElementById('modalKra2Preventable')?.value !== 'false';
+      const description = (document.getElementById('modalKra2Desc')?.value || '').trim();
+      const action_taken = (document.getElementById('modalKra2Action')?.value || '').trim();
+
+      if (!incident_date || !description) {
+        showSystemAlert('Missing Required Fields', 'Please enter the Incident Date and Incident Description.', 'warning');
+        return;
+      }
+
+      const driver_name = dispatchDrivers.find(d => d.id === driver_code)?.name || driver_code;
+      const month_year = incident_date.slice(0, 7);
+      const nowIso = new Date().toISOString();
+      const rec = {
+        id: editId || `kra2_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        driver_code,
+        driver_name,
+        month_year,
+        incident_date,
+        vehicle_plate,
+        trip_ref,
+        preventable,
+        description,
+        action_taken,
+        reported_by: sessionStorage.getItem('userFullName') || 'Dispatcher / Admin',
+        updated_at: nowIso
+      };
+
+      const list = getLocalKraList(KPI_STORAGE_KEY_KRA2);
+      const idx = list.findIndex(r => String(r.id) === String(rec.id));
+      if (idx >= 0) {
+        list[idx] = { ...list[idx], ...rec };
+      } else {
+        rec.created_at = nowIso;
+        list.unshift(rec);
+      }
+      setLocalKraList(KPI_STORAGE_KEY_KRA2, list);
+
+      let syncErr = null;
+      try {
+        const { error } = await supabase.from('driver_kra2_incidents').upsert([rec], { onConflict: 'id' });
+        if (error) syncErr = error;
+      } catch (e) {
+        syncErr = e;
+      }
+
+      closeDispatchModal('kra2IncidentModal');
+      renderDriverKpiBoard();
+
+      if (syncErr) {
+        showSystemAlert(
+          'Incident Saved Locally',
+          `Recorded for ${driver_name} (${formatKraShortDate(incident_date)}), but Supabase sync returned: ${syncErr.message || syncErr}. Run supabase_driver_kra_upgrade.sql in Supabase SQL Editor to enable cloud sync.`,
+          'warning'
+        );
+      } else {
+        showSystemAlert(
+          'Incident Recorded & Synced',
+          `Saved ${preventable ? 'Preventable' : 'Non-Preventable'} incident for ${driver_name} (${formatKraShortDate(incident_date)}) and updated KRA 2 KPI.`,
+          'success'
+        );
+      }
+    };
+
+    window.deleteKra2Incident = async function (id) {
+      if (!confirm('Delete this KRA 2 incident record?')) return;
+      const list = getLocalKraList(KPI_STORAGE_KEY_KRA2).filter(r => String(r.id) !== String(id));
+      setLocalKraList(KPI_STORAGE_KEY_KRA2, list);
+      try {
+        await supabase.from('driver_kra2_incidents').delete().eq('id', id);
+      } catch (e) {
+        console.warn('KRA 2 delete Supabase warning:', e);
+      }
+      renderDriverKpiBoard();
+    };
+
+    window.openKra3FeedbackModal = function (editId = null, presetDriver = null) {
+      const list = getLocalKraList(KPI_STORAGE_KEY_KRA3);
+      const existing = editId ? list.find(r => String(r.id) === String(editId)) : null;
+      const monthVal = document.getElementById('kpiMonthPicker')?.value || kpiEvaluationMonth;
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const defaultDate = todayIso.startsWith(monthVal) ? todayIso : `${monthVal}-01`;
+
+      document.getElementById('kra3ModalTitle').innerHTML = existing
+        ? '<i class="fa-solid fa-spray-can-sparkles" style="color: #fde047;"></i> Edit Passenger Feedback Report (KPI 3)'
+        : '<i class="fa-solid fa-spray-can-sparkles" style="color: #fde047;"></i> Record Passenger Feedback Report (KPI 3)';
+      document.getElementById('modalKra3Id').value = existing ? existing.id : '';
+      document.getElementById('modalKra3Driver').value = existing?.driver_code || presetDriver || (selectedKpiDriverCode === 'all' ? 'd1' : selectedKpiDriverCode);
+      document.getElementById('modalKra3Date').value = existing?.trip_date || defaultDate;
+      document.getElementById('modalKra3Passenger').value = existing?.passenger_name || '';
+      document.getElementById('modalKra3Vehicle').value = existing?.vehicle_plate || '';
+      document.getElementById('modalKra3Type').value = existing?.feedback_type || 'Negative';
+      document.getElementById('modalKra3Stage').value = existing?.check_stage || 'Before & After Trip';
+      document.getElementById('modalKra3Rating').value = String(existing?.cleanliness_rating ?? 2);
+      document.getElementById('modalKra3Details').value = existing?.details || '';
+
+      openDispatchModal('kra3FeedbackModal');
+    };
+
+    window.saveKra3Feedback = async function () {
+      const editId = (document.getElementById('modalKra3Id')?.value || '').trim();
+      const driver_code = document.getElementById('modalKra3Driver')?.value || 'd1';
+      const trip_date = (document.getElementById('modalKra3Date')?.value || '').trim();
+      const passenger_name = (document.getElementById('modalKra3Passenger')?.value || '').trim();
+      const vehicle_plate = (document.getElementById('modalKra3Vehicle')?.value || '').trim();
+      const feedback_type = document.getElementById('modalKra3Type')?.value || 'Negative';
+      const check_stage = document.getElementById('modalKra3Stage')?.value || 'Before & After Trip';
+      const cleanliness_rating = parseInt(document.getElementById('modalKra3Rating')?.value || '2', 10) || 2;
+      const details = (document.getElementById('modalKra3Details')?.value || '').trim();
+
+      if (!trip_date || !passenger_name || !details) {
+        showSystemAlert('Missing Required Fields', 'Please enter Trip Date, Passenger Name, and Feedback Details.', 'warning');
+        return;
+      }
+
+      const driver_name = dispatchDrivers.find(d => d.id === driver_code)?.name || driver_code;
+      const month_year = trip_date.slice(0, 7);
+      const nowIso = new Date().toISOString();
+      const rec = {
+        id: editId || `kra3_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+        driver_code,
+        driver_name,
+        month_year,
+        trip_date,
+        vehicle_plate,
+        passenger_name,
+        feedback_type,
+        cleanliness_rating,
+        check_stage,
+        details,
+        logged_by: sessionStorage.getItem('userFullName') || 'Dispatcher',
+        updated_at: nowIso
+      };
+
+      const list = getLocalKraList(KPI_STORAGE_KEY_KRA3);
+      const idx = list.findIndex(r => String(r.id) === String(rec.id));
+      if (idx >= 0) {
+        list[idx] = { ...list[idx], ...rec };
+      } else {
+        rec.created_at = nowIso;
+        list.unshift(rec);
+      }
+      setLocalKraList(KPI_STORAGE_KEY_KRA3, list);
+
+      let syncErr = null;
+      try {
+        const { error } = await supabase.from('driver_kra3_feedback').upsert([rec], { onConflict: 'id' });
+        if (error) syncErr = error;
+      } catch (e) {
+        syncErr = e;
+      }
+
+      closeDispatchModal('kra3FeedbackModal');
+      renderDriverKpiBoard();
+
+      if (syncErr) {
+        showSystemAlert(
+          'Feedback Saved Locally',
+          `Recorded for ${driver_name} (${formatKraShortDate(trip_date)}), but Supabase sync returned: ${syncErr.message || syncErr}. Run supabase_driver_kra_upgrade.sql in Supabase SQL Editor to enable cloud sync.`,
+          'warning'
+        );
+      } else {
+        showSystemAlert(
+          'Passenger Feedback Recorded & Synced',
+          `Saved ${feedback_type} cleanliness feedback for ${driver_name} (${formatKraShortDate(trip_date)}) and updated KPI 3.`,
+          'success'
+        );
+      }
+    };
+
+    window.deleteKra3Feedback = async function (id) {
+      if (!confirm('Delete this KPI 3 passenger feedback report?')) return;
+      const list = getLocalKraList(KPI_STORAGE_KEY_KRA3).filter(r => String(r.id) !== String(id));
+      setLocalKraList(KPI_STORAGE_KEY_KRA3, list);
+      try {
+        await supabase.from('driver_kra3_feedback').delete().eq('id', id);
+      } catch (e) {
+        console.warn('KPI 3 delete Supabase warning:', e);
+      }
+      renderDriverKpiBoard();
     };
 
     // Save individual trip KRA audit
@@ -14943,7 +15640,17 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     };
 
     window.refreshDriverKpiBoard = async function () {
-      await window.syncDriverLtoViolationsFromSupabase({ pushLocal: true, silent: true });
+      const tasks = [];
+      if (typeof window.syncDriverLtoViolationsFromSupabase === 'function') {
+        tasks.push(window.syncDriverLtoViolationsFromSupabase({ pushLocal: true, silent: true }));
+      }
+      if (typeof window.syncDriverKra2AndKra3FromSupabase === 'function') {
+        tasks.push(window.syncDriverKra2AndKra3FromSupabase({ silent: true }));
+      }
+      if (typeof window.loadTripTicketRegistry === 'function') {
+        tasks.push(window.loadTripTicketRegistry());
+      }
+      await Promise.allSettled(tasks);
       renderDriverKpiBoard();
     };
 
@@ -22327,6 +23034,10 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       document.getElementById('editTripTicketOdoFinish').value = record.odo_finish ?? '';
       const editReasonEl = document.getElementById('editTripTicketReason');
       if (editReasonEl) editReasonEl.value = record.reason || '';
+      const editCompEl = document.getElementById('editTripTicketCompletionStatus');
+      if (editCompEl) editCompEl.value = record.completion_status || 'Completed';
+      const editSubEl = document.getElementById('editTripTicketSubmissionStatus');
+      if (editSubEl) editSubEl.value = record.submission_status || 'On-Time';
       window.updateTripTicketTotalOdoPreview('edit');
       openDispatchModal('tripTicketEditModal');
       document.getElementById('editTripTicketDate').focus();
@@ -22416,12 +23127,17 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
         records = records
           .filter(r => r && !deletedSet.has(String(r.id)))
-          .map(r => ({
-            ...r,
-            reason: (r.reason !== undefined && r.reason !== null && String(r.reason).trim() !== '')
-              ? r.reason
-              : (localReasonMap.get(String(r.id)) || '')
-          }));
+          .map(r => {
+            const loc = localCachedTickets.find(l => l && String(l.id) === String(r.id));
+            return {
+              ...r,
+              reason: (r.reason !== undefined && r.reason !== null && String(r.reason).trim() !== '')
+                ? r.reason
+                : (localReasonMap.get(String(r.id)) || ''),
+              completion_status: String(r.completion_status || loc?.completion_status || 'Completed').trim(),
+              submission_status: String(r.submission_status || loc?.submission_status || 'On-Time').trim()
+            };
+          });
       }
 
       tripTicketRegistry = records
@@ -22430,6 +23146,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
       populateTripTicketVehicleList();
       renderTripTicketRegistry();
+      if (typeof window.renderDriverKpiBoard === 'function' && document.getElementById('view-driver-kra')?.classList.contains('active')) {
+        window.renderDriverKpiBoard();
+      }
     };
 
     function populateTripTicketVehicleList() {
@@ -22486,7 +23205,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       if (filtered.length === 0) {
         tbody.innerHTML = `
             <tr>
-              <td colspan="12" style="text-align:center; padding:30px 20px; color:var(--text-muted);">
+              <td colspan="14" style="text-align:center; padding:30px 20px; color:var(--text-muted);">
                 <i class="fa-solid fa-file-circle-xmark" style="font-size:1.8rem; display:block; margin-bottom:8px; color:#cbd5e1;"></i>
                 No trip tickets found.
               </td>
@@ -22501,6 +23220,12 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         const totalOdo = computeTripTicketTotalOdo(record.odo_start, record.odo_finish);
         const totalOdoColor = totalOdo === null ? '#94a3b8' : (totalOdo < 0 ? '#dc2626' : '#15803d');
         const totalOdoText = totalOdo === null ? '-' : `${formatTripTicketOdoValue(totalOdo)} km`;
+        const compStatus = String(record.completion_status || 'Completed').trim();
+        const subStatus = String(record.submission_status || 'On-Time').trim();
+        const compBg = compStatus === 'Incomplete' ? '#fee2e2; color:#b91c1c; border-color:#fca5a5;' : '#dcfce7; color:#15803d; border-color:#86efac;';
+        const subBg = subStatus === 'Late' ? '#fef3c7; color:#b45309; border-color:#fcd34d;'
+          : (subStatus === 'Pending' ? '#fee2e2; color:#b91c1c; border-color:#fca5a5;' : '#dcfce7; color:#15803d; border-color:#86efac;');
+        const safeRecId = escapeVehHtml(record.id);
         return `
             <tr>
               <td style="white-space:nowrap;">${escapeVehHtml(formattedDate)}</td>
@@ -22513,14 +23238,29 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               <td style="font-family:monospace; text-align:right;">${record.odo_start !== null && record.odo_start !== undefined && record.odo_start !== '' ? escapeVehHtml(Number(record.odo_start).toLocaleString()) : '-'}</td>
               <td style="font-family:monospace; text-align:right;">${record.odo_finish !== null && record.odo_finish !== undefined && record.odo_finish !== '' ? escapeVehHtml(Number(record.odo_finish).toLocaleString()) : '-'}</td>
               <td style="font-family:monospace; text-align:right; font-weight:700; color:${totalOdoColor}; white-space:nowrap;">${escapeVehHtml(totalOdoText)}</td>
-              <td style="font-size:0.82rem; max-width:240px; line-height:1.35;">${escapeVehHtml(record.reason || '-')}</td>
+              <td style="font-size:0.82rem; max-width:220px; line-height:1.35;">${escapeVehHtml(record.reason || '-')}</td>
+              <td style="text-align:center; white-space:nowrap;">
+                <select aria-label="Completion status" onchange="quickUpdateTripTicketStatus('${safeRecId}','completion_status',this.value)"
+                  style="padding:4px 7px; border-radius:6px; border:1px solid; font-size:0.74rem; font-weight:700; cursor:pointer; background:${compBg}">
+                  <option value="Completed" ${compStatus === 'Completed' ? 'selected' : ''}>Completed</option>
+                  <option value="Incomplete" ${compStatus === 'Incomplete' ? 'selected' : ''}>Incomplete</option>
+                </select>
+              </td>
+              <td style="text-align:center; white-space:nowrap;">
+                <select aria-label="Submission status" onchange="quickUpdateTripTicketStatus('${safeRecId}','submission_status',this.value)"
+                  style="padding:4px 7px; border-radius:6px; border:1px solid; font-size:0.74rem; font-weight:700; cursor:pointer; background:${subBg}">
+                  <option value="On-Time" ${subStatus === 'On-Time' ? 'selected' : ''}>On-Time</option>
+                  <option value="Late" ${subStatus === 'Late' ? 'selected' : ''}>Late</option>
+                  <option value="Pending" ${subStatus === 'Pending' ? 'selected' : ''}>Pending</option>
+                </select>
+              </td>
               <td style="text-align:center;">
                 <div style="display:inline-flex; gap:5px;">
-                  <button type="button" class="btn-primary" onclick="editTripTicketById('${escapeVehHtml(record.id)}')"
+                  <button type="button" class="btn-primary" onclick="editTripTicketById('${safeRecId}')"
                     style="padding:5px 9px; font-size:0.75rem; background:#0284c7;" title="Edit trip ticket">
                     <i class="fa-solid fa-pen-to-square"></i>
                   </button>
-                  <button type="button" class="btn-primary" onclick="deleteTripTicket('${escapeVehHtml(record.id)}')"
+                  <button type="button" class="btn-primary" onclick="deleteTripTicket('${safeRecId}')"
                     style="padding:5px 9px; font-size:0.75rem; background:#dc2626;" title="Delete trip ticket">
                     <i class="fa-solid fa-trash"></i>
                   </button>
@@ -22528,6 +23268,23 @@ This serves as your official electronic copy of the posted Requisition & Issue S
               </td>
             </tr>`;
       }).join('');
+    };
+
+    window.quickUpdateTripTicketStatus = async function (id, field, value) {
+      const idx = tripTicketRegistry.findIndex(item => String(item.id) === String(id));
+      if (idx < 0) return;
+      const updated = { ...tripTicketRegistry[idx], [field]: value };
+      tripTicketRegistry[idx] = updated;
+      try { localStorage.setItem('rii_driver_trip_tickets', JSON.stringify(tripTicketRegistry)); } catch (_) { }
+      renderTripTicketRegistry();
+      if (typeof window.renderDriverKpiBoard === 'function') window.renderDriverKpiBoard();
+      if (supabase) {
+        try {
+          await supabase.from('driver_trip_tickets').update({ [field]: value }).eq('id', updated.id);
+        } catch (e) {
+          console.warn('Trip ticket status sync notice:', e);
+        }
+      }
     };
 
     window.editTripTicket = function (record) {
@@ -22555,7 +23312,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         going_to: document.getElementById('tripTicketGoingTo').value.trim(),
         odo_start: odoStart === '' ? null : Number(odoStart),
         odo_finish: odoFinish === '' ? null : Number(odoFinish),
-        reason: (document.getElementById('tripTicketReason')?.value || '').trim()
+        reason: (document.getElementById('tripTicketReason')?.value || '').trim(),
+        completion_status: document.getElementById('tripTicketCompletionStatus')?.value || 'Completed',
+        submission_status: document.getElementById('tripTicketSubmissionStatus')?.value || 'On-Time'
       };
 
       if (record.odo_start !== null && record.odo_finish !== null && record.odo_finish < record.odo_start) {
@@ -22569,7 +23328,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             .from('driver_trip_tickets')
             .upsert([record], { onConflict: 'id' });
           if (error) {
-            const { reason: _unusedReason, ...coreRecord } = record;
+            const { reason: _r, completion_status: _c, submission_status: _s, ...coreRecord } = record;
             const { error: fallbackErr } = await supabase
               .from('driver_trip_tickets')
               .upsert([coreRecord], { onConflict: 'id' });
@@ -22588,6 +23347,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       closeTripTicketForm();
       renderTripTicketRegistry();
       if (typeof window.loadFleetMonthlyKpi === 'function') window.loadFleetMonthlyKpi();
+      if (typeof window.renderDriverKpiBoard === 'function') window.renderDriverKpiBoard();
     };
 
     window.updateTripTicket = async function (event) {
@@ -22613,7 +23373,9 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         going_to: document.getElementById('editTripTicketGoingTo').value.trim(),
         odo_start: odoStart === '' ? null : Number(odoStart),
         odo_finish: odoFinish === '' ? null : Number(odoFinish),
-        reason: (document.getElementById('editTripTicketReason')?.value || '').trim()
+        reason: (document.getElementById('editTripTicketReason')?.value || '').trim(),
+        completion_status: document.getElementById('editTripTicketCompletionStatus')?.value || existingRecord.completion_status || 'Completed',
+        submission_status: document.getElementById('editTripTicketSubmissionStatus')?.value || existingRecord.submission_status || 'On-Time'
       };
 
       if (record.odo_start !== null && record.odo_finish !== null && record.odo_finish < record.odo_start) {
@@ -22627,7 +23389,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             .from('driver_trip_tickets')
             .upsert([record], { onConflict: 'id' });
           if (error) {
-            const { reason: _unusedReason, ...coreRecord } = record;
+            const { reason: _r, completion_status: _c, submission_status: _s, ...coreRecord } = record;
             const { error: fallbackErr } = await supabase
               .from('driver_trip_tickets')
               .upsert([coreRecord], { onConflict: 'id' });
@@ -22646,6 +23408,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       closeTripTicketEditModal();
       renderTripTicketRegistry();
       if (typeof window.loadFleetMonthlyKpi === 'function') window.loadFleetMonthlyKpi();
+      if (typeof window.renderDriverKpiBoard === 'function') window.renderDriverKpiBoard();
     };
 
     window.deleteTripTicket = async function (id) {
@@ -27069,8 +27832,16 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             loadVehicleDispatchBoard(),
             loadLiaisonTasks()
           ];
-          if (activeViewId === 'view-driver-kra' && typeof window.syncDriverLtoViolationsFromSupabase === 'function') {
-            tasks.push(window.syncDriverLtoViolationsFromSupabase({ pushLocal: true, silent: true }));
+          if (activeViewId === 'view-driver-kra') {
+            if (typeof window.syncDriverLtoViolationsFromSupabase === 'function') {
+              tasks.push(window.syncDriverLtoViolationsFromSupabase({ pushLocal: true, silent: true }));
+            }
+            if (typeof window.syncDriverKra2AndKra3FromSupabase === 'function') {
+              tasks.push(window.syncDriverKra2AndKra3FromSupabase({ silent: true }));
+            }
+            if (typeof loadTripTicketRegistry === 'function') {
+              tasks.push(loadTripTicketRegistry());
+            }
           } else if (activeViewId === 'view-company-vehicles') {
             if (typeof window.loadFleetMonthlyKpi === 'function') tasks.push(window.loadFleetMonthlyKpi());
             if (typeof window.loadFleetBreakdownReports === 'function') tasks.push(window.loadFleetBreakdownReports());
@@ -27136,6 +27907,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         'lto_or_renewals',
         'vehicle_insurance_policies',
         'driver_monthly_lto',
+        'driver_kra2_incidents',
+        'driver_kra3_feedback',
         'driver_trip_kpi',
         'driver_feedback',
         'admin_budget_items',
@@ -27159,6 +27932,14 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             }
             if (table === 'driver_monthly_lto' && typeof window.syncDriverLtoViolationsFromSupabase === 'function') {
               window.syncDriverLtoViolationsFromSupabase({ pushLocal: false, silent: true });
+              return;
+            }
+            if ((table === 'driver_kra2_incidents' || table === 'driver_kra3_feedback') && typeof window.syncDriverKra2AndKra3FromSupabase === 'function') {
+              window.syncDriverKra2AndKra3FromSupabase({ silent: true });
+              return;
+            }
+            if (table === 'driver_trip_tickets' && typeof window.loadTripTicketRegistry === 'function') {
+              window.loadTripTicketRegistry();
               return;
             }
             if (table === 'lto_or_renewals' && document.getElementById('view-lto-renewals')?.classList.contains('active') && typeof window.loadLtoRenewalsModule === 'function') {
@@ -27650,6 +28431,21 @@ This serves as your official electronic copy of the posted Requisition & Issue S
                 placeholder="Enter reason / purpose of trip..."
                 style="height:38px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main);">
             </label>
+            <label style="display:flex; flex-direction:column; gap:5px; font-size:0.82rem; font-weight:600;">Completion Status (KPI 4)
+              <select id="editTripTicketCompletionStatus"
+                style="height:38px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main); font-weight:600;">
+                <option value="Completed">Completed</option>
+                <option value="Incomplete">Incomplete</option>
+              </select>
+            </label>
+            <label style="display:flex; flex-direction:column; gap:5px; font-size:0.82rem; font-weight:600;">Submission Status (KPI 5)
+              <select id="editTripTicketSubmissionStatus"
+                style="height:38px; padding:8px 10px; border:1px solid var(--border); border-radius:6px; background:var(--bg-surface); color:var(--text-main); font-weight:600;">
+                <option value="On-Time">On-Time</option>
+                <option value="Late">Late</option>
+                <option value="Pending">Pending</option>
+              </select>
+            </label>
           </div>
         </div>
         <div class="dispatch-modal-footer">
@@ -27875,6 +28671,157 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           onclick="closeDispatchModal('ltoRecordModal')">Cancel</button>
         <button type="button" class="btn-primary" onclick="saveLtoRecord()">
           <i class="fa-solid fa-save"></i> Save LTO Record
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5b. KRA 2 Preventable Incident Record Modal -->
+  <div class="dispatch-modal-backdrop" id="kra2IncidentModal">
+    <div class="dispatch-modal-box" style="max-width: 560px; width: 95%;">
+      <div class="dispatch-modal-header" style="background: #b91c1c;">
+        <h3 id="kra2ModalTitle"><i class="fa-solid fa-triangle-exclamation" style="color: #fde047;"></i> Record Trip Incident (KRA 2)</h3>
+        <button type="button" class="dispatch-modal-close"
+          onclick="closeDispatchModal('kra2IncidentModal')">&times;</button>
+      </div>
+      <div class="dispatch-modal-body" style="display:flex; flex-direction:column; gap:12px;">
+        <input type="hidden" id="modalKra2Id">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:600; color:#475569; margin-bottom:4px;">Driver *</label>
+            <select id="modalKra2Driver"
+              style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:6px; font:inherit;">
+              <option value="d1">Randy Sayon</option>
+              <option value="d2">Hilarion Garcia</option>
+              <option value="d3">Ryan Guna</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:600; color:#475569; margin-bottom:4px;">Incident Date *</label>
+            <input type="date" id="modalKra2Date"
+              style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:6px; font:inherit;">
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:600; color:#475569; margin-bottom:4px;">Vehicle / Plate No.</label>
+            <input type="text" id="modalKra2Vehicle" list="tripTicketVehicleList" placeholder="e.g. Toyota Innova - NHH-3366"
+              style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:6px; font:inherit;">
+          </div>
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:600; color:#475569; margin-bottom:4px;">Trip Ref / Destination</label>
+            <input type="text" id="modalKra2TripRef" placeholder="e.g. DTT-2026-041 / Quezon City"
+              style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:6px; font:inherit;">
+          </div>
+        </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; font-weight:600; color:#475569; margin-bottom:4px;">Incident Classification *</label>
+          <select id="modalKra2Preventable"
+            style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:6px; font:inherit;">
+            <option value="true">Preventable Incident (Deducts from KRA 2 KPI)</option>
+            <option value="false">Non-Preventable / External Cause (Logged for Record Only)</option>
+          </select>
+        </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; font-weight:600; color:#475569; margin-bottom:4px;">Incident Description *</label>
+          <textarea id="modalKra2Desc" rows="3" placeholder="Describe what happened, location, and damage/impact"
+            style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:6px; font:inherit;"></textarea>
+        </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; font-weight:600; color:#475569; margin-bottom:4px;">Action Taken / Remarks</label>
+          <textarea id="modalKra2Action" rows="2" placeholder="Corrective action, coaching, or incident report reference"
+            style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:6px; font:inherit;"></textarea>
+        </div>
+      </div>
+      <div class="dispatch-modal-footer">
+        <button type="button" class="btn-primary" style="background:#64748b;"
+          onclick="closeDispatchModal('kra2IncidentModal')">Cancel</button>
+        <button type="button" class="btn-primary" style="background:#dc2626;" onclick="saveKra2Incident()">
+          <i class="fa-solid fa-floppy-disk"></i> Save Incident Record
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5c. KPI 3 Dispatcher-Logged Passenger Feedback & Cleanliness Modal -->
+  <div class="dispatch-modal-backdrop" id="kra3FeedbackModal">
+    <div class="dispatch-modal-box" style="max-width: 560px; width: 95%;">
+      <div class="dispatch-modal-header" style="background: #b45309;">
+        <h3 id="kra3ModalTitle"><i class="fa-solid fa-spray-can-sparkles" style="color: #fde047;"></i> Record Passenger Feedback Report (KPI 3)</h3>
+        <button type="button" class="dispatch-modal-close"
+          onclick="closeDispatchModal('kra3FeedbackModal')">&times;</button>
+      </div>
+      <div class="dispatch-modal-body" style="display:flex; flex-direction:column; gap:12px;">
+        <input type="hidden" id="modalKra3Id">
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:600; color:#475569; margin-bottom:4px;">Driver *</label>
+            <select id="modalKra3Driver"
+              style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:6px; font:inherit;">
+              <option value="d1">Randy Sayon</option>
+              <option value="d2">Hilarion Garcia</option>
+              <option value="d3">Ryan Guna</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:600; color:#475569; margin-bottom:4px;">Trip Date *</label>
+            <input type="date" id="modalKra3Date"
+              style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:6px; font:inherit;">
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr; gap:12px;">
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:600; color:#475569; margin-bottom:4px;">Passenger / Requestor Name *</label>
+            <input type="text" id="modalKra3Passenger" placeholder="Name of passenger who reported"
+              style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:6px; font:inherit;">
+          </div>
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:600; color:#475569; margin-bottom:4px;">Vehicle / Plate No.</label>
+            <input type="text" id="modalKra3Vehicle" list="tripTicketVehicleList" placeholder="e.g. Nissan Urvan - NKJ-9580"
+              style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:6px; font:inherit;">
+          </div>
+        </div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap:10px;">
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:600; color:#475569; margin-bottom:4px;">Feedback Type *</label>
+            <select id="modalKra3Type"
+              style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:6px; font:inherit;">
+              <option value="Negative">Negative (Cleanliness Issue)</option>
+              <option value="Positive">Positive (Clean &amp; Commended)</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:600; color:#475569; margin-bottom:4px;">Cleanliness Stage</label>
+            <select id="modalKra3Stage"
+              style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:6px; font:inherit;">
+              <option value="Before Trip">Before Trip</option>
+              <option value="After Trip">After Trip</option>
+              <option value="Before & After Trip" selected>Before &amp; After Trip</option>
+            </select>
+          </div>
+          <div>
+            <label style="display:block; font-size:0.8rem; font-weight:600; color:#475569; margin-bottom:4px;">Rating (1-5)</label>
+            <select id="modalKra3Rating"
+              style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:6px; font:inherit;">
+              <option value="5">5 ★ - Excellent</option>
+              <option value="4">4 ★ - Good</option>
+              <option value="3">3 ★ - Fair</option>
+              <option value="2" selected>2 ★ - Needs Cleaning</option>
+              <option value="1">1 ★ - Poor</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label style="display:block; font-size:0.8rem; font-weight:600; color:#475569; margin-bottom:4px;">Dispatcher Report Details *</label>
+          <textarea id="modalKra3Details" rows="3" placeholder="Enter passenger feedback regarding vehicle cleanliness before/after trip"
+            style="width:100%; padding:8px 10px; border:1px solid var(--border); border-radius:6px; font:inherit;"></textarea>
+        </div>
+      </div>
+      <div class="dispatch-modal-footer">
+        <button type="button" class="btn-primary" style="background:#64748b;"
+          onclick="closeDispatchModal('kra3FeedbackModal')">Cancel</button>
+        <button type="button" class="btn-primary" style="background:#d97706;" onclick="saveKra3Feedback()">
+          <i class="fa-solid fa-floppy-disk"></i> Save Feedback Report
         </button>
       </div>
     </div>
