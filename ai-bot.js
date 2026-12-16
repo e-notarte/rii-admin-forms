@@ -305,6 +305,106 @@ function getRecordTimestamp(row) {
   return Number.isNaN(timestamp) ? 0 : timestamp;
 }
 
+function extractMonthYear(text) {
+  const monthNames = {
+    january: 1, jan: 1, february: 2, feb: 2, march: 3, mar: 3,
+    april: 4, apr: 4, may: 5, june: 6, jun: 6, july: 7, jul: 7,
+    august: 8, aug: 8, september: 9, sep: 9, sept: 9,
+    october: 10, oct: 10, november: 11, nov: 11, december: 12, dec: 12
+  };
+  const monthNameMatch = text.match(
+    /\b(january|jan|february|feb|march|mar|april|apr|may|june|jun|july|jul|august|aug|september|sept|sep|october|oct|november|nov|december|dec)\.?\s+(?:of\s+)?(\d{4})\b/i
+  );
+  if (monthNameMatch) {
+    return {
+      month: monthNames[monthNameMatch[1].toLowerCase()],
+      year: Number(monthNameMatch[2])
+    };
+  }
+
+  const yearMonthMatch = text.match(/\b(\d{4})[-/](0?[1-9]|1[0-2])\b/);
+  if (yearMonthMatch) {
+    return { year: Number(yearMonthMatch[1]), month: Number(yearMonthMatch[2]) };
+  }
+
+  const monthYearMatch = text.match(/\b(0?[1-9]|1[0-2])[-/](\d{4})\b/);
+  if (monthYearMatch) {
+    return { month: Number(monthYearMatch[1]), year: Number(monthYearMatch[2]) };
+  }
+
+  return null;
+}
+
+function formatLtoDate(dateValue) {
+  if (!dateValue) return 'Not recorded';
+  const date = new Date(`${String(dateValue).slice(0, 10)}T00:00:00`);
+  return Number.isNaN(date.getTime())
+    ? 'Not recorded'
+    : date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+async function getLtoRenewalsDueInMonth(monthYear) {
+  let approvedAdmin;
+  try {
+    approvedAdmin = await isApprovedAdmin();
+  } catch (error) {
+    console.error('Mae could not verify administrator access for LTO search:', error);
+    return 'I could not verify your administrator access with Supabase. Please sign in again and retry.';
+  }
+  if (!approvedAdmin) {
+    return 'LTO renewal searches are available to approved administrators only.';
+  }
+
+  const startDate = `${monthYear.year}-${String(monthYear.month).padStart(2, '0')}-01`;
+  const nextMonth = new Date(monthYear.year, monthYear.month, 1);
+  const endDate = `${nextMonth.getFullYear()}-${String(nextMonth.getMonth() + 1).padStart(2, '0')}-01`;
+  const records = [];
+  const pageSize = 500;
+  let offset = 0;
+
+  while (true) {
+    const { data, error } = await supabase
+      .from('lto_or_renewals')
+      .select('plate_no, vehicle_name, asset_code, assignee_name, department_project, expiry_date, renewal_date, status')
+      .gte('expiry_date', startDate)
+      .lt('expiry_date', endDate)
+      .order('expiry_date', { ascending: true })
+      .order('plate_no', { ascending: true })
+      .range(offset, offset + pageSize - 1);
+
+    if (error) {
+      console.error('Mae LTO renewals query failed:', error);
+      return 'I could not read LTO OR Renewals from Supabase. Check that the LTO OR Renewals table is installed and accessible, then try again.';
+    }
+
+    const page = data || [];
+    records.push(...page);
+    if (page.length < pageSize) break;
+    offset += page.length;
+  }
+
+  const monthLabel = new Date(monthYear.year, monthYear.month - 1, 1)
+    .toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  if (records.length === 0) {
+    return `I found <strong>0</strong> LTO registration(s) expiring in <strong>${escapeHtml(monthLabel)}</strong>.`;
+  }
+
+  const listHtml = records.map((record, index) => {
+    const details = [
+      record.vehicle_name && `Vehicle: ${record.vehicle_name}`,
+      record.asset_code && `Asset: ${record.asset_code}`,
+      record.assignee_name && `Assignee: ${record.assignee_name}`,
+      record.department_project && `Department/Project: ${record.department_project}`,
+      `Expiry: ${formatLtoDate(record.expiry_date)}`,
+      record.status && `Status: ${record.status}`
+    ].filter(Boolean);
+
+    return `<li style="margin:6px 0;"><strong>${escapeHtml(record.plate_no || 'Plate not recorded')}</strong> — ${details.map(escapeHtml).join(' · ')}</li>`;
+  }).join('');
+
+  return `<strong>LTO registrations expiring in ${escapeHtml(monthLabel)}:</strong> ${records.length}<ol style="padding-left:22px;margin-top:8px;">${listHtml}</ol>`;
+}
+
 async function searchSupabaseData(query) {
   let approvedAdmin;
   try {
@@ -363,6 +463,15 @@ async function processUserMessage(rawText) {
   const text = rawText.trim();
   const lower = text.toLowerCase();
   const dateInfo = extractDate(text);
+
+  const monthYear = extractMonthYear(text);
+  const isLtoRenewalQuery = /\b(lto|registration|registrations|renewal|renewals|renew|renewing)\b/i.test(text);
+  if (isLtoRenewalQuery) {
+    if (!monthYear) {
+      return 'Which month and year should I check for LTO registrations due for renewal? For example: “LTO registrations expiring in February 2027.”';
+    }
+    return await getLtoRenewalsDueInMonth(monthYear);
+  }
 
   const isPersonalRequestLookup = lower.includes('my request')
     || lower.includes('my pending')
