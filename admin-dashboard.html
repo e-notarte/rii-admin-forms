@@ -5931,44 +5931,13 @@
       </nav>
     </div>
 
-    <div class="nav-label">FLEET MANAGEMENT</div>
+    <div class="nav-label">SYSTEMS</div>
     <nav>
-      <a href="#" class="nav-link" data-vehicle-requests onclick="return switchView('view-vehicle', this)">
+      <a href="Fleet%20Mgt%20System/index.html" class="nav-link" target="_blank" rel="noopener">
         <span class="nav-icon-wrapper">
-          <i class="fa-solid fa-car"></i>
-          <span class="nav-count" id="pendingVehicleNavCount"></span>
+          <i class="fa-solid fa-car-side"></i>
         </span>
-        <span class="nav-title">Vehicle Dispatch Board</span>
-      </a>
-      <a href="#" class="nav-link" onclick="return switchView('view-driver-kra', this)">
-        <span class="nav-icon-wrapper">
-          <i class="fa-solid fa-chart-line"></i>
-        </span>
-        <span class="nav-title">Driver KRA &amp; KPI Evaluation</span>
-      </a>
-      <a href="#" class="nav-link" data-company-vehicles onclick="return switchView('view-company-vehicles', this)">
-        <span class="nav-icon-wrapper">
-          <i class="fa-solid fa-truck-pickup"></i>
-        </span>
-        <span class="nav-title">List of Company Vehicles</span>
-      </a>
-      <a href="#" class="nav-link" onclick="return switchView('view-trip-tickets', this)">
-        <span class="nav-icon-wrapper">
-          <i class="fa-solid fa-file-lines"></i>
-        </span>
-        <span class="nav-title">Driver's Trip Ticket Registry</span>
-      </a>
-      <a href="#" class="nav-link" data-lto-renewals onclick="return switchView('view-lto-renewals', this)">
-        <span class="nav-icon-wrapper">
-          <i class="fa-solid fa-file-shield"></i>
-        </span>
-        <span class="nav-title">LTO OR Renewals</span>
-      </a>
-      <a href="#" class="nav-link" data-vehicle-insurance onclick="return switchView('view-vehicle-insurance', this)">
-        <span class="nav-icon-wrapper">
-          <i class="fa-solid fa-shield-halved"></i>
-        </span>
-        <span class="nav-title">Vehicle Insurance</span>
+        <span class="nav-title">Fleet Mgt System</span>
       </a>
     </nav>
 
@@ -10748,6 +10717,17 @@
     window.onHandInventoryData = onHandInventoryData;
     window.budgetReconciliationData = budgetReconciliationData;
 
+    const fleetManagementViews = new Set([
+      'view-vehicle',
+      'view-driver-kra',
+      'view-company-vehicles',
+      'view-trip-tickets',
+      'view-lto-renewals',
+      'view-vehicle-insurance'
+    ]);
+    const fleetPortalViews = new Set([...fleetManagementViews, 'view-lessees']);
+    const isFleetPortal = new URLSearchParams(window.location.search).get('fleetPortal') === '1';
+
     const panelAccessPolicy = {
       'view-dashboard': {
         name: 'Admin Dashboard',
@@ -10954,6 +10934,12 @@
 
     // Make switchView globally accessible since it's a module
     window.switchView = function (viewId, menuItem) {
+      if (isFleetPortal && !fleetPortalViews.has(viewId)) return false;
+      if (!isFleetPortal && fleetManagementViews.has(viewId)) {
+        window.location.href = `Fleet%20Mgt%20System/index.html?view=${encodeURIComponent(viewId)}`;
+        return false;
+      }
+
       if (viewId === 'view-statement' || viewId === 'view-budget') {
         window.showFinanceUnavailableAlert(viewId === 'view-budget' ? 'Budget Monitoring' : 'Statement of Accounts');
         return false;
@@ -27157,6 +27143,23 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     }
 
     function initDashboard() {
+      if (isFleetPortal) {
+        document.title = 'Fleet Mgt System - R-II Builders';
+        document.querySelectorAll('.sidebar .nav-link').forEach(link => {
+          const match = (link.getAttribute('onclick') || '').match(/switchView\('([^']+)'/);
+          link.hidden = !(match && fleetPortalViews.has(match[1]));
+        });
+        document.querySelectorAll('.sidebar .nav-label').forEach(label => {
+          label.hidden = !/fleet management/i.test(label.textContent || '');
+        });
+        document.querySelectorAll('.sidebar nav').forEach(nav => {
+          nav.hidden = !Array.from(nav.querySelectorAll('.nav-link')).some(link => !link.hidden);
+        });
+        document.querySelectorAll('#sidebar-section-finance, #sidebar-section-inventory').forEach(section => {
+          section.hidden = true;
+        });
+      }
+
       const rrDateInput = document.getElementById('rrDate');
       if (rrDateInput) rrDateInput.value = '';
       updateRrNextNumberBadge();
