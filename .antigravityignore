@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.mp4
+*.xlsx
+*.xlsm
+*.pptx
+receiving_reports_data.js
+receiving_reports_data.json
+issuance_data.js
+issuance_data.json
+transmittal_data.js
+transmittal_data.json
