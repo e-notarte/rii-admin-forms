@@ -11138,6 +11138,24 @@
       return false;
     };
 
+    const fleetViewLastLoaded = Object.create(null);
+    const FLEET_VIEW_REFRESH_COOLDOWN_MS = 15000;
+
+    function shouldFetchFleetView(viewId) {
+      if (!isFleetPortal) return true;
+      const last = fleetViewLastLoaded[viewId] || 0;
+      const now = Date.now();
+      if (now - last < FLEET_VIEW_REFRESH_COOLDOWN_MS) return false;
+      fleetViewLastLoaded[viewId] = now;
+      return true;
+    }
+
+    function invalidateFleetViews(...viewIds) {
+      viewIds.forEach(id => {
+        delete fleetViewLastLoaded[id];
+      });
+    }
+
     // Make switchView globally accessible since it's a module
     window.switchView = function (viewId, menuItem) {
       if (isFleetPortal && !fleetPortalViews.has(viewId)) return false;
@@ -11188,29 +11206,31 @@
       // Close mobile sidebar if open
       document.body.classList.remove('nav-open');
 
-      // Trigger data refresh for the active view
+      // Trigger data refresh for the active view (with short cooldown in Fleet Portal for instant tab switching)
       if (viewId === 'view-vehicle' && typeof loadVehicleDispatchBoard === 'function') {
-        loadVehicleDispatchBoard();
+        if (shouldFetchFleetView(viewId)) loadVehicleDispatchBoard();
       } else if (viewId === 'view-driver-kra') {
         const monthPicker = document.getElementById('kpiMonthPicker');
         if (monthPicker && !monthPicker.value && typeof kpiEvaluationMonth !== 'undefined') {
           monthPicker.value = kpiEvaluationMonth;
         }
         if (typeof renderDriverKpiBoard === 'function') renderDriverKpiBoard();
-        const kraTasks = [];
-        if (typeof loadTripTicketRegistry === 'function') {
-          kraTasks.push(loadTripTicketRegistry());
-        }
-        if (typeof window.syncDriverLtoViolationsFromSupabase === 'function') {
-          kraTasks.push(window.syncDriverLtoViolationsFromSupabase({ pushLocal: true, silent: true }));
-        }
-        if (typeof window.syncDriverKra2AndKra3FromSupabase === 'function') {
-          kraTasks.push(window.syncDriverKra2AndKra3FromSupabase({ silent: true }));
-        }
-        if (kraTasks.length > 0) {
-          Promise.allSettled(kraTasks).then(() => {
-            if (typeof renderDriverKpiBoard === 'function') renderDriverKpiBoard();
-          });
+        if (shouldFetchFleetView(viewId)) {
+          const kraTasks = [];
+          if (typeof loadTripTicketRegistry === 'function') {
+            kraTasks.push(loadTripTicketRegistry());
+          }
+          if (typeof window.syncDriverLtoViolationsFromSupabase === 'function') {
+            kraTasks.push(window.syncDriverLtoViolationsFromSupabase({ pushLocal: true, silent: true }));
+          }
+          if (typeof window.syncDriverKra2AndKra3FromSupabase === 'function') {
+            kraTasks.push(window.syncDriverKra2AndKra3FromSupabase({ silent: true }));
+          }
+          if (kraTasks.length > 0) {
+            Promise.allSettled(kraTasks).then(() => {
+              if (typeof renderDriverKpiBoard === 'function') renderDriverKpiBoard();
+            });
+          }
         }
       } else if ((viewId === 'view-calendar' || viewId === 'view-facility-form') && typeof loadFacilityRequests === 'function') {
         loadFacilityRequests();
@@ -11238,7 +11258,7 @@
       } else if (viewId === 'view-asset-registry' && typeof window.loadAssetRegistryModule === 'function') {
         window.loadAssetRegistryModule();
       } else if (viewId === 'view-lessees' && typeof loadLesseesModule === 'function') {
-        loadLesseesModule();
+        if (shouldFetchFleetView(viewId)) loadLesseesModule();
       } else if (viewId === 'view-transmittal' && typeof loadDocumentTransmittals === 'function') {
         loadDocumentTransmittals();
       } else if (viewId === 'view-rfp-docs' && typeof loadTransmittalDocPanel === 'function') {
@@ -11248,16 +11268,18 @@
       } else if (viewId === 'view-liquidation-docs' && typeof loadTransmittalDocPanel === 'function') {
         loadTransmittalDocPanel('LIQUIDATION');
       } else if (viewId === 'view-company-vehicles') {
-        if (typeof window.loadFleetMonthlyKpi === 'function') window.loadFleetMonthlyKpi();
-        if (typeof window.loadFleetBreakdownReports === 'function') window.loadFleetBreakdownReports();
+        if (shouldFetchFleetView(viewId)) {
+          if (typeof window.loadFleetMonthlyKpi === 'function') window.loadFleetMonthlyKpi();
+          if (typeof window.loadFleetBreakdownReports === 'function') window.loadFleetBreakdownReports();
+        }
       } else if (viewId === 'view-fleet-inventory' && typeof loadCompanyVehicles === 'function') {
-        loadCompanyVehicles();
+        if (shouldFetchFleetView(viewId)) loadCompanyVehicles();
       } else if (viewId === 'view-trip-tickets' && typeof loadTripTicketRegistry === 'function') {
-        loadTripTicketRegistry();
+        if (shouldFetchFleetView(viewId)) loadTripTicketRegistry();
       } else if (viewId === 'view-lto-renewals' && typeof window.loadLtoRenewalsModule === 'function') {
-        window.loadLtoRenewalsModule();
+        if (shouldFetchFleetView(viewId)) window.loadLtoRenewalsModule();
       } else if (viewId === 'view-vehicle-insurance' && typeof window.loadVehicleInsuranceModule === 'function') {
-        window.loadVehicleInsuranceModule();
+        if (shouldFetchFleetView(viewId)) window.loadVehicleInsuranceModule();
       }
 
       return false;
@@ -27983,7 +28005,38 @@ This serves as your official electronic copy of the posted Requisition & Issue S
 
       dashboardRefreshInProgress = true;
       try {
-        if (isBackground) {
+        if (isFleetPortal) {
+          // Fleet Portal fast-path: refresh ONLY the currently active Fleet view (never Admin modules)
+          const activeViewId = document.querySelector('.view-section.active')?.id || 'view-vehicle';
+          const fleetTasks = [];
+          if (activeViewId === 'view-vehicle' && typeof loadVehicleDispatchBoard === 'function') {
+            fleetTasks.push(loadVehicleDispatchBoard());
+          } else if (activeViewId === 'view-driver-kra') {
+            if (typeof window.syncDriverLtoViolationsFromSupabase === 'function') {
+              fleetTasks.push(window.syncDriverLtoViolationsFromSupabase({ pushLocal: true, silent: true }));
+            }
+            if (typeof window.syncDriverKra2AndKra3FromSupabase === 'function') {
+              fleetTasks.push(window.syncDriverKra2AndKra3FromSupabase({ silent: true }));
+            }
+            if (typeof loadTripTicketRegistry === 'function') {
+              fleetTasks.push(loadTripTicketRegistry());
+            }
+          } else if (activeViewId === 'view-company-vehicles') {
+            if (typeof window.loadFleetMonthlyKpi === 'function') fleetTasks.push(window.loadFleetMonthlyKpi());
+            if (typeof window.loadFleetBreakdownReports === 'function') fleetTasks.push(window.loadFleetBreakdownReports());
+          } else if (activeViewId === 'view-fleet-inventory' && typeof loadCompanyVehicles === 'function') {
+            fleetTasks.push(loadCompanyVehicles());
+          } else if (activeViewId === 'view-trip-tickets' && typeof loadTripTicketRegistry === 'function') {
+            fleetTasks.push(loadTripTicketRegistry());
+          } else if (activeViewId === 'view-lto-renewals' && typeof window.loadLtoRenewalsModule === 'function') {
+            fleetTasks.push(window.loadLtoRenewalsModule());
+          } else if (activeViewId === 'view-vehicle-insurance' && typeof window.loadVehicleInsuranceModule === 'function') {
+            fleetTasks.push(window.loadVehicleInsuranceModule());
+          } else if (activeViewId === 'view-lessees' && typeof syncDirectoryRegisterFromSupabase === 'function') {
+            fleetTasks.push(syncDirectoryRegisterFromSupabase());
+          }
+          await Promise.allSettled(fleetTasks);
+        } else if (isBackground) {
           // In background refreshes, only update live pending counters + the currently visible panel
           const activeViewId = document.querySelector('.view-section.active')?.id || 'view-dashboard';
           const tasks = [
@@ -28012,6 +28065,8 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             tasks.push(loadTripTicketRegistry());
           } else if (activeViewId === 'view-lto-renewals' && typeof window.loadLtoRenewalsModule === 'function') {
             tasks.push(window.loadLtoRenewalsModule());
+          } else if (activeViewId === 'view-vehicle-insurance' && typeof window.loadVehicleInsuranceModule === 'function') {
+            tasks.push(window.loadVehicleInsuranceModule());
           } else if (activeViewId === 'view-asset-registry' && typeof window.loadAssetRegistryModule === 'function') {
             tasks.push(window.loadAssetRegistryModule({ force: true, silent: true }));
           } else if (activeViewId === 'view-lessees' && typeof syncDirectoryRegisterFromSupabase === 'function') {
@@ -28052,64 +28107,105 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     }
 
     function subscribeToDashboardChanges() {
-      const requestTables = [
-        'vehicle_requests',
-        'conference_requests',
-        'function_requests',
-        'parking_requests',
-        'zoom_requests',
-        'teams_requests',
-        'liaison_requests',
-        'supplies_requests',
-        'supplies_items',
-        'receiving_reports',
-        'company_vehicles',
-        'driver_trip_tickets',
-        'lto_or_renewals',
-        'vehicle_insurance_policies',
-        'driver_monthly_lto',
-        'driver_kra2_incidents',
-        'driver_kra3_feedback',
-        'driver_trip_kpi',
-        'driver_feedback',
-        'admin_budget_items',
-        'admin_budget_expenses',
-        'document_transmittals',
-        'paid_rfp_transmittals',
-        'asset_registry',
-        'data_registry',
-        'profiles'
-      ];
+      const requestTables = isFleetPortal
+        ? [
+            'vehicle_requests',
+            'company_vehicles',
+            'fleet_breakdown_reports',
+            'driver_trip_tickets',
+            'lto_or_renewals',
+            'vehicle_insurance_policies',
+            'driver_monthly_lto',
+            'driver_kra2_incidents',
+            'driver_kra3_feedback',
+            'data_registry'
+          ]
+        : [
+            'vehicle_requests',
+            'conference_requests',
+            'function_requests',
+            'parking_requests',
+            'zoom_requests',
+            'teams_requests',
+            'liaison_requests',
+            'supplies_requests',
+            'supplies_items',
+            'receiving_reports',
+            'company_vehicles',
+            'fleet_breakdown_reports',
+            'driver_trip_tickets',
+            'lto_or_renewals',
+            'vehicle_insurance_policies',
+            'driver_monthly_lto',
+            'driver_kra2_incidents',
+            'driver_kra3_feedback',
+            'driver_trip_kpi',
+            'driver_feedback',
+            'admin_budget_items',
+            'admin_budget_expenses',
+            'document_transmittals',
+            'paid_rfp_transmittals',
+            'asset_registry',
+            'data_registry',
+            'profiles'
+          ];
 
-      const channel = supabase.channel('admin-dashboard-live-requests');
+      const channelName = isFleetPortal ? 'fleet-portal-live-requests' : 'admin-dashboard-live-requests';
+      const channel = supabase.channel(channelName);
       requestTables.forEach(table => {
         channel.on(
           'postgres_changes',
           { event: '*', schema: 'public', table },
           () => {
-            if (table === 'data_registry' && typeof window.syncDirectoryRegisterFromSupabase === 'function') {
-              window.syncDirectoryRegisterFromSupabase();
+            if (table === 'data_registry') {
+              invalidateFleetViews('view-lessees');
+              if ((!isFleetPortal || document.getElementById('view-lessees')?.classList.contains('active')) && typeof window.syncDirectoryRegisterFromSupabase === 'function') {
+                window.syncDirectoryRegisterFromSupabase();
+              }
               return;
             }
-            if (table === 'driver_monthly_lto' && typeof window.syncDriverLtoViolationsFromSupabase === 'function') {
-              window.syncDriverLtoViolationsFromSupabase({ pushLocal: false, silent: true });
+            if (table === 'driver_monthly_lto') {
+              invalidateFleetViews('view-driver-kra');
+              if ((!isFleetPortal || document.getElementById('view-driver-kra')?.classList.contains('active')) && typeof window.syncDriverLtoViolationsFromSupabase === 'function') {
+                window.syncDriverLtoViolationsFromSupabase({ pushLocal: false, silent: true });
+              }
               return;
             }
-            if ((table === 'driver_kra2_incidents' || table === 'driver_kra3_feedback') && typeof window.syncDriverKra2AndKra3FromSupabase === 'function') {
-              window.syncDriverKra2AndKra3FromSupabase({ silent: true });
+            if (table === 'driver_kra2_incidents' || table === 'driver_kra3_feedback') {
+              invalidateFleetViews('view-driver-kra');
+              if ((!isFleetPortal || document.getElementById('view-driver-kra')?.classList.contains('active')) && typeof window.syncDriverKra2AndKra3FromSupabase === 'function') {
+                window.syncDriverKra2AndKra3FromSupabase({ silent: true });
+              }
               return;
             }
-            if (table === 'driver_trip_tickets' && typeof window.loadTripTicketRegistry === 'function') {
-              window.loadTripTicketRegistry();
+            if (table === 'driver_trip_tickets') {
+              invalidateFleetViews('view-trip-tickets', 'view-driver-kra');
+              const isTripOrKraActive = document.getElementById('view-trip-tickets')?.classList.contains('active')
+                || document.getElementById('view-driver-kra')?.classList.contains('active');
+              if ((!isFleetPortal || isTripOrKraActive) && typeof window.loadTripTicketRegistry === 'function') {
+                window.loadTripTicketRegistry();
+              }
               return;
             }
-            if (table === 'lto_or_renewals' && document.getElementById('view-lto-renewals')?.classList.contains('active') && typeof window.loadLtoRenewalsModule === 'function') {
-              window.loadLtoRenewalsModule();
+            if (table === 'lto_or_renewals') {
+              invalidateFleetViews('view-lto-renewals');
+              if (document.getElementById('view-lto-renewals')?.classList.contains('active') && typeof window.loadLtoRenewalsModule === 'function') {
+                window.loadLtoRenewalsModule();
+              }
               return;
             }
-            if (table === 'vehicle_insurance_policies' && document.getElementById('view-vehicle-insurance')?.classList.contains('active') && typeof window.loadVehicleInsuranceModule === 'function') {
-              window.loadVehicleInsuranceModule();
+            if (table === 'vehicle_insurance_policies') {
+              invalidateFleetViews('view-vehicle-insurance');
+              if (document.getElementById('view-vehicle-insurance')?.classList.contains('active') && typeof window.loadVehicleInsuranceModule === 'function') {
+                window.loadVehicleInsuranceModule();
+              }
               return;
+            }
+            if (table === 'company_vehicles' || table === 'fleet_breakdown_reports') {
+              invalidateFleetViews('view-company-vehicles', 'view-fleet-inventory');
+            }
+            if (table === 'vehicle_requests') {
+              invalidateFleetViews('view-vehicle', 'view-driver-kra');
             }
             if (table === 'asset_registry') {
               if (document.getElementById('view-asset-registry')?.classList.contains('active') && typeof window.loadAssetRegistryModule === 'function') {
@@ -28161,18 +28257,17 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         });
       }
 
-      const rrDateInput = document.getElementById('rrDate');
-      if (rrDateInput) rrDateInput.value = '';
-      updateRrNextNumberBadge();
-      populateReceivingPoOptions();
-      const rrRecLbl = document.getElementById('rrReceiverLabel');
-      if (rrRecLbl) {
-        rrRecLbl.textContent = sessionStorage.getItem('userFullName') || 'Inventory Staff';
-      }
-
-
-      // Fleet panels load their own data when activated; skip unrelated Admin dashboard requests.
       if (!isFleetPortal) {
+        const rrDateInput = document.getElementById('rrDate');
+        if (rrDateInput) rrDateInput.value = '';
+        updateRrNextNumberBadge();
+        populateReceivingPoOptions();
+        const rrRecLbl = document.getElementById('rrReceiverLabel');
+        if (rrRecLbl) {
+          rrRecLbl.textContent = sessionStorage.getItem('userFullName') || 'Inventory Staff';
+        }
+
+        // Fleet panels load their own data when activated; skip unrelated Admin dashboard requests.
         window.loadFleetMonthlyKpi();
         window.loadFleetBreakdownReports();
         refreshDashboardData({ background: false });
@@ -28192,31 +28287,34 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         renderVehicleSchedule(scheduleDate.value);
       });
       const vehicleDateFilter = document.getElementById('vehicleDispatchDateFilter');
-      const liaisonDateFilter = document.getElementById('liaisonTaskDateFilter');
-      const facilityDateFilter = document.getElementById('facilityRequestDateFilter');
-      const facilityNameSearch = document.getElementById('facilityRequestorSearch');
       if (vehicleDateFilter) vehicleDateFilter.addEventListener('change', () => {
         window.filterVehicleDispatchByDate(vehicleDateFilter.value);
       });
-      if (liaisonDateFilter) liaisonDateFilter.addEventListener('change', () => {
-        window.filterLiaisonTasksByDate(liaisonDateFilter.value);
-      });
-      if (facilityDateFilter) facilityDateFilter.addEventListener('change', window.filterFacilityRequestsByDate);
-      if (facilityNameSearch) facilityNameSearch.addEventListener('input', window.filterFacilityRequestsByName);
-      const facilityScheduleDate = document.getElementById('facilityScheduleDate');
-      const facilityTodayButton = document.getElementById('facilityTodayButton');
-      if (facilityScheduleDate) facilityScheduleDate.addEventListener('change', () => window.renderFacilitySchedule(facilityScheduleDate.value));
-      if (facilityTodayButton) facilityTodayButton.addEventListener('click', () => {
-        facilityScheduleDate.value = new Date().toISOString().slice(0, 10);
-        window.renderFacilitySchedule(facilityScheduleDate.value);
-      });
 
-      const fbDateInput = document.getElementById('fbDate');
-      if (fbDateInput && !fbDateInput.value) {
-        fbDateInput.value = new Date().toISOString().slice(0, 10);
-      }
-      if (typeof window.handleFacilityTypeChange === 'function') {
-        window.handleFacilityTypeChange();
+      if (!isFleetPortal) {
+        const liaisonDateFilter = document.getElementById('liaisonTaskDateFilter');
+        const facilityDateFilter = document.getElementById('facilityRequestDateFilter');
+        const facilityNameSearch = document.getElementById('facilityRequestorSearch');
+        if (liaisonDateFilter) liaisonDateFilter.addEventListener('change', () => {
+          window.filterLiaisonTasksByDate(liaisonDateFilter.value);
+        });
+        if (facilityDateFilter) facilityDateFilter.addEventListener('change', window.filterFacilityRequestsByDate);
+        if (facilityNameSearch) facilityNameSearch.addEventListener('input', window.filterFacilityRequestsByName);
+        const facilityScheduleDate = document.getElementById('facilityScheduleDate');
+        const facilityTodayButton = document.getElementById('facilityTodayButton');
+        if (facilityScheduleDate) facilityScheduleDate.addEventListener('change', () => window.renderFacilitySchedule(facilityScheduleDate.value));
+        if (facilityTodayButton) facilityTodayButton.addEventListener('click', () => {
+          facilityScheduleDate.value = new Date().toISOString().slice(0, 10);
+          window.renderFacilitySchedule(facilityScheduleDate.value);
+        });
+
+        const fbDateInput = document.getElementById('fbDate');
+        if (fbDateInput && !fbDateInput.value) {
+          fbDateInput.value = new Date().toISOString().slice(0, 10);
+        }
+        if (typeof window.handleFacilityTypeChange === 'function') {
+          window.handleFacilityTypeChange();
+        }
       }
 
       // Support direct URL view parameter (e.g. ?view=view-vehicle)
