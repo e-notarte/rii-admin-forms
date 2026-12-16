@@ -735,7 +735,6 @@
       const [counts, setCounts] = useState({
         accounts: 0,
         facility: 0,
-        vehicle: 0,
         liaison: 0,
         supplies: 0
       });
@@ -744,9 +743,8 @@
         async function loadPendingNavCounts() {
           if (!supabaseClient) return;
           try {
-            const [accRes, vRes, lRes, supRes, cfRes, fnRes, pkRes, zmRes, tmRes] = await Promise.all([
+            const [accRes, lRes, supRes, cfRes, fnRes, pkRes, zmRes, tmRes] = await Promise.all([
               supabaseClient.from('profiles').select('id', { count: 'exact', head: true }).eq('source_app', 'admin-request-management').eq('approval_status', 'pending'),
-              supabaseClient.from('vehicle_requests').select('id', { count: 'exact', head: true }).ilike('status', 'pending'),
               supabaseClient.from('liaison_requests').select('id', { count: 'exact', head: true }).ilike('status', 'pending'),
               supabaseClient.from('supplies_requests').select('id', { count: 'exact', head: true }).ilike('status', 'pending'),
               supabaseClient.from('conference_requests').select('id', { count: 'exact', head: true }).ilike('status', 'pending'),
@@ -760,7 +758,6 @@
 
             setCounts({
               accounts: accRes.count || 0,
-              vehicle: vRes.count || 0,
               liaison: lRes.count || 0,
               supplies: supRes.count || 0,
               facility: facCount
@@ -852,21 +849,11 @@
             </nav>
           </div>
 
-          <div className="nav-label">FLEET MANAGEMENT</div>
+          <div className="nav-label">SYSTEMS</div>
           <nav>
-            <a href="admin-dashboard.html?view=view-vehicle" className="nav-link">
-              <i className="fa-solid fa-car"></i>
-              <span>Vehicle Dispatch Board</span>
-              {counts.vehicle > 0 && <span className="nav-count">{counts.vehicle}</span>}
-            </a>
-            <a href="admin-dashboard.html?view=view-driver-kra" className="nav-link">
-              <i className="fa-solid fa-chart-line"></i>
-              <span>Driver KRA &amp; KPI</span>
-            </a>
-            <a href="admin-dashboard.html?view=view-company-vehicles" className="nav-link">
-              <i className="fa-solid fa-truck-pickup"></i>
-              <span>Company Vehicles</span>
-              <span className="nav-count" style={{ background: '#10b981', color: 'white' }}>135</span>
+            <a href="Fleet%20Mgt%20System/index.html" className="nav-link" target="_blank" rel="noopener">
+              <i className="fa-solid fa-car-side"></i>
+              <span>Fleet Mgt System</span>
             </a>
           </nav>
 
