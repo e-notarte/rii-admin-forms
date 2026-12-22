@@ -20223,7 +20223,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
     }
 
     window.printRfpKpiPdf = function () {
-      const records = getTransmittalDocPanelRecords('RFP');
+      const records = TRANSMITTAL_DOC_PANELS.RFP.filteredCache;
       const totalAmount = records.reduce((sum, record) => sum + (parseFloat(record.amount) || 0), 0);
       const paidCount = records.filter(record => String(record.rfp_status || 'Processing').toLowerCase() === 'paid').length;
       const processingCount = records.length - paidCount;
@@ -20241,6 +20241,23 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           topDept = `${dept} (${count.toLocaleString()})`;
         }
       });
+
+      const activeFilters = [];
+      const addSelectFilter = (id, label) => {
+        const select = document.getElementById(id);
+        if (select && select.value !== 'ALL') {
+          activeFilters.push(`${label}: ${select.options[select.selectedIndex]?.textContent || select.value}`);
+        }
+      };
+      const searchTerm = document.getElementById('rfpDocSearchInput')?.value.trim();
+      if (searchTerm) activeFilters.push(`Search: ${searchTerm}`);
+      addSelectFilter('rfpDocDeptFilter', 'Project / Dept');
+      addSelectFilter('rfpDocStatusFilter', 'Status');
+      addSelectFilter('rfpDocExpenseFilter', 'Expense Account');
+      addSelectFilter('rfpDocMonthFilter', 'Month');
+      const exactDate = document.getElementById('rfpDocDateFilter')?.value;
+      if (exactDate) activeFilters.push(`Date: ${exactDate}`);
+      const filterSummary = activeFilters.length ? activeFilters.join(' · ') : 'No filters (all records)';
 
       const generatedAt = new Date().toLocaleString('en-PH');
       const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
@@ -20270,17 +20287,18 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           }
         </style></head><body>
         <div class="toolbar">
-          <strong>RFP KPI Summary — ${records.length.toLocaleString()} records</strong>
+          <strong>RFP KPI Summary — ${records.length.toLocaleString()} filtered records</strong>
           <button type="button" onclick="window.print()">Print / Save as PDF</button>
         </div>
         <header class="header">
           <h1>R-II BUILDERS, INC.</h1>
           <p class="subtitle">Request for Payment (RFP) — KPI Summary</p>
-          <div class="generated">Generated ${escapeDispatchHtml(generatedAt)} · All RFP records, independent of table filters</div>
+          <div class="generated">Generated ${escapeDispatchHtml(generatedAt)}</div>
+          <div class="generated">Filters: ${escapeDispatchHtml(filterSummary)}</div>
         </header>
         <main class="kpis">
           <section class="card">
-            <div class="label">Total RFP Records</div>
+            <div class="label">Filtered RFP Records</div>
             <div class="value">${records.length.toLocaleString()}</div>
             <div class="detail">${paidCount.toLocaleString()} Paid · ${processingCount.toLocaleString()} Processing</div>
           </section>
