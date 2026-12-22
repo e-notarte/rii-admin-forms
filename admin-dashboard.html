@@ -9872,6 +9872,10 @@
               style="background:#16a34a; font-size:0.84rem; padding:9px 16px;">
               <i class="fa-solid fa-plus"></i> Record New RFP
             </button>
+            <button type="button" class="btn-primary" onclick="printRfpKpiPdf()"
+              style="background:#d97706; font-size:0.84rem; padding:9px 16px;">
+              <i class="fa-solid fa-print"></i> Print KPI
+            </button>
             <button type="button" class="btn-primary" onclick="exportTransmittalDocPanelCSV('RFP')"
               style="background:#0284c7; font-size:0.84rem; padding:9px 16px;">
               <i class="fa-solid fa-file-csv"></i> Export CSV
@@ -20217,6 +20221,97 @@ This serves as your official electronic copy of the posted Requisition & Issue S
         }
       }
     }
+
+    window.printRfpKpiPdf = function () {
+      const records = getTransmittalDocPanelRecords('RFP');
+      const totalAmount = records.reduce((sum, record) => sum + (parseFloat(record.amount) || 0), 0);
+      const paidCount = records.filter(record => String(record.rfp_status || 'Processing').toLowerCase() === 'paid').length;
+      const processingCount = records.length - paidCount;
+      const deptCounts = new Map();
+      records.forEach(record => {
+        const dept = String(record.department || '').trim();
+        if (dept) deptCounts.set(dept, (deptCounts.get(dept) || 0) + 1);
+      });
+
+      let topDept = '-';
+      let maxDeptCount = 0;
+      deptCounts.forEach((count, dept) => {
+        if (count > maxDeptCount) {
+          maxDeptCount = count;
+          topDept = `${dept} (${count.toLocaleString()})`;
+        }
+      });
+
+      const generatedAt = new Date().toLocaleString('en-PH');
+      const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+        <title>RFP KPI Summary</title>
+        <style>
+          * { box-sizing: border-box; }
+          body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 0; padding: 28px; }
+          .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+          .toolbar button { padding: 9px 16px; border: 0; border-radius: 6px; background: #d97706; color: #fff; font-weight: 700; cursor: pointer; }
+          .header { border-bottom: 3px solid #1e355f; padding-bottom: 14px; margin-bottom: 22px; }
+          h1 { margin: 0; color: #1e355f; font-size: 22px; }
+          .subtitle, .generated { color: #64748b; font-size: 12px; }
+          .subtitle { margin: 5px 0 0; }
+          .generated { margin-top: 8px; }
+          .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+          .card { border: 1px solid #cbd5e1; border-top: 4px solid #0369a1; border-radius: 7px; padding: 18px; }
+          .card:nth-child(2) { border-top-color: #15803d; }
+          .card:nth-child(3) { border-top-color: #f59e0b; }
+          .label { color: #64748b; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+          .value { margin-top: 8px; color: #1e355f; font-size: 23px; font-weight: 800; }
+          .detail { margin-top: 7px; color: #475569; font-size: 12px; }
+          @media print {
+            @page { margin: 16mm; }
+            body { padding: 0; }
+            .toolbar { display: none; }
+            .card { break-inside: avoid; }
+          }
+        </style></head><body>
+        <div class="toolbar">
+          <strong>RFP KPI Summary — ${records.length.toLocaleString()} records</strong>
+          <button type="button" onclick="window.print()">Print / Save as PDF</button>
+        </div>
+        <header class="header">
+          <h1>R-II BUILDERS, INC.</h1>
+          <p class="subtitle">Request for Payment (RFP) — KPI Summary</p>
+          <div class="generated">Generated ${escapeDispatchHtml(generatedAt)} · All RFP records, independent of table filters</div>
+        </header>
+        <main class="kpis">
+          <section class="card">
+            <div class="label">Total RFP Records</div>
+            <div class="value">${records.length.toLocaleString()}</div>
+            <div class="detail">${paidCount.toLocaleString()} Paid · ${processingCount.toLocaleString()} Processing</div>
+          </section>
+          <section class="card">
+            <div class="label">Total Valuation</div>
+            <div class="value" style="color:#15803d;">${formatPHP(totalAmount)}</div>
+            <div class="detail">Cumulative RFP amount</div>
+          </section>
+          <section class="card">
+            <div class="label">Top Project / Dept</div>
+            <div class="value" style="font-size:18px;">${escapeDispatchHtml(topDept)}</div>
+            <div class="detail">${deptCounts.size.toLocaleString()} project${deptCounts.size === 1 ? '' : 's'} / dept${deptCounts.size === 1 ? '' : 's'}</div>
+          </section>
+        </main>
+      </body></html>`;
+
+      const printWindow = window.open('', '_blank', 'width=900,height=650');
+      if (!printWindow) {
+        if (typeof window.showSystemAlert === 'function') {
+          window.showSystemAlert('Print Window Blocked', 'Allow pop-ups for this site to print the RFP KPI summary.', 'warning');
+        } else {
+          alert('Allow pop-ups for this site to print the RFP KPI summary.');
+        }
+        return;
+      }
+      printWindow.document.open();
+      printWindow.document.write(html);
+      printWindow.document.close();
+      printWindow.focus();
+      setTimeout(() => printWindow.print(), 400);
+    };
 
     window.loadTransmittalDocPanel = async function (panelKey) {
       if (!Array.isArray(window.allDocumentTransmittals) || window.allDocumentTransmittals.length === 0) {
