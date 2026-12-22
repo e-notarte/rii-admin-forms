@@ -20259,6 +20259,24 @@ This serves as your official electronic copy of the posted Requisition & Issue S
       if (exactDate) activeFilters.push(`Date: ${exactDate}`);
       const filterSummary = activeFilters.length ? activeFilters.join(' · ') : 'No filters (all records)';
 
+      const detailRows = records.length
+        ? records.map(record => {
+          const amount = parseFloat(record.amount) || 0;
+          const status = String(record.rfp_status || 'Processing').toLowerCase() === 'paid' ? 'Paid' : 'Processing';
+          const paidRef = String(record.paid_transmittal_no || '').trim();
+          return `<tr>
+            <td>${escapeDispatchHtml(record.transmittal_date || '-')}</td>
+            <td class="doc-no">${escapeDispatchHtml(record.document_number || '-')}</td>
+            <td>${escapeDispatchHtml(record.payee || '-')}</td>
+            <td>${escapeDispatchHtml(record.department || '-')}</td>
+            <td>${escapeDispatchHtml(record.description || '-')}</td>
+            <td>${escapeDispatchHtml(String(record.expense_account || '').trim() || 'Unassigned')}</td>
+            <td class="amount">${amount > 0 ? formatPHP(amount) : '-'}</td>
+            <td>${status}${paidRef ? `<br><small>Transmittal: ${escapeDispatchHtml(paidRef)}</small>` : ''}</td>
+          </tr>`;
+        }).join('')
+        : '<tr><td colspan="8" class="empty">No RFP records match the selected filters.</td></tr>';
+
       const generatedAt = new Date().toLocaleString('en-PH');
       const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
         <title>RFP KPI Summary</title>
@@ -20267,7 +20285,7 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           body { font-family: Arial, Helvetica, sans-serif; color: #0f172a; margin: 0; padding: 28px; }
           .toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
           .toolbar button { padding: 9px 16px; border: 0; border-radius: 6px; background: #d97706; color: #fff; font-weight: 700; cursor: pointer; }
-          .header { border-bottom: 3px solid #1e355f; padding-bottom: 14px; margin-bottom: 22px; }
+          .header { border-bottom: 3px solid #1e355f; padding-bottom: 14px; margin-bottom: 18px; }
           h1 { margin: 0; color: #1e355f; font-size: 22px; }
           .subtitle, .generated { color: #64748b; font-size: 12px; }
           .subtitle { margin: 5px 0 0; }
@@ -20279,11 +20297,23 @@ This serves as your official electronic copy of the posted Requisition & Issue S
           .label { color: #64748b; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
           .value { margin-top: 8px; color: #1e355f; font-size: 23px; font-weight: 800; }
           .detail { margin-top: 7px; color: #475569; font-size: 12px; }
+          .records { margin-top: 24px; }
+          h2 { margin: 0 0 10px; color: #1e355f; font-size: 15px; }
+          table { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 9px; }
+          th { padding: 7px 6px; background: #1e355f; color: #fff; text-align: left; }
+          td { padding: 6px; border: 1px solid #cbd5e1; vertical-align: top; overflow-wrap: anywhere; }
+          tbody tr:nth-child(even) { background: #f8fafc; }
+          .doc-no { font-family: monospace; font-weight: 700; }
+          .amount { text-align: right; white-space: nowrap; font-weight: 700; color: #15803d; }
+          td small { color: #0369a1; font-size: 8px; }
+          .empty { padding: 18px; color: #64748b; text-align: center; }
           @media print {
-            @page { margin: 16mm; }
+            @page { size: landscape; margin: 12mm; }
             body { padding: 0; }
             .toolbar { display: none; }
             .card { break-inside: avoid; }
+            thead { display: table-header-group; }
+            tr { break-inside: avoid; }
           }
         </style></head><body>
         <div class="toolbar">
@@ -20313,6 +20343,24 @@ This serves as your official electronic copy of the posted Requisition & Issue S
             <div class="detail">${deptCounts.size.toLocaleString()} project${deptCounts.size === 1 ? '' : 's'} / dept${deptCounts.size === 1 ? '' : 's'}</div>
           </section>
         </main>
+        <section class="records">
+          <h2>RFP Record Details (${records.length.toLocaleString()})</h2>
+          <table>
+            <thead>
+              <tr>
+                <th style="width:8%;">Date</th>
+                <th style="width:11%;">Document No.</th>
+                <th style="width:13%;">Payee / Vendor</th>
+                <th style="width:9%;">Project / Dept</th>
+                <th style="width:25%;">Description &amp; Particulars</th>
+                <th style="width:12%;">Expense Account</th>
+                <th style="width:10%; text-align:right;">Amount</th>
+                <th style="width:12%;">Status / Transmittal</th>
+              </tr>
+            </thead>
+            <tbody>${detailRows}</tbody>
+          </table>
+        </section>
       </body></html>`;
 
       const printWindow = window.open('', '_blank', 'width=900,height=650');
